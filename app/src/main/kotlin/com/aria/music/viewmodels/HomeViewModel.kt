@@ -169,6 +169,26 @@ constructor(
         .distinctBy { it.id }
     }
 
+  /** Music videos picked out of YouTube Music's recommendations, for "Music videos for you". */
+  val musicVideos: StateFlow<List<SongItem>> =
+    combine(similarRecommendations, dailyDiscover, homePage) { similar, discover, home ->
+        (discover.orEmpty().mapNotNull { it.recommendation as? SongItem } +
+            similar.orEmpty().flatMap { it.items }.filterIsInstance<SongItem>() +
+            home?.sections.orEmpty().flatMap { it.items }.filterIsInstance<SongItem>())
+          .filter { it.isVideoSong && !it.isPodcastEpisode }
+          .distinctBy { it.id }
+          .take(20)
+      }
+      .flowOn(Dispatchers.IO)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+  /** Artists you play most in Aria over the last 90 days. */
+  val topLocalArtists: StateFlow<List<com.aria.music.db.entities.Artist>> =
+    database
+      .mostPlayedArtists(System.currentTimeMillis() - 86400000L * 90, limit = 20)
+      .flowOn(Dispatchers.IO)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
   val heroSongs: StateFlow<List<SongItem>> =
     combine(
         database.recentlyPlayedSongs(),

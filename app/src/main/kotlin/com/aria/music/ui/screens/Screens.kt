@@ -61,6 +61,6 @@ sealed class Screens(
     )
 
   companion object {
-    val MainScreens = listOf(Home, Search, Library, Podcast, ListenTogether)
+    val MainScreens = listOf(Home, Search, Library)
   }
 }

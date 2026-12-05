@@ -132,6 +132,10 @@ import com.aria.music.playback.queues.YouTubeQueue
 import com.aria.music.ui.component.AlbumGridItem
 import com.aria.music.ui.component.ArtistGridItem
 import com.aria.music.ui.component.ChipsRow
+import com.aria.music.ui.component.DiscCarousel
+import com.aria.music.ui.component.DiscItem
+import com.aria.music.ui.component.MusicVideoCard
+import com.aria.music.ui.component.SpotifyCoverTile
 import com.aria.music.ui.component.HomeShortcutTile
 import com.aria.music.ui.component.LocalBottomSheetPageState
 import com.aria.music.ui.component.LocalMenuState
@@ -212,6 +216,10 @@ sealed class HomeSection(val id: String, val baseWeight: Int) {
   data class SpotifyRow(val index: Int) : HomeSection("spotify_row_$index", 50)
 
   data object SpotifyConnect : HomeSection("spotify_connect", 50)
+
+  data object TopArtists : HomeSection("top_artists", 50)
+
+  data object MusicVideos : HomeSection("music_videos", 50)
 }
 
 @Composable
@@ -473,6 +481,35 @@ fun HomeScreen(
   val explorePage by viewModel.explorePage.collectAsState()
   val dailyDiscover by viewModel.dailyDiscover.collectAsState()
   val communityPlaylists by viewModel.communityPlaylists.collectAsState()
+  val musicVideos by viewModel.musicVideos.collectAsState()
+  val topLocalArtists by viewModel.topLocalArtists.collectAsState()
+  // Spotify's recommendations and top artists are merged into Aria's own rows below.
+  val spotifyRecommended =
+    remember(spotifyRows) {
+      spotifyRows.firstOrNull { it.kind == SpotifyHomeRow.Kind.RECOMMENDED }?.tracks.orEmpty()
+    }
+  val mergedTopArtists =
+    remember(spotifyRows, topLocalArtists) {
+      val fromSpotify =
+        spotifyRows
+          .firstOrNull { it.kind == SpotifyHomeRow.Kind.TOP_ARTISTS }
+          ?.tiles
+          ?.filterIsInstance<SpotifyHomeTile.Artist>()
+          .orEmpty()
+      val fromAria =
+        topLocalArtists.map {
+          SpotifyHomeTile.Artist(id = "local:" + it.id, title = it.title, imageUrl = it.thumbnailUrl)
+        }
+      val seen = HashSet<String>()
+      val merged = mutableListOf<SpotifyHomeTile.Artist>()
+      val max = maxOf(fromSpotify.size, fromAria.size)
+      for (i in 0 until max) {
+        listOfNotNull(fromSpotify.getOrNull(i), fromAria.getOrNull(i)).forEach { a ->
+          if (seen.add(a.title.trim().lowercase())) merged += a
+        }
+      }
+      merged.take(20)
+    }
 
   val allLocalItems by viewModel.allLocalItems.collectAsState()
   val allYtItems by viewModel.allYtItems.collectAsState()
@@ -724,6 +761,9 @@ fun HomeScreen(
       selectedChip,
       spotifyRows,
       spotifyLoggedIn,
+      musicVideos,
+      mergedTopArtists,
+      spotifyRecommended,
     ) {
       val list = mutableListOf<HomeSection>()
 
@@ -748,12 +788,22 @@ fun HomeScreen(
       if (selectedChip == null) {
         if (showHeroCarousel && heroSongs.isNotEmpty()) list.add(HomeSection.HeroCarousel)
         if (
-          dailyDiscover?.isNotEmpty() == true || aiRecommendedPlaylist?.second?.isNotEmpty() == true
+          dailyDiscover?.isNotEmpty() == true ||
+            aiRecommendedPlaylist?.second?.isNotEmpty() == true ||
+            spotifyRecommended.isNotEmpty()
         )
           list.add(HomeSection.MadeForYou)
+        if (mergedTopArtists.isNotEmpty()) list.add(HomeSection.TopArtists)
+        if (musicVideos.isNotEmpty()) list.add(HomeSection.MusicVideos)
         // Forgotten favorites is not shown (removed by choice).
         if (spotifyActive) {
-          spotifyRows.indices.forEach { i -> list.add(HomeSection.SpotifyRow(i)) }
+          spotifyRows.forEachIndexed { i, row ->
+            val merged =
+              row.kind == SpotifyHomeRow.Kind.RECOMMENDED ||
+                row.kind == SpotifyHomeRow.Kind.TOP_ARTISTS ||
+                row.title.contains("song mixes", ignoreCase = true)
+            if (!merged) list.add(HomeSection.SpotifyRow(i))
+          }
         } else {
           // Fallback when Spotify isn't connected or failed to load: Aria's YouTube rows.
           if (spotifyLoggedIn == false) list.add(HomeSection.SpotifyConnect)
@@ -781,10 +831,27 @@ fun HomeScreen(
         if (quickPickIndex >= 0 && !sections[quickPickIndex].isStationListenTogether) {
           list.add(HomeSection.HomePageSection(quickPickIndex))
         }
+        // Plus a few more of YouTube Music's own sections further down.
+        sections.indices
+          .filter { i ->
+            val section = sections[i]
+            i != quickPickIndex &&
+              !section.isStationListenTogether &&
+              !section.title.contains("song mixes", ignoreCase = true) &&
+              section.items.none {
+                (it is SongItem && it.isPodcastEpisode) || (it is PlaylistItem && it.isPodcast)
+              }
+          }
+          .take(4)
+          .forEach { list.add(HomeSection.HomePageSection(it)) }
       } else {
         homePage?.sections?.indices?.forEach { i ->
           val section = homePage?.sections?.getOrNull(i)
-          if (section != null && !section.isStationListenTogether) {
+          if (
+            section != null &&
+              !section.isStationListenTogether &&
+              !section.title.contains("song mixes", ignoreCase = true)
+          ) {
             list.add(HomeSection.HomePageSection(i))
           }
         }
@@ -801,6 +868,8 @@ fun HomeScreen(
           list.associateWith { section ->
             when (section) {
               HomeSection.MadeForYou -> 900
+              HomeSection.TopArtists -> 850
+              HomeSection.MusicVideos -> 750
               HomeSection.AccountPlaylists -> 800
               HomeSection.FromTheCommunity -> 700
               is HomeSection.SimilarRecommendation -> 600 - section.index
@@ -831,15 +900,21 @@ fun HomeScreen(
         }
       }
 
+      val leadYouTubeSection = list.firstOrNull { it is HomeSection.HomePageSection }
       list.sortedByDescending { section ->
         when (section) {
           HomeSection.HeroCarousel -> 20000
           HomeSection.Shortcuts -> 19000
           HomeSection.SpotifyConnect -> 15000
           is HomeSection.SpotifyRow -> spotifyWeight(section.index)
-          HomeSection.MadeForYou -> if (spotifyActive && selectedChip == null) 8800 else 1900
+          HomeSection.MadeForYou -> if (spotifyActive && selectedChip == null) 9000 else 1900
+          HomeSection.TopArtists -> if (spotifyActive && selectedChip == null) 8300 else 1850
+          HomeSection.MusicVideos -> if (spotifyActive && selectedChip == null) 8200 else 1800
           is HomeSection.HomePageSection ->
-            if (section.index < HomeLeadingYouTubeSections) 10000 - section.index
+            if (spotifyActive && selectedChip == null) {
+              // Quick picks near the top; the other YouTube Music sections after the personal rows.
+              if (section == leadYouTubeSection) 10000 else 7000 - section.index
+            } else if (section.index < HomeLeadingYouTubeSections) 10000 - section.index
             else -section.index
           else -> 1000 + (middleOrder[section] ?: 0)
         }
@@ -1018,21 +1093,47 @@ fun HomeScreen(
                 dailyDiscover.orEmpty().map { it.recommendation }.distinctBy { it.id }
               val discoverSongs = discoverItems.filterIsInstance<SongItem>()
               val tastePlaylist = aiRecommendedPlaylist?.takeIf { it.second.isNotEmpty() }?.first
+              val recommendedTitle = "Recommended for you"
+              val playSpotifyAt: (Int) -> Unit = { index ->
+                spotifyViewModel.playTracks(
+                  title = recommendedTitle,
+                  tracks = spotifyRecommended,
+                  startIndex = index,
+                  onQueueReady = { playerConnection.playQueue(it) },
+                  onError = {
+                    scope.launch { snackbarHostState.showSnackbar("Couldn't find this song") }
+                  },
+                )
+              }
+              // YouTube and Spotify picks take turns, with no label saying which is which.
+              val mixed: List<Any> =
+                buildList {
+                  val max = maxOf(discoverItems.size, spotifyRecommended.size)
+                  for (i in 0 until max) {
+                    discoverItems.getOrNull(i)?.let { add(it) }
+                    spotifyRecommended.getOrNull(i)?.let { add(i) }
+                  }
+                }
               item(key = "made_for_you_title") {
-                val title = stringResource(R.string.home_made_for_you)
                 NavigationTitle(
-                  title = title,
+                  title = recommendedTitle,
                   onPlayAllClick =
-                    if (discoverSongs.isNotEmpty()) {
-                      {
-                        playerConnection.playQueue(
-                          ListQueue(
-                            title = title,
-                            items = discoverSongs.map { it.toMediaMetadata().toMediaItem() },
-                          ),
-                        )
+                    when {
+                      discoverSongs.isNotEmpty() -> {
+                        {
+                          playerConnection.playQueue(
+                            ListQueue(
+                              title = recommendedTitle,
+                              items = discoverSongs.map { it.toMediaMetadata().toMediaItem() },
+                            ),
+                          )
+                        }
                       }
-                    } else null,
+                      spotifyRecommended.isNotEmpty() -> {
+                        { playSpotifyAt(0) }
+                      }
+                      else -> null
+                    },
                   modifier = Modifier.animateItem(),
                 )
               }
@@ -1053,158 +1154,141 @@ fun HomeScreen(
                       )
                     }
                   }
-                  items(discoverItems, key = { it.id }) { item -> ytGridItem(item) }
+                  items(
+                    mixed,
+                    key = { entry ->
+                      when (entry) {
+                        is YTItem -> "yt_" + entry.id
+                        else -> "sp_" + spotifyRecommended[entry as Int].id
+                      }
+                    },
+                  ) { entry ->
+                    if (entry is YTItem) {
+                      ytGridItem(entry)
+                    } else {
+                      val index = entry as Int
+                      SpotifyCoverTile(
+                        tile = SpotifyHomeTile.Track(spotifyRecommended[index]),
+                        onClick = { playSpotifyAt(index) },
+                      )
+                    }
+                  }
+                }
+              }
+            }
+            HomeSection.TopArtists -> {
+              item(key = "top_artists_title") {
+                NavigationTitle(title = "Your top artists", modifier = Modifier.animateItem())
+              }
+              item(key = "top_artists_list") {
+                LazyRow(
+                  contentPadding =
+                    WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues(),
+                  modifier = Modifier.animateItem(),
+                ) {
+                  items(mergedTopArtists, key = { it.key }) { tile ->
+                    SpotifyCoverTile(
+                      tile = tile,
+                      onClick = {
+                        if (tile.id.startsWith("local:")) {
+                          navController.navigate("artist/${tile.id.removePrefix("local:")}")
+                        } else {
+                          spotifyViewModel.openArtist(
+                            tile.title,
+                            onFound = { navController.navigate("artist/$it") },
+                            onError = {
+                              scope.launch {
+                                snackbarHostState.showSnackbar("Couldn't find this artist")
+                              }
+                            },
+                          )
+                        }
+                      },
+                    )
+                  }
+                }
+              }
+            }
+            HomeSection.MusicVideos -> {
+              item(key = "music_videos_title") {
+                NavigationTitle(
+                  title = "Music videos for you",
+                  onPlayAllClick = {
+                    playerConnection.playQueue(
+                      ListQueue(
+                        title = "Music videos for you",
+                        items = musicVideos.map { it.toMediaMetadata().toMediaItem() },
+                      ),
+                    )
+                  },
+                  modifier = Modifier.animateItem(),
+                )
+              }
+              item(key = "music_videos_list") {
+                LazyRow(
+                  contentPadding =
+                    WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues(),
+                  modifier = Modifier.animateItem(),
+                ) {
+                  items(musicVideos, key = { "mv_" + it.id }) { video ->
+                    MusicVideoCard(
+                      video = video,
+                      isActive = video.id == mediaMetadata?.id,
+                      onClick = {
+                        if (video.id == mediaMetadata?.id) {
+                          playerConnection.togglePlayPause()
+                        } else {
+                          playerConnection.playQueue(YouTubeQueue.radio(video.toMediaMetadata()))
+                        }
+                      },
+                      onLongClick = { showYtItemMenu(video) },
+                    )
+                  }
                 }
               }
             }
             HomeSection.HeroCarousel -> {
               heroSongs
+                .take(10)
                 .takeIf { it.isNotEmpty() }
                 ?.let { songs ->
                   item(key = "hero_carousel") {
-                    val configuration = LocalConfiguration.current
-                    val heroWidth = configuration.screenWidthDp.dp - 32.dp
-
-                    val currentSongs by rememberUpdatedState(songs)
-                    val carouselState = rememberCarouselState { currentSongs.size }
-                    val songIds = remember(songs) { songs.map { it.id } }
-                    LaunchedEffect(carouselState, songIds) {
-                      if (carouselState.currentItem >= currentSongs.size) {
-                        carouselState.scrollToItem(0)
-                      }
-                      while (true) {
-                        delay(5000)
-                        val size = currentSongs.size
-                        if (size > 1 && !carouselState.isScrollInProgress) {
-                          val nextIndex = (carouselState.currentItem + 1) % size
-                          carouselState.animateScrollToItem(nextIndex)
-                        }
-                      }
-                    }
-
-                    HorizontalCenteredHeroCarousel(
-                      state = carouselState,
-                      maxItemWidth = heroWidth,
-                      itemSpacing = 8.dp,
-                      contentPadding = PaddingValues(horizontal = 16.dp),
-                      modifier = Modifier.fillMaxWidth().height(360.dp).animateItem(),
-                    ) { index ->
-                      val originalSong =
-                        songs.getOrNull(index) ?: return@HorizontalCenteredHeroCarousel
-                      val localSong by database.song(originalSong.id).collectAsState(initial = null)
-                      val song = localSong?.toMediaMetadata() ?: originalSong.toMediaMetadata()
-                      val isActive = song.id == mediaMetadata?.id
-
-                      Box(
-                        modifier =
-                          Modifier.fillMaxSize()
-                            .maskClip(MaterialTheme.shapes.extraLarge)
-                            .maskBorder(
-                              BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                              MaterialTheme.shapes.extraLarge,
-                            )
-                            .focusable()
-                            .combinedClickable(
-                              onClick = {
-                                if (isActive) {
-                                  playerConnection.togglePlayPause()
-                                } else if (localSong?.song?.isLocal == true) {
-                                  playerConnection.playQueue(
-                                    ListQueue(
-                                      title = song.title,
-                                      items = listOf(song.toMediaItem()),
-                                    ),
-                                  )
-                                } else {
-                                  playerConnection.playQueue(
-                                    YouTubeQueue.radio(song),
-                                  )
-                                }
-                              },
-                              onLongClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                menuState.show {
-                                  localSong?.let { savedSong ->
-                                    SongMenu(
-                                      originalSong = savedSong,
-                                      navController = navController,
-                                      onDismiss = menuState::dismiss,
-                                    )
-                                  }
-                                    ?: YouTubeSongMenu(
-                                      song = originalSong,
-                                      navController = navController,
-                                      onDismiss = menuState::dismiss,
-                                    )
-                                }
-                              },
-                            ),
-                      ) {
-                        AsyncImage(
-                          model =
-                            ImageRequest.Builder(LocalContext.current)
-                              .data(localSong?.thumbnailUrl ?: song.thumbnailUrl)
-                              .crossfade(true)
-                              .build(),
-                          contentDescription = null,
-                          contentScale = ContentScale.Crop,
-                          modifier = Modifier.fillMaxSize(),
-                        )
-
-                        Box(
-                          modifier =
-                            Modifier.fillMaxSize()
-                              .background(
-                                Brush.verticalGradient(
-                                  colors =
-                                    listOf(
-                                      Color.Transparent,
-                                      Color.Transparent,
-                                      Color.Black.copy(alpha = 0.7f),
-                                    ),
-                                ),
-                              ),
-                        )
-
-                        if (isActive && isPlaying) {
-                          Box(
-                            modifier =
-                              Modifier.align(Alignment.TopEnd)
-                                .padding(12.dp)
-                                .size(32.dp)
-                                .background(MaterialTheme.colorScheme.onSurface, CircleShape),
-                            contentAlignment = Alignment.Center,
-                          ) {
-                            Icon(
-                              painter = painterResource(R.drawable.volume_up),
-                              contentDescription = null,
-                              tint = MaterialTheme.colorScheme.onPrimary,
-                              modifier = Modifier.size(18.dp),
-                            )
-                          }
-                        }
-
-                        Column(modifier = Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-                          Text(
-                            text = song.title,
-                            style =
-                              MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                              ),
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                          )
-                          Text(
-                            text = song.artists.joinToString { it.name },
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Color.White.copy(alpha = 0.8f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                    val discItems =
+                      remember(songs) {
+                        songs.map { s ->
+                          DiscItem(
+                            id = s.id,
+                            title = s.title,
+                            subtitle = s.artists.joinToString { it.name },
+                            thumbnailUrl = s.thumbnail,
                           )
                         }
                       }
-                    }
+                    DiscCarousel(
+                      items = discItems,
+                      playingId = mediaMetadata?.id,
+                      isPlaying = isPlaying,
+                      onPlay = { disc ->
+                        val songItem = songs.firstOrNull { it.id == disc.id } ?: return@DiscCarousel
+                        if (disc.id == mediaMetadata?.id) {
+                          playerConnection.togglePlayPause()
+                        } else {
+                          playerConnection.playQueue(YouTubeQueue.radio(songItem.toMediaMetadata()))
+                        }
+                      },
+                      onLongPress = { disc ->
+                        val songItem = songs.firstOrNull { it.id == disc.id } ?: return@DiscCarousel
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        menuState.show {
+                          YouTubeSongMenu(
+                            song = songItem,
+                            navController = navController,
+                            onDismiss = menuState::dismiss,
+                          )
+                        }
+                      },
+                      modifier = Modifier.padding(top = 8.dp).animateItem(),
+                    )
                   }
                 }
             }
@@ -1617,7 +1701,6 @@ fun HomeScreen(
                 item(key = "spotify_title_${row.key}") {
                   NavigationTitle(
                     title = row.title,
-                    label = "Spotify",
                     onPlayAllClick =
                       if (row.tracks.isNotEmpty()) {
                         {

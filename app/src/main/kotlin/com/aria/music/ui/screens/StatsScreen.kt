@@ -70,6 +70,8 @@ import java.time.format.DateTimeFormatter
 fun StatsScreen(
   navController: NavController,
   viewModel: StatsViewModel = hiltViewModel(),
+  title: String? = null,
+  header: (@Composable () -> Unit)? = null,
 ) {
   val menuState = LocalMenuState.current
   val haptic = LocalHapticFeedback.current
@@ -186,6 +188,9 @@ fun StatsScreen(
           LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Top),
         ),
     ) {
+      if (header != null) {
+        item(key = "profile_header") { header() }
+      }
       item(key = "choice_chips") {
         ChoiceChipsRow(
           chips =
@@ -412,7 +417,7 @@ fun StatsScreen(
     }
 
     TopAppBar(
-      title = { Text(stringResource(R.string.stats)) },
+      title = { Text(title ?: stringResource(R.string.stats)) },
       navigationIcon = {
         IconButton(
           onClick = navController::navigateUp,

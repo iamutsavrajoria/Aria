@@ -196,6 +196,7 @@ import com.aria.music.playback.PlayerConnection
 import com.aria.music.playback.queues.ListQueue
 import com.aria.music.playback.queues.YouTubeQueue
 import com.aria.music.ui.component.*
+import com.aria.music.ui.component.AriaNavBar
 import com.aria.music.ui.component.AppFloatingNavBar
 import com.aria.music.ui.component.GlassEffectConfig
 import com.aria.music.ui.component.LocalAppBackdrop
@@ -909,6 +910,7 @@ class MainActivity : ComponentActivity() {
           remember(currentRoute, navigationItemRoutes) {
             currentRoute == null ||
               navigationItemRoutes.contains(currentRoute) ||
+              currentRoute == "profile" ||
               currentRoute!!.startsWith("search/") ||
               currentRoute!!.startsWith("album/") ||
               currentRoute!!.startsWith("online_playlist/") ||
@@ -939,14 +941,10 @@ class MainActivity : ComponentActivity() {
             label = "navBarHeight",
           )
 
-        val (useFloatingNavBar) = rememberPreference(UseFloatingNavBarKey, defaultValue = false)
+        val useFloatingNavBar = false
         val floatingNavBarScrollConnection =
           rememberFloatingTabBarScrollConnection(scrollThreshold = 20.dp)
-        val isDefaultNavCollapsed =
-          !useFloatingNavBar &&
-            !showRail &&
-            shouldShowNavigationBar &&
-            floatingNavBarScrollConnection.isInline
+        val isDefaultNavCollapsed = false
 
         val playerBottomSheetState =
           rememberBottomSheetState(
@@ -1360,111 +1358,40 @@ class MainActivity : ComponentActivity() {
                 exit = fadeOut(animationSpec = tween(durationMillis = 200)),
               ) {
                 Row {
-                  TopAppBar(
+                  androidx.compose.material3.CenterAlignedTopAppBar(
                     title = {
                       Text(
                         text = currentTitle,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         style =
                           MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
-                            fontSize = 24.sp,
+                            fontSize = 22.sp,
                           ),
                       )
                     },
-                    actions = {
-                      if (showHistoryButton) {
-                        IconButton(onClick = { navController.navigate("history") }) {
-                          Icon(
-                            painter = painterResource(R.drawable.music_history),
-                            contentDescription = stringResource(R.string.history),
-                          )
-                        }
-                      }
-                      IconButton(onClick = { navController.navigate("stats") }) {
+                    navigationIcon = {
+                      IconButton(onClick = { navController.navigate("history") }) {
                         Icon(
-                          painter = painterResource(R.drawable.stats),
-                          contentDescription = stringResource(R.string.stats),
+                          painter = painterResource(R.drawable.music_history),
+                          contentDescription = stringResource(R.string.history),
                         )
                       }
-                      if (listenTogetherInTopBar) {
-                        IconButton(
-                          onClick = { navController.navigate("listen_together_from_topbar") },
-                        ) {
-                          Icon(
-                            painter = painterResource(R.drawable.group_outlined),
-                            contentDescription = stringResource(R.string.together),
-                          )
-                        }
-                      }
-                      IconButton(onClick = { showSettingDialoge = true }) {
-                        val profileRingTransition =
-                          rememberInfiniteTransition(label = "TopBarProfileRing")
-                        val profileRingAngle by
-                          profileRingTransition.animateFloat(
-                            initialValue = 0f,
-                            targetValue = 360f,
-                            animationSpec =
-                              infiniteRepeatable(
-                                animation = tween(12000, easing = LinearEasing),
-                                repeatMode = RepeatMode.Restart,
-                              ),
-                            label = "profileRingAngle",
-                          )
-                        val profileRingAlpha by
-                          profileRingTransition.animateFloat(
-                            initialValue = 0.65f,
-                            targetValue = 1f,
-                            animationSpec =
-                              infiniteRepeatable(
-                                animation = tween(2400, easing = FastOutSlowInEasing),
-                                repeatMode = RepeatMode.Reverse,
-                              ),
-                            label = "profileRingAlpha",
-                          )
-                        Box(
-                          modifier = Modifier.size(34.dp),
-                          contentAlignment = Alignment.Center,
-                        ) {
-                          // Light Red Story / Wrapped Ring with slight gentle animation
-                          Box(
-                            modifier =
-                              Modifier.fillMaxSize()
-                                .rotate(profileRingAngle)
-                                .border(
-                                  width = 2.dp,
-                                  brush =
-                                    Brush.sweepGradient(
-                                      listOf(
-                                        Color(0xFFFF5252).copy(alpha = profileRingAlpha),
-                                        Color(0xFFFF7A8A).copy(alpha = profileRingAlpha * 0.85f),
-                                        Color(0xFFFF8E9E).copy(alpha = profileRingAlpha),
-                                        Color(0xFFFF6B6B).copy(alpha = profileRingAlpha * 0.9f),
-                                        Color(0xFFFF5252).copy(alpha = profileRingAlpha),
-                                      ),
-                                    ),
-                                  shape = CircleShape,
-                                ),
-                          )
-                          if (accountImageUrl != null) {
-                            AsyncImage(
-                              model = accountImageUrl,
-                              contentDescription = stringResource(R.string.account),
-                              modifier = Modifier.size(24.dp).clip(CircleShape),
-                            )
-                          } else {
-                            Icon(
-                              painter = painterResource(R.drawable.settings),
-                              contentDescription = stringResource(R.string.account),
-                              modifier = Modifier.size(18.dp),
-                              tint = MaterialTheme.colorScheme.onSurface,
-                            )
-                          }
-                        }
+                    },
+                    actions = {
+                      IconButton(
+                        onClick = { navController.navigate("listen_together_from_topbar") },
+                      ) {
+                        Icon(
+                          painter = painterResource(R.drawable.group_outlined),
+                          contentDescription = stringResource(R.string.together),
+                        )
                       }
                     },
                     scrollBehavior = topAppBarScrollBehavior,
                     colors =
-                      TopAppBarDefaults.topAppBarColors(
+                      TopAppBarDefaults.centerAlignedTopAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,
                         scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                         titleContentColor = MaterialTheme.colorScheme.onSurface,
@@ -1607,40 +1534,26 @@ class MainActivity : ComponentActivity() {
                           .height(navSlideDistance)
                           .offset(y = navOffsetY),
                     ) {
-                      FloatingNavigationToolbar(
+                      AriaNavBar(
                         items = navigationItems,
-                        pureBlack = pureBlack,
-                        onMusicFlowClick =
-                          if (musicFlowEnabled) {
-                            { navController.navigate("music_flow") { launchSingleTop = true } }
-                          } else null,
-                        musicFlowIconRes = R.drawable.swipe_vertical,
-                        musicFlowContentDescription = stringResource(R.string.music_flow),
-                        onShuffleClick = onShuffleClick,
-                        shuffleEnabled = shuffleEnabled,
-                        shuffleIconRes = R.drawable.shuffle,
-                        shuffleContentDescription = stringResource(R.string.shuffle),
-                        onMusicRecognitionClick = onMusicRecognitionClick,
-                        musicRecognitionContentDescription = stringResource(R.string.recognition),
-                        onAiHubClick = {
-                          navController.navigate("settings/ai") { launchSingleTop = true }
-                        },
-                        aiHubIconRes = R.drawable.ai_pfp,
-                        aiHubContentDescription = stringResource(R.string.ai_lyrics_translation),
-                        onWrappedClick = {
-                          navController.navigate("wrapped") { launchSingleTop = true }
-                        },
-                        onSearchLongClick = onRailSearchLongClick,
-                        isCollapsed =
-                          isDefaultNavCollapsed &&
-                            !playerBottomSheetState.isExpanded &&
-                            playerBottomSheetState.progress < 0.05f,
-                        onExpandClick = { floatingNavBarScrollConnection.expand() },
                         isSelected = { screen ->
                           currentRoute == screen.route ||
                             currentRoute?.startsWith("${screen.route}/") == true
                         },
                         onItemClick = onNavItemClick,
+                        onIdentifyClick = onMusicRecognitionClick,
+                        onProfileClick = {
+                          if (playerBottomSheetState.isExpanded) playerBottomSheetState.collapseSoft()
+                          navController.navigate("profile") { launchSingleTop = true }
+                        },
+                        onSettingsClick = {
+                          if (playerBottomSheetState.isExpanded) playerBottomSheetState.collapseSoft()
+                          navController.navigate("settings") { launchSingleTop = true }
+                        },
+                        profileImageUrl = accountImageUrl,
+                        profileSelected = currentRoute == "profile",
+                        settingsSelected = currentRoute == "settings",
+                        pureBlack = pureBlack,
                         modifier =
                           Modifier.align(Alignment.BottomCenter)
                             .padding(

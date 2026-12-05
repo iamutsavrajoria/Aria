@@ -145,7 +145,7 @@ private fun SpotifyTrackRowItem(
 }
 
 @Composable
-private fun SpotifyCoverTile(tile: SpotifyHomeTile, onClick: () -> Unit) {
+fun SpotifyCoverTile(tile: SpotifyHomeTile, onClick: () -> Unit) {
   val isArtist = tile is SpotifyHomeTile.Artist
   val shape = if (isArtist) CircleShape else RoundedCornerShape(ThumbnailCornerRadius)
   Column(
