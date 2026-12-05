@@ -113,8 +113,16 @@ fun AppIconSettingsScreen(
             "The default Aria icon",
             R.mipmap.ic_launcher,
           ),
+          AppIconOption(AppIconType.PRISM, "Prism", "Glassy neon", R.mipmap.ic_launcher_prism),
+          AppIconOption(AppIconType.GOLD, "Gold", "Gold on black marble", R.mipmap.ic_launcher_gold),
+          AppIconOption(AppIconType.DUSK, "Dusk", "Sunset above the clouds", R.mipmap.ic_launcher_dusk),
+          AppIconOption(AppIconType.FROST, "Frost", "Clean light grey", R.mipmap.ic_launcher_frost),
+          AppIconOption(AppIconType.AURORA, "Aurora", "Purple light waves", R.mipmap.ic_launcher_aurora),
+          AppIconOption(AppIconType.SAKURA, "Sakura", "Cherry blossom pink", R.mipmap.ic_launcher_sakura),
+          AppIconOption(AppIconType.SUMMIT, "Summit", "Starry mountain night", R.mipmap.ic_launcher_summit),
+          AppIconOption(AppIconType.PULSE, "Pulse", "Black-and-white dotted wave", R.mipmap.ic_launcher_pulse),
+          AppIconOption(AppIconType.CHROME, "Chrome", "Brushed metal", R.mipmap.ic_launcher_chrome),
         )
-        .sortedBy { it.title.lowercase() }
 
     Column(
       modifier =

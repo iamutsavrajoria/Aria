@@ -12,6 +12,15 @@ import com.aria.music.MainActivity
  */
 enum class AppIconType(val alias: String) {
   DEFAULT("MainActivityAlias"),
+  PRISM("IconAliasPrism"),
+  GOLD("IconAliasGold"),
+  DUSK("IconAliasDusk"),
+  FROST("IconAliasFrost"),
+  AURORA("IconAliasAurora"),
+  SAKURA("IconAliasSakura"),
+  SUMMIT("IconAliasSummit"),
+  PULSE("IconAliasPulse"),
+  CHROME("IconAliasChrome"),
 }
 
 object IconUtils {
