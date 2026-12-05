@@ -1270,8 +1270,9 @@ fun HomeScreen(
                       isPlaying = isPlaying,
                       onPlay = { disc ->
                         val songItem = songs.firstOrNull { it.id == disc.id } ?: return@DiscCarousel
+                        // The disc only ever starts its song; it never pauses anything.
                         if (disc.id == mediaMetadata?.id) {
-                          playerConnection.togglePlayPause()
+                          if (!isPlaying) playerConnection.togglePlayPause()
                         } else {
                           playerConnection.playQueue(YouTubeQueue.radio(songItem.toMediaMetadata()))
                         }

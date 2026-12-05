@@ -1,0 +1,81 @@
+package com.aria.music.ui.component
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+
+/** Colour for text and icons sitting on a floating header chip, following the theme and glass. */
+@Composable
+fun floatingChipContentColor(): Color {
+  val glass = LocalGlassEffectConfig.current
+  return when {
+    glass.isEnabledFor(GlassComponent.NAV_BAR) && glass.textColor.isSpecified -> glass.textColor
+    glass.isEnabledFor(GlassComponent.NAV_BAR) ->
+      if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.Black else Color.White
+    else -> MaterialTheme.colorScheme.onSurface
+  }
+}
+
+/**
+ * The floating surface used by the Home header: liquid glass when glass is on for the bar,
+ * otherwise a tinted container from the current theme with a soft outline and shadow.
+ */
+@Composable
+fun Modifier.floatingChip(shape: CornerBasedShape = RoundedCornerShape(percent = 50)): Modifier {
+  val glass = LocalGlassEffectConfig.current
+  val useGlass = glass.isEnabledFor(GlassComponent.NAV_BAR)
+  val base = this.shadow(6.dp, shape).clip(shape)
+  return if (useGlass) {
+    base.liquidGlass(config = glass, shape = shape)
+      .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
+  } else {
+    base.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+      .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
+      .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), shape)
+  }
+}
+
+/** Round floating icon button for the Home header. */
+@Composable
+fun FloatingHeaderButton(
+  iconRes: Int,
+  contentDescription: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Box(
+    contentAlignment = Alignment.Center,
+    modifier =
+      modifier
+        .padding(horizontal = 8.dp)
+        .size(48.dp)
+        .floatingChip(CircleShape)
+        .clickable(role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
+  ) {
+    Icon(
+      painter = painterResource(iconRes),
+      contentDescription = contentDescription,
+      tint = floatingChipContentColor(),
+      modifier = Modifier.size(24.dp),
+    )
+  }
+}

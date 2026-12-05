@@ -391,6 +391,15 @@ interface FloatingTabBarScope {
     onLongClick: (() -> Unit)? = null,
     indication: (@Composable () -> Indication)? = { LocalIndication.current },
   )
+
+  /** A round button on the left of the tab pill. Shown only while the bar is expanded. */
+  fun leadingStandaloneTab(
+    key: Any,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    indication: (@Composable () -> Indication)? = { LocalIndication.current },
+  )
 }
 
 @Composable
@@ -419,7 +428,7 @@ private fun SharedTransitionScope.InlineBar(
     modifier =
       Modifier.fillMaxWidth()
         .then(if (accessory == null) Modifier.wrapContentWidth() else Modifier)
-        .height(56.dp),
+        .height(60.dp),
   ) {
     if (hasInlineTab) {
       InlineTab(
@@ -621,7 +630,7 @@ private fun SharedTransitionScope.ExpandedBar(
         colors = colors,
         elevations = elevations,
         animatedVisibilityScope = animatedVisibilityScope,
-        modifier = Modifier.fillMaxWidth().height(56.dp),
+        modifier = Modifier.fillMaxWidth().height(66.dp),
       )
     }
 
@@ -630,6 +639,32 @@ private fun SharedTransitionScope.ExpandedBar(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier.height(56.dp),
     ) {
+      scope.leadingStandaloneTab?.let { leading ->
+        Tab(
+          icon = leading.icon,
+          title = leading.title,
+          isInline = false,
+          isStandalone = true,
+          modifier =
+            Modifier.fillMaxHeight()
+              .aspectRatio(1f)
+              .animateEnterExitTab(
+                sharedTransitionScope = this@ExpandedBar,
+                animatedVisibilityScope = animatedVisibilityScope,
+              )
+              .shadow(shape = shapes.standaloneTabShape, elevation = elevations.expandedElevation)
+              .background(color = colors.backgroundColor, shape = shapes.standaloneTabShape)
+              .clip(shapes.standaloneTabShape)
+              .then(tabBarContentModifier)
+              .combinedClickable(
+                onClick = leading.onClick,
+                onLongClick = leading.onLongClick,
+                indication = leading.indication?.invoke(),
+                interactionSource = remember { MutableInteractionSource() },
+              ),
+        )
+      }
+
       if (hasTabGroup) {
         ExpandedTabs(
           scope = scope,
@@ -975,6 +1010,9 @@ private class FloatingTabBarScopeImpl : FloatingTabBarScope {
   var standaloneTab: FloatingTabBarTab? by mutableStateOf(null)
     private set
 
+  var leadingStandaloneTab: FloatingTabBarTab? by mutableStateOf(null)
+    private set
+
   private var inlineTab: FloatingTabBarTab? = null
 
   fun getInlineTab(selectedTabKey: Any?): FloatingTabBarTab? {
@@ -1019,6 +1057,24 @@ private class FloatingTabBarScopeImpl : FloatingTabBarScope {
     indication: (@Composable () -> Indication)?,
   ) {
     standaloneTab =
+      FloatingTabBarTab(
+        key = key,
+        title = {},
+        icon = icon,
+        onClick = onClick,
+        onLongClick = onLongClick,
+        indication = indication,
+      )
+  }
+
+  override fun leadingStandaloneTab(
+    key: Any,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    indication: (@Composable () -> Indication)?,
+  ) {
+    leadingStandaloneTab =
       FloatingTabBarTab(
         key = key,
         title = {},

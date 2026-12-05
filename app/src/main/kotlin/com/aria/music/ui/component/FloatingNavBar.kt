@@ -6,7 +6,14 @@ package com.aria.music.ui.component
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +57,11 @@ fun AppFloatingNavBar(
   onMusicRecognitionClick: (() -> Unit)? = null,
   musicRecognitionContentDescription: String = "",
   onSearchLongClick: (() -> Unit)? = null,
+  onProfileClick: (() -> Unit)? = null,
+  onSettingsClick: (() -> Unit)? = null,
+  profileImageUrl: String? = null,
+  profileSelected: Boolean = false,
+  settingsSelected: Boolean = false,
 ) {
 
   val glassConfig = LocalGlassEffectConfig.current
@@ -100,8 +112,15 @@ fun AppFloatingNavBar(
       .firstOrNull { screen -> isRouteSelected(currentRoute, screen.route, navigationItems) }
       ?.route
 
-  val searchScreen = navigationItems.firstOrNull { it == Screens.Search }
-  val tabScreens = remember(navigationItems) { navigationItems.filter { it != Screens.Search } }
+  // Aria layout: Profile circle | Home · Search · Library | Settings circle.
+  // Without the Profile/Settings callbacks it falls back to Echo's layout (Search as the circle).
+  val ariaLayout = onSettingsClick != null
+  val searchScreen =
+    if (ariaLayout) null else navigationItems.firstOrNull { it == Screens.Search }
+  val tabScreens =
+    remember(navigationItems, ariaLayout) {
+      if (ariaLayout) navigationItems else navigationItems.filter { it != Screens.Search }
+    }
 
   val accessoryContentColor =
     when {
@@ -163,8 +182,40 @@ fun AppFloatingNavBar(
         unselectedContentColor,
         onMusicRecognitionClick,
         musicRecognitionContentDescription,
+        profileImageUrl,
+        profileSelected,
+        settingsSelected,
       ),
   ) {
+    if (onProfileClick != null) {
+      leadingStandaloneTab(
+        key = "profile",
+        icon = {
+          if (profileImageUrl != null) {
+            AsyncImage(
+              model = profileImageUrl,
+              contentDescription = "Profile",
+              contentScale = ContentScale.Crop,
+              modifier =
+                Modifier.size(30.dp)
+                  .clip(CircleShape)
+                  .then(
+                    if (profileSelected) Modifier.border(2.dp, selectedContentColor, CircleShape)
+                    else Modifier,
+                  ),
+            )
+          } else {
+            Icon(
+              painter = painterResource(com.aria.music.R.drawable.person),
+              contentDescription = "Profile",
+              tint = if (profileSelected) selectedContentColor else unselectedContentColor,
+            )
+          }
+        },
+        onClick = onProfileClick,
+      )
+    }
+
     tabScreens.forEach { screen ->
       if (screen == Screens.Library && onMusicRecognitionClick != null) {
         tab(
@@ -208,6 +259,20 @@ fun AppFloatingNavBar(
           )
         },
         onClick = { onItemClick(screen, isSelected) },
+      )
+    }
+
+    if (onSettingsClick != null) {
+      standaloneTab(
+        key = "settings",
+        icon = {
+          Icon(
+            painter = painterResource(com.aria.music.R.drawable.settings),
+            contentDescription = stringResource(com.aria.music.R.string.settings),
+            tint = if (settingsSelected) selectedContentColor else unselectedContentColor,
+          )
+        },
+        onClick = onSettingsClick,
       )
     }
 

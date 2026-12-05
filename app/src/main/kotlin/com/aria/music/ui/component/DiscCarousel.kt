@@ -56,6 +56,13 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlin.math.abs
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.layout.onSizeChanged
 import kotlin.math.min
 
 /** One entry in the disc carousel. */
@@ -99,39 +106,60 @@ fun DiscCarousel(
       rotation.animateTo(start + 360f, tween(durationMillis = period, easing = LinearEasing))
     }
   }
+  // Horizontal slide of the disc in px. Follows the finger, then glides the disc out and the
+  // next one in, so changing songs is one smooth motion instead of a jump.
+  val slide = remember { Animatable(0f) }
+  val scope = rememberCoroutineScope()
+  var widthPx by remember { mutableFloatStateOf(1f) }
+  var switching by remember { mutableStateOf(false) }
+  fun switchBy(direction: Int) {
+    if (switching || items.size < 2) return
+    switching = true
+    scope.launch {
+      slide.animateTo(-direction * widthPx, tween(220, easing = FastOutLinearInEasing))
+      index = (index + direction + items.size) % items.size
+      slide.snapTo(direction * widthPx * 0.6f)
+      slide.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
+      switching = false
+    }
+  }
+  val goPrev = { switchBy(-1) }
+  val goNext = { switchBy(1) }
+
   // Move on to the next featured song every few seconds, unless that song is playing.
   LaunchedEffect(index, items.size, playingThis) {
     if (!playingThis && items.size > 1) {
       delay(6000)
-      index = (index + 1) % items.size
+      if (!slide.isRunning && slide.value == 0f) goNext()
     }
   }
-
-  var dragTotal by remember { mutableFloatStateOf(0f) }
-  val goPrev = { index = (index - 1 + items.size) % items.size }
-  val goNext = { index = (index + 1) % items.size }
 
   Column(modifier = modifier.fillMaxWidth()) {
     BoxWithConstraints(
       contentAlignment = Alignment.Center,
       modifier =
-        Modifier.fillMaxWidth().height(300.dp).pointerInput(items.size) {
-          detectHorizontalDragGestures(
-            onDragStart = { dragTotal = 0f },
-            onDragEnd = {
-              if (abs(dragTotal) > 60f) {
-                if (dragTotal < 0) goNext() else goPrev()
-              }
-              dragTotal = 0f
-            },
-            onDragCancel = { dragTotal = 0f },
-            onHorizontalDrag = { change, amount ->
-              change.consume()
-              dragTotal += amount
-            },
-          )
-        },
+        Modifier.fillMaxWidth()
+          .height(300.dp)
+          .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
+          .pointerInput(items.size) {
+            detectHorizontalDragGestures(
+              onDragEnd = {
+                val v = slide.value
+                if (abs(v) > widthPx * 0.18f) {
+                  if (v < 0) goNext() else goPrev()
+                } else {
+                  scope.launch { slide.animateTo(0f, spring(dampingRatio = 0.8f)) }
+                }
+              },
+              onDragCancel = { scope.launch { slide.animateTo(0f) } },
+              onHorizontalDrag = { change, amount ->
+                change.consume()
+                if (!switching) scope.launch { slide.snapTo(slide.value + amount) }
+              },
+            )
+          },
     ) {
+      val progress = (abs(slide.value) / widthPx).coerceIn(0f, 1f)
       val discSize = min(260f, maxWidth.value * 0.66f).dp
       val sideWidth = 110.dp
       val sideHeight = 220.dp
@@ -143,6 +171,7 @@ fun DiscCarousel(
         modifier =
           Modifier.align(Alignment.CenterStart)
             .offset(x = -sideWidth / 2)
+            .graphicsLayer { translationX = slide.value * 0.25f }
             .width(sideWidth)
             .height(sideHeight),
       )
@@ -152,6 +181,7 @@ fun DiscCarousel(
         modifier =
           Modifier.align(Alignment.CenterEnd)
             .offset(x = sideWidth / 2)
+            .graphicsLayer { translationX = slide.value * 0.25f }
             .width(sideWidth)
             .height(sideHeight),
       )
@@ -160,6 +190,13 @@ fun DiscCarousel(
         contentAlignment = Alignment.Center,
         modifier =
           Modifier.size(discSize)
+            .graphicsLayer {
+              translationX = slide.value
+              val sc = 1f - 0.18f * progress
+              scaleX = sc
+              scaleY = sc
+              alpha = 1f - 0.7f * progress
+            }
             .clip(CircleShape)
             .combinedClickable(
               onClick = { onPlay(current) },
@@ -167,13 +204,9 @@ fun DiscCarousel(
             ),
       ) {
         VinylDisc(modifier = Modifier.fillMaxSize().rotate(rotation.value))
-        AnimatedContent(
-          targetState = current.thumbnailUrl,
-          transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(250)) },
-          label = "discCover",
-        ) { url ->
+        run {
           AsyncImage(
-            model = url,
+            model = current.thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier =
@@ -200,7 +233,10 @@ fun DiscCarousel(
       textAlign = TextAlign.Center,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+      modifier =
+        Modifier.fillMaxWidth().padding(horizontal = 32.dp).graphicsLayer {
+          alpha = 1f - (abs(slide.value) / widthPx).coerceIn(0f, 1f)
+        },
     )
     Text(
       text = current.subtitle,
@@ -227,7 +263,15 @@ fun DiscCarousel(
                 if (selected) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
               )
-              .clickable { index = i },
+              .clickable {
+                if (i != index) {
+                  index = i
+                  scope.launch {
+                    slide.snapTo(widthPx * 0.4f)
+                    slide.animateTo(0f, spring(dampingRatio = 0.8f))
+                  }
+                }
+              },
         )
       }
     }

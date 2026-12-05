@@ -197,6 +197,9 @@ import com.aria.music.playback.queues.ListQueue
 import com.aria.music.playback.queues.YouTubeQueue
 import com.aria.music.ui.component.*
 import com.aria.music.ui.component.AriaNavBar
+import com.aria.music.ui.component.FloatingHeaderButton
+import com.aria.music.ui.component.floatingChip
+import com.aria.music.ui.component.floatingChipContentColor
 import com.aria.music.ui.component.AppFloatingNavBar
 import com.aria.music.ui.component.GlassEffectConfig
 import com.aria.music.ui.component.LocalAppBackdrop
@@ -941,7 +944,8 @@ class MainActivity : ComponentActivity() {
             label = "navBarHeight",
           )
 
-        val useFloatingNavBar = false
+        // Aria always uses the liquid-glass floating bar (Profile | Home · Search · Library | Settings).
+        val useFloatingNavBar = true
         val floatingNavBarScrollConnection =
           rememberFloatingTabBarScrollConnection(scrollThreshold = 20.dp)
         val isDefaultNavCollapsed = false
@@ -1360,40 +1364,44 @@ class MainActivity : ComponentActivity() {
                 Row {
                   androidx.compose.material3.CenterAlignedTopAppBar(
                     title = {
-                      Text(
-                        text = currentTitle,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        style =
-                          MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp,
-                          ),
-                      )
+                      // The greeting floats in its own pill, like the buttons beside it.
+                      Box(
+                        contentAlignment = Alignment.Center,
+                        modifier =
+                          Modifier.height(48.dp).floatingChip().padding(horizontal = 18.dp),
+                      ) {
+                        Text(
+                          text = currentTitle,
+                          maxLines = 1,
+                          overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                          color = floatingChipContentColor(),
+                          style =
+                            MaterialTheme.typography.titleMedium.copy(
+                              fontWeight = FontWeight.Bold,
+                              fontSize = 18.sp,
+                            ),
+                        )
+                      }
                     },
                     navigationIcon = {
-                      IconButton(onClick = { navController.navigate("history") }) {
-                        Icon(
-                          painter = painterResource(R.drawable.music_history),
-                          contentDescription = stringResource(R.string.history),
-                        )
-                      }
+                      FloatingHeaderButton(
+                        iconRes = R.drawable.music_history,
+                        contentDescription = stringResource(R.string.history),
+                        onClick = { navController.navigate("history") },
+                      )
                     },
                     actions = {
-                      IconButton(
+                      FloatingHeaderButton(
+                        iconRes = R.drawable.group_outlined,
+                        contentDescription = stringResource(R.string.together),
                         onClick = { navController.navigate("listen_together_from_topbar") },
-                      ) {
-                        Icon(
-                          painter = painterResource(R.drawable.group_outlined),
-                          contentDescription = stringResource(R.string.together),
-                        )
-                      }
+                      )
                     },
                     scrollBehavior = topAppBarScrollBehavior,
                     colors =
                       TopAppBarDefaults.centerAlignedTopAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
                         titleContentColor = MaterialTheme.colorScheme.onSurface,
                         actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1504,9 +1512,20 @@ class MainActivity : ComponentActivity() {
                       pureBlack = pureBlack,
                       showPlayerAccessory = hasDockedPlayerAccessory,
                       onAccessoryClick = { playerBottomSheetState.expandSoft() },
-                      onMusicRecognitionClick = onMusicRecognitionClick,
+                      onMusicRecognitionClick = null,
                       musicRecognitionContentDescription = stringResource(R.string.recognition),
                       onSearchLongClick = onRailSearchLongClick,
+                      onProfileClick = {
+                        if (playerBottomSheetState.isExpanded) playerBottomSheetState.collapseSoft()
+                        navController.navigate("profile") { launchSingleTop = true }
+                      },
+                      onSettingsClick = {
+                        if (playerBottomSheetState.isExpanded) playerBottomSheetState.collapseSoft()
+                        navController.navigate("settings") { launchSingleTop = true }
+                      },
+                      profileImageUrl = accountImageUrl,
+                      profileSelected = currentRoute == "profile",
+                      settingsSelected = currentRoute == "settings",
                       modifier =
                         Modifier.align(Alignment.BottomCenter)
                           .padding(horizontal = 16.dp)
