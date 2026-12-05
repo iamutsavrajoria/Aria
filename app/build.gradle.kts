@@ -33,8 +33,11 @@ android {
     applicationId = "com.aria.music"
     minSdk = 26
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0.0"
+    // CI sets ARIA_VERSION_CODE to the build number, so every build is an installable update
+    // and is published as release v<versionName>.<build>.
+    val ciBuild = System.getenv("ARIA_VERSION_CODE")?.toIntOrNull()
+    versionCode = ciBuild ?: 1
+    versionName = "1.0" + (ciBuild?.let { ".$it" } ?: ".0")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true

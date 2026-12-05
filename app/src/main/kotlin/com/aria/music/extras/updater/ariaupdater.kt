@@ -103,7 +103,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Off in Aria until the updater points at Aria's own releases. */
-const val UPDATE_CHECKS_ENABLED = false
+const val UPDATE_CHECKS_ENABLED = true
 
 data class ChangelogSection(val title: String, val items: List<String>)
 
@@ -348,7 +348,7 @@ fun UpdateScreen(navController: NavHostController) {
                     } else {
                       val urlToDownload =
                         currentStatus.apkUrl
-                          ?: "https://github.com/iamutsavrajoria/Aria/releases/download/${currentStatus.version}/echomusic.apk"
+                          ?: "https://github.com/iamutsavrajoria/Aria/releases/download/${currentStatus.version}/Aria.apk"
 
                       val constraints =
                         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
