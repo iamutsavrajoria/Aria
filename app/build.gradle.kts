@@ -139,9 +139,9 @@ android {
         val localKeystore = file("keystore/release.keystore")
         if (localKeystore.exists()) storeFile = localKeystore
       }
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = System.getenv("KEY_ALIAS")
-      keyPassword = System.getenv("KEY_PASSWORD")
+      storePassword = System.getenv("STORE_PASSWORD")?.trim()
+      keyAlias = System.getenv("KEY_ALIAS")?.trim()
+      keyPassword = System.getenv("KEY_PASSWORD")?.trim()
     }
     getByName("debug") {
       keyAlias = "androiddebugkey"

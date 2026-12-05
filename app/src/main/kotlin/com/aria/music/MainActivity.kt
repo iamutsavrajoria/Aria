@@ -1471,6 +1471,16 @@ class MainActivity : ComponentActivity() {
                   val navSlideDistance =
                     bottomInset + FloatingToolbarBottomPadding + NavigationBarHeight
 
+                  // Slide the bar away while scrolling down, bring it back on scroll up.
+                  val scrollHideOffset by
+                    animateDpAsState(
+                      targetValue =
+                        if (floatingNavBarScrollConnection.isInline) navSlideDistance else 0.dp,
+                      animationSpec = NavigationBarAnimationSpec,
+                      label = "navScrollHide",
+                    )
+                  LaunchedEffect(currentRoute) { floatingNavBarScrollConnection.expand() }
+
                   val navOffsetY =
                     if (navigationBarHeight == 0.dp) {
                       navSlideDistance
@@ -1532,7 +1542,7 @@ class MainActivity : ComponentActivity() {
                             },
                           )
                           .height(navSlideDistance)
-                          .offset(y = navOffsetY),
+                          .offset(y = (navOffsetY + scrollHideOffset).coerceAtMost(navSlideDistance)),
                     ) {
                       AriaNavBar(
                         items = navigationItems,
@@ -1541,7 +1551,7 @@ class MainActivity : ComponentActivity() {
                             currentRoute?.startsWith("${screen.route}/") == true
                         },
                         onItemClick = onNavItemClick,
-                        onIdentifyClick = onMusicRecognitionClick,
+                        onIdentifyClick = null,
                         onProfileClick = {
                           if (playerBottomSheetState.isExpanded) playerBottomSheetState.collapseSoft()
                           navController.navigate("profile") { launchSingleTop = true }

@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlin.math.abs
+import kotlinx.coroutines.delay
 import kotlin.math.min
 
 /** One entry in the disc carousel. */
@@ -68,8 +69,8 @@ data class DiscItem(
 /**
  * Featured songs shown as a vinyl disc in the middle with the previous and next covers peeking
  * in from the edges. The round cover in the centre stays still while the grooves spin, and they
- * only spin while the featured song is the one playing. Swipe or tap a side cover to change song;
- * tap the disc to play.
+ * keep turning, and the carousel moves to the next song by itself. Swipe or tap a side cover to
+ * change song; tap the disc to play.
  */
 @Composable
 fun DiscCarousel(
@@ -87,15 +88,22 @@ fun DiscCarousel(
   val prev = items[(index - 1 + items.size) % items.size]
   val next = items[(index + 1) % items.size]
 
-  val spinning = isPlaying && playingId == current.id
+  // The record never stops turning; it just turns a bit faster for the song that's playing.
+  val playingThis = isPlaying && playingId == current.id
   val rotation = remember { Animatable(0f) }
-  LaunchedEffect(spinning) {
-    if (spinning) {
-      while (true) {
-        val start = rotation.value % 360f
-        rotation.snapTo(start)
-        rotation.animateTo(start + 360f, tween(durationMillis = 6000, easing = LinearEasing))
-      }
+  LaunchedEffect(playingThis) {
+    val period = if (playingThis) 4000 else 7000
+    while (true) {
+      val start = rotation.value % 360f
+      rotation.snapTo(start)
+      rotation.animateTo(start + 360f, tween(durationMillis = period, easing = LinearEasing))
+    }
+  }
+  // Move on to the next featured song every few seconds, unless that song is playing.
+  LaunchedEffect(index, items.size, playingThis) {
+    if (!playingThis && items.size > 1) {
+      delay(6000)
+      index = (index + 1) % items.size
     }
   }
 

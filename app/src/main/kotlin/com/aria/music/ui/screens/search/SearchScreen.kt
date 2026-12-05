@@ -50,6 +50,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -106,10 +109,10 @@ data class AppleMusicCategory(
 private val APPLE_MUSIC_CATEGORIES =
   listOf(
     AppleMusicCategory(
-      title = "Apple Music Live",
+      title = "Live",
       searchQuery = "Live Concert Music",
-      startColor = Color(0xFF1E2124),
-      endColor = Color(0xFF0F1012),
+      startColor = Color(0xFF7C4DDB),
+      endColor = Color(0xFF4A2A99),
       imageUrl =
         "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=450&auto=format&fit=crop&q=80",
     ),
@@ -704,75 +707,39 @@ fun AppleMusicCategoryCard(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  // Solid colour tile, title in the top-left, photo tilted into the bottom-right corner.
   Box(
     modifier =
       modifier
         .fillMaxWidth()
-        .height(104.dp)
-        .clip(RoundedCornerShape(16.dp))
+        .height(100.dp)
+        .clip(RoundedCornerShape(20.dp))
         .background(
-          Brush.horizontalGradient(
-            colors = listOf(category.startColor, category.endColor),
-          ),
+          Brush.linearGradient(colors = listOf(category.startColor, category.endColor)),
         )
         .clickable(onClick = onClick),
   ) {
-    // Artist / Genre photo spanning the full card with a smooth gradient fade mask
     AsyncImage(
       model = category.imageUrl,
       contentDescription = null,
       contentScale = ContentScale.Crop,
-      alignment = Alignment.CenterEnd,
-      modifier = Modifier.fillMaxSize(),
-    )
-
-    // Smooth multi-stop horizontal gradient fade mask
-    // Completely solid on the left (so title sits on clean vibrant background)
-    // and seamlessly transitions to transparent on the right (so artist photo reveals smoothly)
-    Box(
       modifier =
-        Modifier.fillMaxSize()
-          .background(
-            Brush.horizontalGradient(
-              colorStops =
-                arrayOf(
-                  0.0f to category.startColor,
-                  0.25f to category.startColor,
-                  0.48f to category.startColor.copy(alpha = 0.85f),
-                  0.70f to category.startColor.copy(alpha = 0.40f),
-                  1.0f to Color.Transparent,
-                ),
-            ),
-          ),
+        Modifier.align(Alignment.BottomEnd)
+          .offset(x = 14.dp, y = 10.dp)
+          .size(76.dp)
+          .graphicsLayer { rotationZ = 22f }
+          .shadow(10.dp, RoundedCornerShape(12.dp))
+          .clip(RoundedCornerShape(12.dp)),
     )
-
-    // Subtle bottom vertical scrim for crisp text readability
-    Box(
-      modifier =
-        Modifier.fillMaxSize()
-          .background(
-            Brush.verticalGradient(
-              colors =
-                listOf(
-                  Color.Transparent,
-                  Color.Black.copy(alpha = 0.38f),
-                ),
-              startY = 60f,
-            ),
-          ),
-    )
-
-    // Category title at bottom left
     Text(
       text = category.title,
       color = Color.White,
       fontSize = 17.sp,
-      fontWeight = FontWeight.Bold,
+      fontWeight = FontWeight.ExtraBold,
       lineHeight = 21.sp,
       maxLines = 2,
       overflow = TextOverflow.Ellipsis,
-      modifier =
-        Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 12.dp, end = 24.dp),
+      modifier = Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 12.dp, end = 64.dp),
     )
   }
 }
