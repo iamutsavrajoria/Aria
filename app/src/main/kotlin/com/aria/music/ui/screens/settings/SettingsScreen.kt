@@ -109,7 +109,7 @@ fun SettingsScreen(
     TextField(
       value = searchQuery,
       onValueChange = { searchQuery = it },
-      placeholder = { Text(stringResource(R.string.search)) },
+      placeholder = { Text("Search settings") },
       leadingIcon = {
         Icon(
           imageVector = Icons.Rounded.Search,
@@ -443,16 +443,78 @@ fun SettingsScreen(
       Spacer(modifier = Modifier.height(16.dp))
       Material3SettingsGroup(scrollState = scrollState, items = finalItemsList)
     } else {
-      Spacer(modifier = Modifier.height(16.dp))
-
-      val order = listOf("Your music", "Look & feel", "Playback", "Data", "App")
-      order.forEach { group ->
-        val items = taggedItems.filter { it.first == group }.map { it.second }
-        if (items.isNotEmpty()) {
-          Material3SettingsGroup(title = group, scrollState = scrollState, items = items)
-          Spacer(modifier = Modifier.height(16.dp))
-        }
-      }
+      val c = SettingsBadgeColors
+      val nav: (String) -> () -> Unit = { route -> { navController.navigate(route) } }
+      SettingsProfileCard(onClick = nav("settings/account"))
+      Spacer(Modifier.height(16.dp))
+      SettingsTiles(
+        buildList {
+          add(SettingsEntry("Look & feel", "Theme, colours, icon", R.drawable.palette, c.purple, nav("settings/appearance")))
+          add(SettingsEntry("Player", "Audio, lyrics, controls", R.drawable.play, c.pink, nav("settings/player")))
+          add(SettingsEntry("Storage", "Downloads, cache", R.drawable.storage, c.green, nav("settings/storage")))
+          if (UPDATE_CHECKS_ENABLED) {
+            add(
+              SettingsEntry(
+                "Updates",
+                if (isUpdateAvailable) stringResource(R.string.update_available)
+                else "v${com.aria.music.BuildConfig.VERSION_NAME}",
+                R.drawable.update,
+                c.blue,
+                nav("settings/update"),
+                subtitleIsAlert = isUpdateAvailable,
+              ),
+            )
+          }
+        },
+      )
+      Spacer(Modifier.height(22.dp))
+      SettingsBadgeGroup(
+        "Your music",
+        listOf(
+          SettingsEntry("Listening summary", "Your stats over time", R.drawable.history, c.purple, nav("settings/listening_summary")),
+          SettingsEntry("Aria Wrapped", "Your year in music", R.drawable.ic_aria_wrapped, c.magenta, nav("wrapped")),
+          SettingsEntry("AI lyrics", "Translation & romanisation", R.drawable.translate, c.pink, nav("settings/ai")),
+        ),
+      )
+      SettingsBadgeGroup(
+        "Listening",
+        listOf(
+          SettingsEntry("Music flow", "Swipe-through discovery", R.drawable.swipe_vertical, c.green, nav("settings/music_flow")),
+          SettingsEntry("Listen Together", "Rooms & friends", R.drawable.group, c.blue, nav(Screens.ListenTogether.route)),
+          SettingsEntry("Content & language", "Region, quality, filters", R.drawable.language, c.orange, nav("settings/content")),
+        ),
+      )
+      SettingsBadgeGroup(
+        "Data & privacy",
+        listOf(
+          SettingsEntry("Privacy", "History, incognito", R.drawable.security, c.red, nav("settings/privacy")),
+          SettingsEntry("Backup & restore", "Move your data", R.drawable.restore, c.teal, nav("settings/backup_restore")),
+        ),
+      )
+      SettingsBadgeGroup(
+        "App",
+        buildList {
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            add(
+              SettingsEntry("Supported links", "Open YouTube & Spotify links", R.drawable.link, c.slate, {
+                try {
+                  val intent =
+                    Intent(
+                      Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
+                      Uri.parse("package:${context.packageName}"),
+                    )
+                  intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                  context.startActivity(intent)
+                } catch (e: Exception) {
+                  Toast.makeText(context, "Cannot open settings", Toast.LENGTH_SHORT).show()
+                }
+              }),
+            )
+          }
+          add(SettingsEntry("About Aria", "Credits & license", R.drawable.info, c.violet, nav("settings/about")))
+        },
+      )
+      SettingsFooter()
     }
 
     Spacer(modifier = Modifier.height(50.dp))
