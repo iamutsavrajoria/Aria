@@ -1905,12 +1905,11 @@ class MainActivity : ComponentActivity() {
                 themeChosen = true
                 coroutineScope.launch {
                   context.dataStore.edit {
-                    val ch = com.aria.music.ui.screens.ThemeChoice
                     val (mode, black, art) =
                       when (choice) {
-                        ch.DYNAMIC_AMOLED -> Triple(com.aria.music.ui.screens.settings.DarkMode.ON, true, true)
-                        ch.DARK -> Triple(com.aria.music.ui.screens.settings.DarkMode.ON, false, false)
-                        ch.LIGHT -> Triple(com.aria.music.ui.screens.settings.DarkMode.OFF, false, false)
+                        com.aria.music.ui.screens.ThemeChoice.DYNAMIC_AMOLED -> Triple(com.aria.music.ui.screens.settings.DarkMode.ON, true, true)
+                        com.aria.music.ui.screens.ThemeChoice.DARK -> Triple(com.aria.music.ui.screens.settings.DarkMode.ON, false, false)
+                        com.aria.music.ui.screens.ThemeChoice.LIGHT -> Triple(com.aria.music.ui.screens.settings.DarkMode.OFF, false, false)
                         else -> Triple(com.aria.music.ui.screens.settings.DarkMode.AUTO, false, false)
                       }
                     it[DarkModeKey] = mode.name
