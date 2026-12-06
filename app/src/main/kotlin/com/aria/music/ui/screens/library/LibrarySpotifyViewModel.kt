@@ -27,6 +27,8 @@ data class SpotifyLibraryUiState(
   val accountName: String? = null,
   val avatarUrl: String? = null,
   val playlists: List<SpotifyPlaylist> = emptyList(),
+  val albums: List<com.aria.music.spotify.models.SpotifyAlbum> = emptyList(),
+  val artists: List<com.aria.music.spotify.models.SpotifyArtist> = emptyList(),
   val likedSongsCount: Int? = null,
   val isLoading: Boolean = false,
   val error: String? = null,
@@ -79,6 +81,8 @@ constructor(
               accountName = null,
               avatarUrl = null,
               playlists = emptyList(),
+              albums = emptyList(),
+              artists = emptyList(),
               likedSongsCount = null,
             )
           }
@@ -91,8 +95,28 @@ constructor(
         }
         val likedCount = likedResult.getOrNull()
 
-        // Fetch user playlists
-        val playlists = Spotify.myPlaylists(limit = 50, offset = 0).getOrThrow().items
+        // Fetch everything, page by page: every playlist (including folder contents and
+        // Blends), every saved album and every followed artist.
+        suspend fun <T> loadAll(
+          first: Boolean,
+          page: suspend (offset: Int) -> Result<com.aria.music.spotify.models.SpotifyPaging<T>>,
+        ): List<T> {
+          val out = ArrayList<T>()
+          var offset = 0
+          var guard = 0
+          while (guard++ < 80) {
+            val result = page(offset)
+            val paging = if (first) result.getOrThrow() else result.getOrNull() ?: break
+            if (paging.items.isEmpty() && offset >= paging.total) break
+            out += paging.items
+            offset += 50
+            if (offset >= paging.total) break
+          }
+          return out
+        }
+        val playlists = loadAll(true) { Spotify.myPlaylists(limit = 50, offset = it) }.distinctBy { it.id }
+        val albums = loadAll(false) { Spotify.myAlbums(limit = 50, offset = it) }.distinctBy { it.id }
+        val artists = loadAll(false) { Spotify.myArtists(limit = 50, offset = it) }.distinctBy { it.id }
 
         _uiState.update {
           it.copy(
@@ -100,6 +124,8 @@ constructor(
             accountName = session.accountName,
             avatarUrl = session.accountAvatarUrl,
             playlists = playlists,
+            albums = albums,
+            artists = artists,
             likedSongsCount = likedCount ?: it.likedSongsCount,
             isLoading = false,
             error = null,

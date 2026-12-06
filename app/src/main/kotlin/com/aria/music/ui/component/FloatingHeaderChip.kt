@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.ui.graphics.isSpecified
@@ -93,8 +94,19 @@ fun Modifier.glassCard(
   shape: CornerBasedShape,
   tint: Color? = null,
 ): Modifier {
+  // Page content cannot use the real backdrop glass: the backdrop is a capture of this very page,
+  // so a glass surface inside it would end up drawing itself. This is a frosted look instead:
+  // a translucent gradient fill with a light edge, tinted by the theme.
   return if (useGlassSurfaces()) {
-    this.floatingChip(shape)
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val base = if (dark) Color.White else Color.Black
+    this.clip(shape)
+      .background(Brush.verticalGradient(listOf(base.copy(alpha = 0.14f), base.copy(alpha = 0.07f))))
+      .border(
+        1.dp,
+        Brush.verticalGradient(listOf(base.copy(alpha = 0.32f), base.copy(alpha = 0.08f))),
+        shape,
+      )
   } else {
     this.clip(shape)
       .background(tint ?: MaterialTheme.colorScheme.surfaceContainer)

@@ -440,6 +440,115 @@ fun LibrarySpotifyScreen(
             )
           }
         }
+
+        if (uiState.albums.isNotEmpty()) {
+          item(
+            key = "albums_header",
+            span = { GridItemSpan(maxLineSpan) },
+            contentType = CONTENT_TYPE_HEADER,
+          ) {
+            Text(
+              text = "Albums  ·  ${uiState.albums.size}",
+              style = MaterialTheme.typography.titleLarge,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface,
+              modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 2.dp),
+            )
+          }
+          items(items = uiState.albums, key = { "album_" + it.id }) { album ->
+            val cover = album.images.firstOrNull()?.url
+            GridItem(
+              title = {
+                Text(
+                  text = album.name,
+                  style = MaterialTheme.typography.bodyMedium,
+                  fontWeight = FontWeight.SemiBold,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              },
+              subtitle = {
+                Text(
+                  text = album.artists.joinToString { it.name },
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              },
+              thumbnailContent = {
+                AsyncImage(
+                  model = cover,
+                  contentDescription = null,
+                  contentScale = ContentScale.Crop,
+                  modifier =
+                    Modifier.fillMaxSize()
+                      .clip(RoundedCornerShape(ThumbnailCornerRadius))
+                      .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                )
+              },
+              fillMaxWidth = true,
+              modifier =
+                Modifier.fillMaxWidth().clickable {
+                  navController.navigate(
+                    "spotify_album/${album.id}?title=${Uri.encode(album.name)}&cover=${Uri.encode(cover.orEmpty())}",
+                  )
+                },
+            )
+          }
+        }
+
+        if (uiState.artists.isNotEmpty()) {
+          item(
+            key = "artists_header",
+            span = { GridItemSpan(maxLineSpan) },
+            contentType = CONTENT_TYPE_HEADER,
+          ) {
+            Text(
+              text = "Artists  ·  ${uiState.artists.size}",
+              style = MaterialTheme.typography.titleLarge,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface,
+              modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 2.dp),
+            )
+          }
+          items(items = uiState.artists, key = { "artist_" + it.id }) { artist ->
+            GridItem(
+              title = {
+                Text(
+                  text = artist.name,
+                  style = MaterialTheme.typography.bodyMedium,
+                  fontWeight = FontWeight.SemiBold,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              },
+              subtitle = {
+                Text(
+                  text = "Artist",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              },
+              thumbnailContent = {
+                AsyncImage(
+                  model = artist.images.firstOrNull()?.url,
+                  contentDescription = null,
+                  contentScale = ContentScale.Crop,
+                  modifier =
+                    Modifier.fillMaxSize()
+                      .clip(CircleShape)
+                      .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                )
+              },
+              fillMaxWidth = true,
+              modifier =
+                Modifier.fillMaxWidth().clickable {
+                  navController.navigate("search/${Uri.encode(artist.name)}")
+                },
+            )
+          }
+        }
       }
     }
   }

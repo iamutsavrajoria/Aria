@@ -92,6 +92,8 @@ import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+enum class LibrarySource { ARIA, YOUTUBE }
+
 @OptIn(
   ExperimentalFoundationApi::class,
   ExperimentalMaterial3Api::class,
@@ -101,6 +103,7 @@ import kotlinx.coroutines.withContext
 fun LibraryMixScreen(
   navController: NavController,
   filterContent: @Composable () -> Unit,
+  source: LibrarySource = LibrarySource.ARIA,
   viewModel: LibraryMixViewModel = hiltViewModel(),
 ) {
   val menuState = LocalMenuState.current
@@ -166,12 +169,18 @@ fun LibraryMixScreen(
       songThumbnails = emptyList(),
     )
 
-  val (showLiked) = rememberPreference(ShowLikedPlaylistKey, true)
-  val (showDownloaded) = rememberPreference(ShowDownloadedPlaylistKey, true)
-  val (showExported) = rememberPreference(ShowExportedPlaylistKey, true)
-  val (showTop) = rememberPreference(ShowTopPlaylistKey, true)
-  val (showBottom) = rememberPreference(ShowBottomPlaylistKey, true)
-  val (showCached) = rememberPreference(ShowCachedPlaylistKey, true)
+  val (showLikedPref) = rememberPreference(ShowLikedPlaylistKey, true)
+  val showLiked = showLikedPref && source == LibrarySource.ARIA
+  val (showDownloadedPref) = rememberPreference(ShowDownloadedPlaylistKey, true)
+  val showDownloaded = showDownloadedPref && source == LibrarySource.ARIA
+  val (showExportedPref) = rememberPreference(ShowExportedPlaylistKey, true)
+  val showExported = showExportedPref && source == LibrarySource.ARIA
+  val (showTopPref) = rememberPreference(ShowTopPlaylistKey, true)
+  val showTop = showTopPref && source == LibrarySource.ARIA
+  val (showBottomPref) = rememberPreference(ShowBottomPlaylistKey, true)
+  val showBottom = showBottomPref && source == LibrarySource.ARIA
+  val (showCachedPref) = rememberPreference(ShowCachedPlaylistKey, true)
+  val showCached = showCachedPref && source == LibrarySource.ARIA
 
   val albums = viewModel.albums.collectAsState()
   val artist = viewModel.artists.collectAsState()
@@ -214,12 +223,19 @@ fun LibraryMixScreen(
     }.reversed(sortDescending)
   }
 
-  val sortedPlaylists = playlist.value.sortItems()
+  // Aria: playlists made in Aria. YouTube: playlists synced from your YouTube Music account,
+  // plus its saved albums and followed artists.
+  val sourcePlaylists =
+    playlist.value.filter {
+      if (source == LibrarySource.ARIA) it.playlist.browseId == null
+      else it.playlist.browseId != null
+    }
+  val sortedPlaylists = sourcePlaylists.sortItems()
   val pinnedPlaylists = sortedPlaylists.filter { it.playlist.isPinned }
   val otherPlaylists = sortedPlaylists.filterNot { it.playlist.isPinned }
   val allPlaylists = (pinnedPlaylists + otherPlaylists).distinctBy { it.id }
-  val sortedArtists = artist.value.sortItems()
-  val sortedAlbums = albums.value.sortItems()
+  val sortedArtists = if (source == LibrarySource.YOUTUBE) artist.value.sortItems() else emptyList()
+  val sortedAlbums = if (source == LibrarySource.YOUTUBE) albums.value.sortItems() else emptyList()
 
   val coroutineScope = rememberCoroutineScope()
 

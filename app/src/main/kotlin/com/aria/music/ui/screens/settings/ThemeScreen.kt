@@ -316,12 +316,42 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
             }
 
             AnimatedVisibility(visible = !isDynamic) {
+              Column {
+              androidx.compose.foundation.layout.Row(
+                horizontalArrangement =
+                  androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(vertical = 12.dp),
+              ) {
+                listOf(
+                    "Aria" to com.aria.music.ui.theme.AriaThemeColor,
+                    "Peach" to Color(0xFFFF8F6B),
+                    "Rose" to Color(0xFFED5564),
+                    "Teal" to Color(0xFF1FA3A3),
+                    "Blue" to Color(0xFF2F7FE0),
+                  )
+                  .forEach { (_, swatch) ->
+                    androidx.compose.foundation.layout.Box(
+                      modifier =
+                        Modifier.size(40.dp)
+                          .clip(androidx.compose.foundation.shape.CircleShape)
+                          .background(swatch)
+                          .border(
+                            if (selectedThemeColor == swatch) 3.dp else 1.dp,
+                            if (selectedThemeColor == swatch) MaterialTheme.colorScheme.onSurface
+                            else MaterialTheme.colorScheme.outlineVariant,
+                            androidx.compose.foundation.shape.CircleShape,
+                          )
+                          .clickable { handleColorSelection(swatch) },
+                    )
+                  }
+              }
               HsvColorPicker(
                 initialColor =
                   if (selectedThemeColor == DefaultThemeColor) com.aria.music.ui.theme.AriaThemeColor
                   else selectedThemeColor,
                 onColorCommit = { handleColorSelection(it) },
               )
+              }
             }
           }
         }

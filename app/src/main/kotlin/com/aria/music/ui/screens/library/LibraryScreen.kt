@@ -67,10 +67,12 @@ import com.aria.music.utils.onlinePlaylistIdFromUrl
 import com.aria.music.utils.onlinePlaylistRoute
 import com.aria.music.utils.rememberEnumPreference
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.abs
 import kotlinx.coroutines.launch
 
 private enum class LibrarySourceTab {
   IN_APP,
+  YOUTUBE,
   SPOTIFY,
 }
 
@@ -247,6 +249,13 @@ fun LibraryScreen(navController: NavController) {
                     LibraryMixScreen(
                       navController = navController,
                       filterContent = {},
+                      source = LibrarySource.ARIA,
+                    )
+                  LibrarySourceTab.YOUTUBE ->
+                    LibraryMixScreen(
+                      navController = navController,
+                      filterContent = {},
+                      source = LibrarySource.YOUTUBE,
                     )
                   LibrarySourceTab.SPOTIFY ->
                     LibrarySpotifyScreen(navController = navController, filterContent = {})
@@ -490,7 +499,7 @@ private fun LibrarySourceTabs(
   onSelectTab: (LibrarySourceTab) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val clampedFraction = indicatorFraction.coerceIn(0f, 1f)
+  val clampedFraction = indicatorFraction.coerceIn(0f, 2f)
 
   Box(
     modifier =
@@ -512,7 +521,7 @@ private fun LibrarySourceTabs(
     ) {
       BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val totalWidth = maxWidth
-        val tabWidth = totalWidth / 2
+        val tabWidth = totalWidth / 3
 
         // Animated sliding indicator
         Box(
@@ -530,16 +539,23 @@ private fun LibrarySourceTabs(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           LibrarySourceTabItem(
-            label = stringResource(R.string.in_app_library),
+            label = "Aria",
             icon = painterResource(R.drawable.library_music),
-            selectionFraction = 1f - clampedFraction,
+            selectionFraction = (1f - abs(clampedFraction - 0f)).coerceIn(0f, 1f),
             onClick = { onSelectTab(LibrarySourceTab.IN_APP) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+          )
+          LibrarySourceTabItem(
+            label = "YouTube",
+            icon = painterResource(R.drawable.play),
+            selectionFraction = (1f - abs(clampedFraction - 1f)).coerceIn(0f, 1f),
+            onClick = { onSelectTab(LibrarySourceTab.YOUTUBE) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
           )
           LibrarySourceTabItem(
             label = stringResource(R.string.filter_spotify),
             icon = painterResource(R.drawable.ic_spotify),
-            selectionFraction = clampedFraction,
+            selectionFraction = (1f - abs(clampedFraction - 2f)).coerceIn(0f, 1f),
             onClick = { onSelectTab(LibrarySourceTab.SPOTIFY) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
           )
