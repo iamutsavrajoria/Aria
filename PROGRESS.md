@@ -40,7 +40,7 @@ Owners: A = coordinator account, B and C = worker accounts. Rules are in `CLAUDE
 
 | ID | Task | Owner | Branch | Status |
 | :-- | :-- | :-- | :-- | :-- |
-| T1 | Library with three tabs (Aria, YouTube, Spotify), each loading its whole library: playlists, folders, albums, liked songs | A | none yet (all earlier work went straight to `main`) | Only read the Library code. Nothing written or pushed. |
+| T1 | Library with three tabs (Aria, YouTube, Spotify), each loading its whole library: playlists, folders, albums, liked songs | A | `feature/T1-library-tabs` | Claimed. Reading the Library code. No app code written yet. |
 
 ## Next tasks (small, in priority order)
 
@@ -64,9 +64,9 @@ Order follows the maintainer's request list. Only the coordinator (A) reorders t
 One block per active task, written by its owner after every push. Replace the template text. Move the block to "Done" when the task is merged.
 
 ```
-### T1 (owner A, branch: none yet)
+### T1 (owner A, branch: feature/T1-library-tabs)
 Last updated: 2026-12-06
-Done so far: nothing written.
+Done so far: branch created from docs/add-claude-md-and-progress (it holds PROGRESS.md, which is not on main yet). Nothing else.
 Half-done: -
 Next exact step: read the Library screens in app/src/main/kotlin/com/aria/music/ui/screens/library and decide how to split Aria / YouTube / Spotify tabs.
 Files touched: none
