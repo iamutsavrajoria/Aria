@@ -91,6 +91,20 @@ Rules come from `CONTRIBUTING.md`, `.editorconfig`, the PR template and the buil
 11. Both flavors must compile. Code that needs Google Play Services goes in `app/src/gms`, with a stub in `app/src/foss`.
 12. Do not claim UI work is verified without screenshots from a device. Say what was only compiled.
 
+## Working with several Claude accounts
+
+Three Claude accounts may work on this repo. Account A is the **coordinator**. Accounts B and C are **workers**. All of them follow these rules. Usage limits can cut a session off at any time and an agent cannot see how much is left, so the repo must always say where work stands.
+
+1. **Start every session** by reading this file and `PROGRESS.md`, then `git fetch` and list remote branches. Another account's latest handoff lives on its own branch until merged, so read it with `git show origin/<branch>:PROGRESS.md`. Continue the "In progress" row you own or were handed. Otherwise claim the top unclaimed task.
+2. **Claim before coding.** The pushed branch is the claim. First run `git ls-remote origin 'refs/heads/*<task-id>-*'`. If a branch for that task exists, it is taken, so pick another. Otherwise create `feature/<task-id>-<short-name>` (or `fix/...`) from the latest `main` and push it straight away, with your Owner and Branch filled in on the task's row in `PROGRESS.md`.
+3. **One task, one branch**, named `feature/<task-id>-<short-name>` or `fix/<task-id>-<short-name>`. Branch from the latest `main`. Never push to `main`: every push to `main` builds and publishes a signed release.
+4. **Keep tasks small** (a few files, one build). Commit and push after each working step, not only at the end.
+5. **Update the handoff after every push**, in the same commit: set your row's Status, and rewrite your block under "Handoff notes" in `PROGRESS.md` (what is done, what is half-done, the next exact step, files touched, anything that failed). If the limit hits, the next agent must be able to continue from that block alone.
+6. **Only edit your own rows and your own handoff block** in `PROGRESS.md`. Only the coordinator reorders "Next tasks" or edits the Decisions list. Workers add new bugs to "Known bugs" as one line each. This keeps merge conflicts small.
+7. **Taking over:** if a branch has a handoff block but no recent push, the maintainer will tell you to take it. Continue on the same branch, do not start a copy, and change the Owner in the row.
+8. **Finish** by opening a pull request into `main` using the PR template, marking the task Done in `PROGRESS.md`, and moving its handoff block to "Done". The maintainer merges.
+9. Never mark UI work as verified. Say "compiles, not tested on a device".
+
 ## Open questions (not guessed)
 
 - Which GPL-compatible license, if any, covers `app/src/main/assets/beat_this_final0_q8.onnx` and `vocals_umxhq_int8.onnx`? `CREDITS.md` does not list them.

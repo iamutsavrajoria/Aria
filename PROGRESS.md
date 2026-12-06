@@ -36,24 +36,42 @@ Source of this file: the repository (code, commits, tags, releases, workflow run
 
 ## In progress
 
-| Item | Branch | State |
-| :-- | :-- | :-- |
-| Library with three tabs (Aria, YouTube, Spotify) that each load the whole library: playlists, folders, albums, liked songs | None yet. All work so far went straight to `main`. | Only reading the Library code. Nothing written or pushed. |
+Owners: A = coordinator account, B and C = worker accounts. Rules are in `CLAUDE.md`.
+
+| ID | Task | Owner | Branch | Status |
+| :-- | :-- | :-- | :-- | :-- |
+| T1 | Library with three tabs (Aria, YouTube, Spotify), each loading its whole library: playlists, folders, albums, liked songs | A | none yet (all earlier work went straight to `main`) | Only read the Library code. Nothing written or pushed. |
 
 ## Next tasks (small, in priority order)
 
-Order follows the maintainer's request list. Item 1 is the "In progress" row above. Nothing else here is started.
+Order follows the maintainer's request list. Only the coordinator (A) reorders this list. To claim a task, fill Owner and Branch, then move it to "In progress".
 
-1. Finish the Library tabs: Aria, YouTube, Spotify, each showing its full library with list/grid view. No picking playlists one by one.
-2. Welcome screen on first launch: Continue with Spotify, Continue with Google, Continue as guest (guests get general YouTube Music picks). Settings > Account lets guests sign in later.
-3. Smart Shuffle: while shuffling, insert a recommended song every 3-4 songs, marked with a sparkle, with an on/off setting.
-4. More Home sections, merged across both services: Jump back in, Your mixes, Forgotten favourites, More like [artist], New releases, Charts/Trending, Throwback, Mood rows, Live performances, Your playlists. Maintainer to confirm the list.
-5. Redesign the queue screen and the song info screen (they still look like Echo).
-6. Icon size and shape pass, font and shape tweaks across the app.
-7. Add a "not affiliated with YouTube, Google or Spotify" notice (README and About) and a short privacy note on what goes to Google, Spotify and the upstream servers.
-8. Better Spotify to YouTube matching: penalise live and sped-up versions, and let the user correct a wrong match.
-9. Aria's own taste learning: weight what the user plays, skips and likes in Aria on top of YouTube and Spotify data. On device only.
-10. Release polish once the app is tested on a phone: real screenshots in the README, a CHANGELOG, and a smaller arm64 APK next to the universal one.
+| ID | Task | Owner | Branch |
+| :-- | :-- | :-- | :-- |
+| T2 | Welcome screen on first launch: Continue with Spotify, Continue with Google, Continue as guest (guests get general YouTube Music picks). Settings > Account lets guests sign in later. | | |
+| T3 | Smart Shuffle: while shuffling, insert a recommended song every 3-4 songs, marked with a sparkle, with an on/off setting. | | |
+| T4 | More Home sections, merged across both services: Jump back in, Your mixes, Forgotten favourites, More like [artist], New releases, Charts/Trending, Throwback, Mood rows, Live performances, Your playlists. Maintainer to confirm the list first. | | |
+| T5 | Redesign the queue screen and the song info screen (they still look like Echo). | | |
+| T6 | Icon size and shape pass, font and shape tweaks across the app. | | |
+| T7 | Add a "not affiliated with YouTube, Google or Spotify" notice (README and About) and a short privacy note on what goes to Google, Spotify and the upstream servers. | | |
+| T8 | Better Spotify to YouTube matching: penalise live and sped-up versions, and let the user correct a wrong match. | | |
+| T9 | Aria's own taste learning: weight what the user plays, skips and likes in Aria on top of YouTube and Spotify data. On device only. | | |
+| T10 | Release polish once the app is tested on a phone: real screenshots in the README, a CHANGELOG, and a smaller arm64 APK next to the universal one. | | |
+| T11 | CI and release fixes: tag releases at the built commit (`--target "$GITHUB_SHA"`), run the other modules' tests and Spotless in CI. | | |
+
+## Handoff notes
+
+One block per active task, written by its owner after every push. Replace the template text. Move the block to "Done" when the task is merged.
+
+```
+### T1 (owner A, branch: none yet)
+Last updated: 2026-12-06
+Done so far: nothing written.
+Half-done: -
+Next exact step: read the Library screens in app/src/main/kotlin/com/aria/music/ui/screens/library and decide how to split Aria / YouTube / Spotify tabs.
+Files touched: none
+Failed or blocked: nothing
+```
 
 ## Known bugs / decisions
 
