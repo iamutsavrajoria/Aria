@@ -1506,350 +1506,182 @@ private fun RecapSlideSpotify(
     modifier = Modifier.fillMaxSize(),
     verticalArrangement = Arrangement.SpaceBetween,
   ) {
-    // Top Content Block (Authentic Spotify Poster, Full Bleed, Zero Bento Boxes)
+    // Result card: a clean summary of the year, laid out as stacked rounded panels.
     Column(
       modifier = Modifier.fillMaxWidth().weight(1f),
-      verticalArrangement = Arrangement.SpaceBetween,
+      verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      // 1. Editorial Section Headline
       Column {
         Text(
-          text = "YOUR YEAR IN SOUND",
+          text = "${data.yearLabel.uppercase()} IN MUSIC",
           style =
             MaterialTheme.typography.labelMedium.copy(
-              fontWeight = FontWeight.Black,
+              fontWeight = FontWeight.Bold,
               letterSpacing = 2.sp,
               fontSize = 11.sp,
             ),
           color = theme.label,
         )
         Text(
-          text = "My Top Songs & Artists",
+          text = "Your Aria Wrapped",
           style =
             MaterialTheme.typography.headlineMedium.copy(
-              fontWeight = FontWeight.Black,
+              fontWeight = FontWeight.ExtraBold,
               fontSize = 26.sp,
-              lineHeight = 28.sp,
-              letterSpacing = (-1).sp,
             ),
           color = theme.headline,
         )
       }
 
-      // 2. Dual Hero Highlights Row (Top Track & Top Artist - Clean Editorial Presentation)
+      // Big number panel
       Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        // Top Track
-        Row(
-          modifier = Modifier.weight(1f),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Box(
-            modifier =
-              Modifier.size(50.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color.White.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center,
-          ) {
-            if (!data.topSong?.thumbnailUrl.isNullOrBlank()) {
-              AsyncImage(
-                model = data.topSong.thumbnailUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-              )
-            } else {
-              Icon(
-                painter = painterResource(R.drawable.music_note),
-                contentDescription = null,
-                tint = theme.headline,
-                modifier = Modifier.size(24.dp),
-              )
-            }
-          }
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              "TOP TRACK",
-              style =
-                MaterialTheme.typography.labelSmall.copy(
-                  fontSize = 8.5.sp,
-                  fontWeight = FontWeight.Black,
-                  letterSpacing = 1.sp,
-                ),
-              color = theme.label,
-            )
-            Text(
-              data.topSong?.title ?: "Various",
-              style =
-                MaterialTheme.typography.bodyMedium.copy(
-                  fontWeight = FontWeight.Black,
-                  fontSize = 13.5.sp,
-                ),
-              color = theme.headline,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-              data.topSong?.artistsText ?: "",
-              style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
-              color = theme.bodyText,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-          }
-        }
-
-        // Top Artist
-        Row(
-          modifier = Modifier.weight(1f),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Box(
-            modifier =
-              Modifier.size(50.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color.White.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center,
-          ) {
-            if (!data.topArtist?.thumbnailUrl.isNullOrBlank()) {
-              AsyncImage(
-                model = data.topArtist.thumbnailUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-              )
-            } else {
-              Icon(
-                painter = painterResource(R.drawable.person),
-                contentDescription = null,
-                tint = theme.headline,
-                modifier = Modifier.size(24.dp),
-              )
-            }
-          }
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              "TOP ARTIST",
-              style =
-                MaterialTheme.typography.labelSmall.copy(
-                  fontSize = 8.5.sp,
-                  fontWeight = FontWeight.Black,
-                  letterSpacing = 1.sp,
-                ),
-              color = theme.label,
-            )
-            Text(
-              data.topArtist?.title ?: "Various",
-              style =
-                MaterialTheme.typography.bodyMedium.copy(
-                  fontWeight = FontWeight.Black,
-                  fontSize = 13.5.sp,
-                ),
-              color = theme.headline,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-              "#1 In Rotation",
-              style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
-              color = theme.bodyText,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-          }
-        }
-      }
-
-      HorizontalDivider(color = Color.White.copy(alpha = 0.15f), thickness = 1.dp)
-
-      // 3. Two-Column Countdown: MY TOP SONGS (Left) & MY TOP ARTISTS (Right)
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        // Left Column: Top 5 Songs
-        Column(
-          modifier = Modifier.weight(1f),
-          verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          Text(
-            "MY TOP SONGS",
-            style =
-              MaterialTheme.typography.labelSmall.copy(
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 1.2.sp,
-              ),
-            color = theme.label,
-          )
-          data.top5Songs.take(5).forEachIndexed { index, song ->
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(6.dp),
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Text(
-                "0${index + 1}",
-                style =
-                  MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Black,
-                  ),
-                color = if (index == 0) theme.label else Color.White.copy(alpha = 0.6f),
-              )
-              Column(modifier = Modifier.weight(1f)) {
-                Text(
-                  song.title,
-                  style =
-                    MaterialTheme.typography.bodyMedium.copy(
-                      fontWeight = FontWeight.Bold,
-                      fontSize = 13.sp,
-                      lineHeight = 16.sp,
-                    ),
-                  color = theme.headline,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                  song.artistsText ?: "",
-                  style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
-                  color = theme.bodyText,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-              }
-            }
-          }
-        }
-
-        // Right Column: Top 5 Artists
-        Column(
-          modifier = Modifier.weight(1f),
-          verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          Text(
-            "MY TOP ARTISTS",
-            style =
-              MaterialTheme.typography.labelSmall.copy(
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 1.2.sp,
-              ),
-            color = theme.label,
-          )
-          data.top5Artists.take(5).forEachIndexed { index, artist ->
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(6.dp),
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Text(
-                "0${index + 1}",
-                style =
-                  MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Black,
-                  ),
-                color = if (index == 0) theme.label else Color.White.copy(alpha = 0.6f),
-              )
-              Column(modifier = Modifier.weight(1f)) {
-                Text(
-                  artist.title,
-                  style =
-                    MaterialTheme.typography.bodyMedium.copy(
-                      fontWeight = FontWeight.Bold,
-                      fontSize = 13.sp,
-                      lineHeight = 16.sp,
-                    ),
-                  color = theme.headline,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                  if (index == 0) "Top Rotation Artist" else "Featured Creator",
-                  style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
-                  color = theme.bodyText,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-              }
-            }
-          }
-        }
-      }
-
-      HorizontalDivider(color = Color.White.copy(alpha = 0.15f), thickness = 1.dp)
-
-      // 4. Typographic Stats Dual Section (Minutes & Sonic Persona)
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
+        modifier =
+          Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(Color.White.copy(alpha = 0.10f))
+            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(24.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
       ) {
-        Column {
+        Column(Modifier.weight(1f)) {
           Text(
-            "TOTAL MINUTES",
+            text = "${data.totalMinutes}",
             style =
-              MaterialTheme.typography.labelSmall.copy(
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 1.2.sp,
-              ),
-            color = theme.label,
-          )
-          Text(
-            "${data.totalMinutes}",
-            style =
-              MaterialTheme.typography.headlineMedium.copy(
-                fontWeight = FontWeight.Black,
-                fontSize = 32.sp,
+              MaterialTheme.typography.displaySmall.copy(
+                fontWeight = FontWeight.ExtraBold,
                 letterSpacing = (-1).sp,
               ),
             color = theme.headline,
           )
           Text(
-            "${(data.totalMinutes / 60f).let { String.format(java.util.Locale.US, "%.1f", it) }} hours of soundtrack",
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+            text = "minutes listened",
+            style = MaterialTheme.typography.labelMedium,
             color = theme.bodyText,
           )
         }
-
         Column(horizontalAlignment = Alignment.End) {
           Text(
-            "SONIC PERSONA",
-            style =
-              MaterialTheme.typography.labelSmall.copy(
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 1.2.sp,
-              ),
+            text = data.dominantVibe,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = theme.label,
+            modifier =
+              Modifier.clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.12f))
+                .padding(horizontal = 10.dp, vertical = 4.dp),
           )
+          Spacer(Modifier.height(6.dp))
           Text(
-            data.dominantVibe.uppercase(),
-            style =
-              MaterialTheme.typography.titleMedium.copy(
-                fontWeight = FontWeight.Black,
-                fontSize = 16.sp,
-              ),
-            color = theme.headline,
-          )
-          Text(
-            "${data.uniqueSongsCount} tracks • ${data.uniqueArtistsCount} artists",
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+            text = "${data.uniqueSongsCount} songs · ${data.uniqueArtistsCount} artists",
+            style = MaterialTheme.typography.labelSmall,
             color = theme.bodyText,
           )
+        }
+      }
+
+      // Top songs panel
+      Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier =
+          Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(Color.White.copy(alpha = 0.10f))
+            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(24.dp))
+            .padding(14.dp),
+      ) {
+        Text(
+          text = "TOP SONGS",
+          style =
+            MaterialTheme.typography.labelSmall.copy(
+              fontWeight = FontWeight.Bold,
+              letterSpacing = 1.5.sp,
+            ),
+          color = theme.label,
+        )
+        data.top5Songs.take(5).forEachIndexed { index, song ->
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+              text = "${index + 1}",
+              style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+              color = theme.label,
+              modifier = Modifier.width(22.dp),
+            )
+            Box(
+              modifier =
+                Modifier.size(38.dp)
+                  .clip(RoundedCornerShape(10.dp))
+                  .background(Color.White.copy(alpha = 0.12f)),
+            ) {
+              if (!song.thumbnailUrl.isNullOrBlank()) {
+                AsyncImage(
+                  model = song.thumbnailUrl,
+                  contentDescription = null,
+                  contentScale = ContentScale.Crop,
+                  modifier = Modifier.fillMaxSize(),
+                )
+              }
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+              Text(
+                text = song.title,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = theme.headline,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+              Text(
+                text = song.artistsText,
+                style = MaterialTheme.typography.labelSmall,
+                color = theme.bodyText,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
+          }
+        }
+      }
+
+      // Top artists row
+      Row(
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        modifier =
+          Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(Color.White.copy(alpha = 0.10f))
+            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(24.dp))
+            .padding(vertical = 12.dp, horizontal = 8.dp),
+      ) {
+        data.top5Artists.take(5).forEach { artist ->
+          Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+            Box(
+              modifier =
+                Modifier.size(46.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)),
+            ) {
+              if (!artist.thumbnailUrl.isNullOrBlank()) {
+                AsyncImage(
+                  model = artist.thumbnailUrl,
+                  contentDescription = null,
+                  contentScale = ContentScale.Crop,
+                  modifier = Modifier.fillMaxSize(),
+                )
+              }
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+              text = artist.title,
+              style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+              color = theme.headline,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
         }
       }
     }
 
     Spacer(modifier = Modifier.height(6.dp))
 
-    // Bottom Controls & Colorway Picker (Just like Spotify Wrapped)
+    // Bottom controls and colorway picker
     Column(
       modifier = Modifier.fillMaxWidth(),
       verticalArrangement = Arrangement.spacedBy(6.dp),

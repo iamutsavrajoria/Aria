@@ -168,6 +168,7 @@ import com.aria.music.ui.component.SpotifyConnectCard
 import com.aria.music.ui.component.SpotifyHomeRowContent
 import com.aria.music.viewmodels.SpotifyHomeTile
 import com.aria.music.viewmodels.SpotifyHomeRow
+import com.aria.music.ui.component.glassCard
 import com.aria.music.viewmodels.SpotifyHomeViewModel
 import com.aria.music.viewmodels.PodcastsViewModel
 import kotlin.math.min
@@ -1288,7 +1289,11 @@ fun HomeScreen(
                           )
                         }
                       },
-                      modifier = Modifier.padding(top = 8.dp).animateItem(),
+                      modifier =
+                        Modifier.padding(top = 8.dp, start = 12.dp, end = 12.dp)
+                          .animateItem()
+                          .glassCard(androidx.compose.foundation.shape.RoundedCornerShape(32.dp))
+                          .padding(vertical = 10.dp),
                     )
                   }
                 }
