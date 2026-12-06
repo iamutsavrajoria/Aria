@@ -113,7 +113,7 @@ fun AppFloatingNavBar(
       ?.route
 
   // Aria layout: Profile circle | Home · Search · Library | Settings circle.
-  // Without the Profile/Settings callbacks it falls back to Echo's layout (Search as the circle).
+  // Without the Profile/Settings callbacks Search is shown as the round button instead.
   val ariaLayout = onSettingsClick != null
   val searchScreen =
     if (ariaLayout) null else navigationItems.firstOrNull { it == Screens.Search }

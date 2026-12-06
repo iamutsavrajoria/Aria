@@ -93,7 +93,7 @@ fun ThumbnailCornerRadiusModal(
               contentAlignment = Alignment.Center,
             ) {
               Image(
-                painter = painterResource(R.drawable.weeknd),
+                painter = painterResource(R.drawable.preview_artwork_alt),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().padding(16.dp),
