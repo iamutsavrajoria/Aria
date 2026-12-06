@@ -45,7 +45,21 @@ constructor(
   var summaryPage by mutableStateOf<SearchSummaryPage?>(null)
   val viewStateMap = mutableStateMapOf<String, ItemsPage?>()
 
+  /** Songs found on Spotify for the same query; empty when Spotify isn't connected. */
+  var spotifyTracks by mutableStateOf<List<com.aria.music.spotify.models.SpotifyTrack>>(emptyList())
+
   init {
+    viewModelScope.launch {
+      spotifyTracks =
+        runCatching {
+            com.aria.music.spotify.Spotify.search(query, limit = 20)
+              .getOrNull()
+              ?.tracks
+              ?.items
+              .orEmpty()
+          }
+          .getOrDefault(emptyList())
+    }
     viewModelScope.launch {
       filter.collect { filter ->
         if (filter == null) {

@@ -1292,8 +1292,7 @@ fun HomeScreen(
                       modifier =
                         Modifier.padding(top = 8.dp, start = 12.dp, end = 12.dp)
                           .animateItem()
-                          .glassCard(androidx.compose.foundation.shape.RoundedCornerShape(32.dp))
-                          .padding(vertical = 10.dp),
+                          .glassCard(androidx.compose.foundation.shape.RoundedCornerShape(32.dp)),
                     )
                   }
                 }

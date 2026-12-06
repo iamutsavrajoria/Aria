@@ -3,6 +3,12 @@ package com.aria.music.ui.screens.search
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -106,6 +112,7 @@ import kotlinx.coroutines.launch
 fun OnlineSearchResult(
   navController: NavController,
   viewModel: OnlineSearchViewModel = hiltViewModel(),
+  spotifyViewModel: com.aria.music.viewmodels.SpotifyHomeViewModel = hiltViewModel(),
   pureBlack: Boolean = false,
 ) {
   val database = LocalDatabase.current
@@ -358,7 +365,21 @@ fun OnlineSearchResult(
           modifier = Modifier.fillMaxWidth(),
         ) {
           if (searchFilter == null) {
-            searchSummary?.summaries?.forEach { summary ->
+            // Spotify songs that YouTube already returned are left out.
+            val ytKeys =
+              searchSummary
+                ?.summaries
+                ?.flatMap { it.items }
+                ?.filterIsInstance<SongItem>()
+                ?.map { songKey(it.title, it.artists.firstOrNull()?.name.orEmpty()) }
+                ?.toSet()
+                .orEmpty()
+            val spotifyShown =
+              viewModel.spotifyTracks
+                .filter { songKey(it.name, it.artists.firstOrNull()?.name.orEmpty()) !in ytKeys }
+                .distinctBy { songKey(it.name, it.artists.firstOrNull()?.name.orEmpty()) }
+            val summaries = searchSummary?.summaries.orEmpty()
+            summaries.forEachIndexed { sIndex, summary ->
               item { NavigationTitle(summary.title) }
 
               itemsIndexed(
@@ -366,6 +387,17 @@ fun OnlineSearchResult(
                 key = { index, item -> "${summary.title}/${item.id}/$index" },
               ) { index, item ->
                 ytItemContent(item, index, summary.items.size)
+              }
+              if (sIndex == minOf(1, summaries.lastIndex)) {
+                spotifyResultsSection(spotifyShown) { index ->
+                  spotifyViewModel.playTracks(
+                    title = query.text,
+                    tracks = spotifyShown,
+                    startIndex = index,
+                    onQueueReady = { playerConnection.playQueue(it) },
+                    onError = {},
+                  )
+                }
               }
             }
 
@@ -426,6 +458,53 @@ fun OnlineSearchResult(
             keyboardController?.hide()
           },
           pureBlack = pureBlack,
+        )
+      }
+    }
+  }
+}
+
+private fun songKey(title: String, artist: String): String =
+  (title + "|" + artist).lowercase().replace(Regex("[^\\p{L}\\p{N}|]"), "")
+
+/** Songs from Spotify, in the same row style as the YouTube results. */
+private fun androidx.compose.foundation.lazy.LazyListScope.spotifyResultsSection(
+  tracks: List<com.aria.music.spotify.models.SpotifyTrack>,
+  onPlay: (Int) -> Unit,
+) {
+  if (tracks.isEmpty()) return
+  item(key = "spotify_title") { NavigationTitle("Songs from Spotify") }
+  itemsIndexed(tracks.take(8), key = { _, t -> "spotify_${t.id}" }) { index, track ->
+    androidx.compose.foundation.layout.Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier =
+        Modifier.fillMaxWidth()
+          .clickable { onPlay(index) }
+          .padding(horizontal = 16.dp, vertical = 6.dp),
+    ) {
+      coil3.compose.AsyncImage(
+        model = com.aria.music.spotify.SpotifyMapper.getTrackThumbnail(track),
+        contentDescription = null,
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+        modifier =
+          Modifier.size(48.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+      )
+      Spacer(Modifier.width(12.dp))
+      Column(Modifier.weight(1f)) {
+        Text(
+          track.name,
+          style = MaterialTheme.typography.bodyLarge,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+          track.artists.joinToString { it.name },
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
       }
     }

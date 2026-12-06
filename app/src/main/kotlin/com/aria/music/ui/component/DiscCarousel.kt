@@ -1,5 +1,6 @@
 package com.aria.music.ui.component
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -42,6 +43,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -133,7 +135,25 @@ fun DiscCarousel(
 
   val centreIndex = floorMod(pos.value.roundToInt(), n)
 
-  Column(modifier = modifier.fillMaxWidth()) {
+  Box(modifier = modifier.fillMaxWidth()) {
+    // The current cover, blurred, behind everything: the panel takes on the song's colours.
+    Crossfade(
+      targetState = items[centreIndex].thumbnailUrl,
+      animationSpec = tween(600),
+      modifier = Modifier.matchParentSize(),
+      label = "panelCover",
+    ) { url ->
+      AsyncImage(
+        model = url,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize().blur(36.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded).graphicsLayer { alpha = 0.6f },
+      )
+    }
+    Box(
+      Modifier.matchParentSize().background(MaterialTheme.colorScheme.surface.copy(alpha = 0.35f)),
+    )
+  Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
     BoxWithConstraints(
       contentAlignment = Alignment.Center,
       modifier =
@@ -204,7 +224,6 @@ fun DiscCarousel(
             contentScale = ContentScale.Crop,
             modifier =
               Modifier.size(discSize * 0.46f)
-                .graphicsLayer { rotationZ = rotation.value }
                 .clip(CircleShape)
                 .border(3.dp, Color.Black.copy(alpha = 0.6f), CircleShape),
           )
@@ -269,6 +288,7 @@ fun DiscCarousel(
       }
     }
     Spacer(Modifier.height(8.dp))
+  }
   }
 }
 

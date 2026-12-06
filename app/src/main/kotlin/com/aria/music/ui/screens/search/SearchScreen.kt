@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -714,8 +715,19 @@ fun AppleMusicCategoryCard(
         .fillMaxWidth()
         .height(100.dp)
         .clip(RoundedCornerShape(20.dp))
+        // Frosted glass: the card's colour as a translucent wash over the theme surface,
+        // a soft sheen from the top and a light edge.
+        .background(MaterialTheme.colorScheme.surfaceContainer)
         .background(
-          Brush.linearGradient(colors = listOf(category.startColor, category.endColor)),
+          Brush.linearGradient(
+            colors = listOf(category.startColor.copy(alpha = 0.78f), category.endColor.copy(alpha = 0.45f)),
+          ),
+        )
+        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.20f), Color.Transparent)))
+        .border(
+          1.dp,
+          Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.08f))),
+          RoundedCornerShape(20.dp),
         )
         .clickable(onClick = onClick),
   ) {
