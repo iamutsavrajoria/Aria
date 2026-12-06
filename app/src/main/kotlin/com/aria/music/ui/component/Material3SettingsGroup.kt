@@ -63,12 +63,12 @@ fun Material3SettingsGroup(
     }
 
     val cardShape = RoundedCornerShape(22.dp)
+    val glass = useGlassSurfaces() && !compact
+    val content = if (glass) floatingChipContentColor() else MaterialTheme.colorScheme.onSurface
     Column(
       modifier =
         Modifier.fillMaxWidth()
-          .clip(cardShape)
-          .background(MaterialTheme.colorScheme.surfaceContainer)
-          .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), cardShape)
+          .then(if (glass) Modifier.glassCard(cardShape) else Modifier.glassCard(cardShape))
           .animateContentSize(),
     ) {
       items.forEachIndexed { index, item ->
@@ -90,7 +90,13 @@ fun Material3SettingsGroup(
             item = item,
             compact = compact,
             scrollState = scrollState,
-            badgeColor = SettingsBadgePalette[(index + (title?.hashCode() ?: 0)).mod(SettingsBadgePalette.size)],
+            badgeColor =
+              if (glass) content.copy(alpha = 0.16f)
+              else SettingsBadgePalette[(index + (title?.hashCode() ?: 0)).mod(SettingsBadgePalette.size)],
+            iconColor = if (glass) content else Color.White,
+            titleColor = if (glass) content else MaterialTheme.colorScheme.onSurface,
+            subtitleColor =
+              if (glass) content.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       }
@@ -110,6 +116,9 @@ private fun Material3SettingsItemRow(
   compact: Boolean = false,
   scrollState: ScrollState? = null,
   badgeColor: Color = Color.Gray,
+  iconColor: Color = Color.White,
+  titleColor: Color = Color.Unspecified,
+  subtitleColor: Color = Color.Unspecified,
 ) {
   Row(
     modifier =
@@ -151,11 +160,11 @@ private fun Material3SettingsItemRow(
           ) {
             if (item.showBadge) {
               BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.error) }) {
-                Icon(painter = icon, contentDescription = null, tint = Color.White,
+                Icon(painter = icon, contentDescription = null, tint = iconColor,
                   modifier = Modifier.size(if (compact) 18.dp else 22.dp))
               }
             } else {
-              Icon(painter = icon, contentDescription = null, tint = Color.White,
+              Icon(painter = icon, contentDescription = null, tint = iconColor,
                 modifier = Modifier.size(if (compact) 18.dp else 22.dp))
             }
           }
@@ -179,7 +188,7 @@ private fun Material3SettingsItemRow(
           fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
           color =
             if (!item.enabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-            else MaterialTheme.colorScheme.onSurface,
+            else titleColor.takeIf { it != Color.Unspecified } ?: MaterialTheme.colorScheme.onSurface,
         ),
       ) {
         item.title()
@@ -191,7 +200,8 @@ private fun Material3SettingsItemRow(
           MaterialTheme.typography.bodySmall.copy(
             color =
               if (!item.enabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-              else MaterialTheme.colorScheme.onSurfaceVariant,
+              else subtitleColor.takeIf { it != Color.Unspecified }
+                ?: MaterialTheme.colorScheme.onSurfaceVariant,
           ),
         ) {
           desc()

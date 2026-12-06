@@ -79,3 +79,30 @@ fun FloatingHeaderButton(
     )
   }
 }
+
+/** True when the liquid glass effect is switched on for floating surfaces. */
+@Composable
+fun useGlassSurfaces(): Boolean = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.NAV_BAR)
+
+/**
+ * Card surface for Settings and Profile: liquid glass when glass is on, otherwise a themed
+ * container with a hairline outline. [tint] is used instead of the container colour when given.
+ */
+@Composable
+fun Modifier.glassCard(
+  shape: CornerBasedShape,
+  tint: Color? = null,
+): Modifier {
+  return if (useGlassSurfaces()) {
+    this.floatingChip(shape)
+  } else {
+    this.clip(shape)
+      .background(tint ?: MaterialTheme.colorScheme.surfaceContainer)
+      .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), shape)
+  }
+}
+
+/** Text and icon colour on a [glassCard]; follows glass, otherwise the theme. */
+@Composable
+fun glassCardContentColor(fallback: Color = MaterialTheme.colorScheme.onSurface): Color =
+  if (useGlassSurfaces()) floatingChipContentColor() else fallback

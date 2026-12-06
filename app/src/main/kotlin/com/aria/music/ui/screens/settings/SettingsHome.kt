@@ -38,6 +38,10 @@ import com.aria.music.constants.InnerTubeCookieKey
 import com.aria.music.constants.SpotifyAccountAvatarUrlKey
 import com.aria.music.constants.SpotifyAccountNameKey
 import com.aria.music.constants.SpotifySpDcKey
+import com.aria.music.ui.component.floatingChipContentColor
+import com.aria.music.ui.component.glassCard
+import com.aria.music.ui.component.glassCardContentColor
+import com.aria.music.ui.component.useGlassSurfaces
 import com.aria.music.utils.rememberPreference
 
 /** One row on the Settings home page. */
@@ -62,15 +66,12 @@ fun SettingsProfileCard(onClick: () -> Unit) {
   val spotifyConnected = spotifySpDc.isNotBlank()
   val name = spotifyName.ifBlank { ytName }.trim().ifBlank { "Guest" }
 
-  val container = MaterialTheme.colorScheme.primaryContainer
-  val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+  val onContainer = glassCardContentColor(MaterialTheme.colorScheme.onPrimaryContainer)
   val shape = RoundedCornerShape(24.dp)
   Box(
     modifier =
       Modifier.fillMaxWidth()
-        .clip(shape)
-        .background(container)
-        .border(1.dp, onContainer.copy(alpha = 0.12f), shape)
+        .glassCard(shape, tint = MaterialTheme.colorScheme.primaryContainer)
         .clickable(onClick = onClick),
   ) {
     Row(
@@ -80,7 +81,12 @@ fun SettingsProfileCard(onClick: () -> Unit) {
       Box(
         contentAlignment = Alignment.Center,
         modifier =
-          Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+          Modifier.size(56.dp)
+            .clip(CircleShape)
+            .background(
+              if (useGlassSurfaces()) onContainer.copy(alpha = 0.18f)
+              else MaterialTheme.colorScheme.primary,
+            ),
       ) {
         if (spotifyAvatar.isNotBlank()) {
           AsyncImage(
@@ -93,7 +99,7 @@ fun SettingsProfileCard(onClick: () -> Unit) {
           Icon(
             painter = painterResource(R.drawable.person),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimary,
+            tint = if (useGlassSurfaces()) onContainer else MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.size(30.dp),
           )
         }
@@ -158,14 +164,14 @@ fun SettingsTiles(tiles: List<SettingsEntry>) {
 @Composable
 private fun SettingsTile(entry: SettingsEntry, modifier: Modifier) {
   val shape = RoundedCornerShape(20.dp)
+  val glass = useGlassSurfaces()
+  val content = if (glass) floatingChipContentColor() else MaterialTheme.colorScheme.onSurface
   Column(
     verticalArrangement = Arrangement.SpaceBetween,
     modifier =
       modifier
         .height(100.dp)
-        .clip(shape)
-        .background(MaterialTheme.colorScheme.surfaceContainer)
-        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), shape)
+        .glassCard(shape)
         .clickable(onClick = entry.onClick)
         .padding(14.dp),
   ) {
@@ -174,18 +180,19 @@ private fun SettingsTile(entry: SettingsEntry, modifier: Modifier) {
       modifier =
         Modifier.size(34.dp)
           .clip(RoundedCornerShape(11.dp))
-          .background(entry.badge.copy(alpha = 0.2f)),
+          .background((if (glass) content else entry.badge).copy(alpha = 0.2f)),
     ) {
       Icon(
         painter = painterResource(entry.icon),
         contentDescription = null,
-        tint = entry.badge,
+        tint = if (glass) content else entry.badge,
         modifier = Modifier.size(20.dp),
       )
     }
     Column {
       Text(
         text = entry.title,
+        color = content,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
@@ -196,6 +203,7 @@ private fun SettingsTile(entry: SettingsEntry, modifier: Modifier) {
         style = MaterialTheme.typography.labelSmall,
         color =
           if (entry.subtitleIsAlert) MaterialTheme.colorScheme.error
+          else if (glass) content.copy(alpha = 0.7f)
           else MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -216,13 +224,9 @@ fun SettingsBadgeGroup(title: String, entries: List<SettingsEntry>) {
     modifier = Modifier.padding(start = 6.dp, bottom = 8.dp),
   )
   val shape = RoundedCornerShape(22.dp)
-  Column(
-    modifier =
-      Modifier.fillMaxWidth()
-        .clip(shape)
-        .background(MaterialTheme.colorScheme.surfaceContainer)
-        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), shape),
-  ) {
+  val glass = useGlassSurfaces()
+  val content = if (glass) floatingChipContentColor() else MaterialTheme.colorScheme.onSurface
+  Column(modifier = Modifier.fillMaxWidth().glassCard(shape)) {
     entries.forEachIndexed { i, entry ->
       if (i > 0) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
@@ -237,12 +241,14 @@ fun SettingsBadgeGroup(title: String, entries: List<SettingsEntry>) {
         Box(
           contentAlignment = Alignment.Center,
           modifier =
-            Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(entry.badge),
+            Modifier.size(36.dp)
+              .clip(RoundedCornerShape(12.dp))
+              .background(if (glass) content.copy(alpha = 0.16f) else entry.badge),
         ) {
           Icon(
             painter = painterResource(entry.icon),
             contentDescription = null,
-            tint = Color.White,
+            tint = if (glass) content else Color.White,
             modifier = Modifier.size(20.dp),
           )
         }
@@ -250,6 +256,7 @@ fun SettingsBadgeGroup(title: String, entries: List<SettingsEntry>) {
         Column(Modifier.weight(1f)) {
           Text(
             text = entry.title,
+            color = content,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -260,6 +267,7 @@ fun SettingsBadgeGroup(title: String, entries: List<SettingsEntry>) {
             style = MaterialTheme.typography.bodySmall,
             color =
               if (entry.subtitleIsAlert) MaterialTheme.colorScheme.error
+              else if (glass) content.copy(alpha = 0.7f)
               else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -268,7 +276,7 @@ fun SettingsBadgeGroup(title: String, entries: List<SettingsEntry>) {
         Icon(
           painter = painterResource(R.drawable.navigate_next),
           contentDescription = null,
-          tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+          tint = (if (glass) content else MaterialTheme.colorScheme.onSurfaceVariant).copy(alpha = 0.6f),
         )
       }
     }

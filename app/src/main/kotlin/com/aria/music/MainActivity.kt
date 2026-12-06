@@ -780,6 +780,9 @@ class MainActivity : ComponentActivity() {
         }
         val homeViewModel: HomeViewModel = hiltViewModel()
         val accountImageUrl by homeViewModel.accountImageUrl.collectAsState()
+        // The profile button shows a plain icon, or the Spotify photo when Spotify is connected.
+        val (spotifyAvatarForBar) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
+        val profileBarImage = spotifyAvatarForBar.ifBlank { null }
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val onRailSearchLongClick: () -> Unit =
           remember(navController) {
@@ -1461,7 +1464,7 @@ class MainActivity : ComponentActivity() {
                         if (playerBottomSheetState.isExpanded) playerBottomSheetState.collapseSoft()
                         navController.navigate("settings") { launchSingleTop = true }
                       },
-                      profileImageUrl = accountImageUrl,
+                      profileImageUrl = profileBarImage,
                       profileSelected = currentRoute == "profile",
                       settingsSelected = currentRoute == "settings",
                       modifier =
@@ -1517,7 +1520,7 @@ class MainActivity : ComponentActivity() {
                           if (playerBottomSheetState.isExpanded) playerBottomSheetState.collapseSoft()
                           navController.navigate("settings") { launchSingleTop = true }
                         },
-                        profileImageUrl = accountImageUrl,
+                        profileImageUrl = profileBarImage,
                         profileSelected = currentRoute == "profile",
                         settingsSelected = currentRoute == "settings",
                         pureBlack = pureBlack,
