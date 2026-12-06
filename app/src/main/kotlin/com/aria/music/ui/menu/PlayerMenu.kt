@@ -596,19 +596,6 @@ fun PlayerMenu(
             )
             add(
               Material3MenuItemData(
-                title = { Text(text = "Aria Connect") },
-                icon = {
-                  Icon(
-                    painter = painterResource(R.drawable.ic_aria_connect),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                  )
-                },
-                onClick = { showAudioDeviceBottomSheet = true },
-              ),
-            )
-            add(
-              Material3MenuItemData(
                 title = {
                   Text(
                     text =

@@ -242,6 +242,7 @@ fun Queue(
 
   val currentWindowIndex by playerConnection.currentWindowIndex.collectAsState()
   val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+  val downloadToggle = rememberPlayerDownloadToggle(mediaMetadata)
   val currentSong by playerConnection.currentSong.collectAsState(initial = null)
   val shuffleModeEnabled by playerConnection.shuffleModeEnabled.collectAsState()
 
@@ -330,7 +331,7 @@ fun Queue(
           verticalAlignment = Alignment.CenterVertically,
           modifier =
             Modifier.fillMaxWidth()
-              .padding(horizontal = 30.dp, vertical = 12.dp)
+              .padding(horizontal = 20.dp, vertical = 12.dp)
               .windowInsetsPadding(
                 WindowInsets.systemBars.only(
                   WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal,
@@ -384,6 +385,20 @@ fun Queue(
             textButtonColor = textButtonColor,
             iconButtonColor = iconButtonColor,
             text = if (sleepTimerEnabled) makeTimeString(sleepTimerTimeLeft) else null,
+            iconSize = iconSize,
+            textBackgroundColor = TextBackgroundColor,
+            playerBackground = playerBackground,
+          )
+
+          PlayerQueueButton(
+            icon = downloadToggle.icon,
+            onClick = downloadToggle.toggle,
+            isActive = downloadToggle.isDownloaded || downloadToggle.isDownloading,
+            enabled = mediaMetadata != null,
+            shape = middleShape,
+            modifier = Modifier.size(buttonSize),
+            textButtonColor = textButtonColor,
+            iconButtonColor = iconButtonColor,
             iconSize = iconSize,
             textBackgroundColor = TextBackgroundColor,
             playerBackground = playerBackground,
@@ -513,7 +528,7 @@ fun Queue(
 
           Row(
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-            modifier = Modifier.width(120.dp),
+            modifier = Modifier.width(180.dp),
           ) {
             ToggleButton(
               checked = false,
@@ -550,7 +565,7 @@ fun Queue(
                   }
                 }
               },
-              shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+              shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
               modifier = Modifier.height(56.dp).weight(1f),
               colors =
                 ToggleButtonDefaults.toggleButtonColors(
@@ -579,6 +594,26 @@ fun Queue(
                   )
                 }
               }
+            }
+
+            ToggleButton(
+              checked = downloadToggle.isDownloaded,
+              onCheckedChange = { downloadToggle.toggle() },
+              shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+              modifier = Modifier.height(56.dp).weight(1f),
+              colors =
+                ToggleButtonDefaults.toggleButtonColors(
+                  containerColor = TextBackgroundColor.copy(alpha = 0.2f),
+                  contentColor = TextBackgroundColor,
+                  checkedContainerColor = TextBackgroundColor.copy(alpha = 0.4f),
+                  checkedContentColor = TextBackgroundColor,
+                ),
+            ) {
+              Icon(
+                painter = painterResource(downloadToggle.icon),
+                contentDescription = "Download",
+                modifier = Modifier.size(28.dp),
+              )
             }
           }
 
