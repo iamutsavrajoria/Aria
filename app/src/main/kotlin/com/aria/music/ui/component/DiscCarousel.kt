@@ -159,7 +159,6 @@ fun DiscCarousel(
             )
           },
     ) {
-      val progress = (abs(slide.value) / widthPx).coerceIn(0f, 1f)
       val discSize = min(260f, maxWidth.value * 0.66f).dp
       val sideWidth = 110.dp
       val sideHeight = 220.dp
@@ -192,6 +191,7 @@ fun DiscCarousel(
           Modifier.size(discSize)
             .graphicsLayer {
               translationX = slide.value
+              val progress = (abs(slide.value) / widthPx).coerceIn(0f, 1f)
               val sc = 1f - 0.18f * progress
               scaleX = sc
               scaleY = sc
@@ -203,7 +203,7 @@ fun DiscCarousel(
               onLongClick = { onLongPress(current) },
             ),
       ) {
-        VinylDisc(modifier = Modifier.fillMaxSize().rotate(rotation.value))
+        VinylDisc(modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = rotation.value })
         run {
           AsyncImage(
             model = current.thumbnailUrl,

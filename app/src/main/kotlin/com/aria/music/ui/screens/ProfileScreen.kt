@@ -81,11 +81,11 @@ private fun ProfileHeader(navController: NavController) {
             modifier = Modifier.size(72.dp).clip(CircleShape),
           )
         } else {
-          Text(
-            text = displayName.take(1).uppercase(),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimary,
+          Icon(
+            painter = painterResource(R.drawable.person),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.size(36.dp),
           )
         }
       }

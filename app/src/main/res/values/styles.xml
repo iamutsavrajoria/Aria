@@ -18,7 +18,7 @@
     </style>
 
     <!-- Transparent theme for Music Recognizer Tile Service -->
-    <style name="Theme.Metrolist.Transparent" parent="@android:style/Theme.Translucent.NoTitleBar">
+    <style name="Theme.Aria.Transparent" parent="@android:style/Theme.Translucent.NoTitleBar">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowIsFloating">false</item>
@@ -27,7 +27,7 @@
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
-    <style name="MetrolistPlaylistWidgetCard">
+    <style name="AriaPlaylistWidgetCard">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -36,13 +36,13 @@
         <item name="android:paddingHorizontal">2dp</item>
     </style>
 
-    <style name="MetrolistPlaylistWidgetArtworkFrame">
+    <style name="AriaPlaylistWidgetArtworkFrame">
         <item name="android:layout_width">40dp</item>
         <item name="android:layout_height">40dp</item>
         <item name="android:layout_gravity">center_horizontal</item>
     </style>
 
-    <style name="MetrolistPlaylistWidgetArtwork">
+    <style name="AriaPlaylistWidgetArtwork">
         <item name="android:layout_width">40dp</item>
         <item name="android:layout_height">40dp</item>
         <item name="android:scaleType">centerCrop</item>
@@ -50,7 +50,7 @@
         <item name="android:contentDescription">@string/widget_playlists</item>
     </style>
 
-    <style name="MetrolistPlaylistWidgetCardPlayButton">
+    <style name="AriaPlaylistWidgetCardPlayButton">
         <item name="android:layout_width">17dp</item>
         <item name="android:layout_height">17dp</item>
         <item name="android:layout_gravity">bottom|end</item>
@@ -59,7 +59,7 @@
         <item name="android:background">@drawable/widget_circle_play_accent_bg</item>
     </style>
 
-    <style name="MetrolistPlaylistWidgetCardPlayIcon">
+    <style name="AriaPlaylistWidgetCardPlayIcon">
         <item name="android:layout_width">9dp</item>
         <item name="android:layout_height">9dp</item>
         <item name="android:layout_gravity">center</item>
@@ -67,7 +67,7 @@
         <item name="android:contentDescription">@string/play</item>
     </style>
 
-    <style name="MetrolistPlaylistWidgetCardTitle">
+    <style name="AriaPlaylistWidgetCardTitle">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">2dp</item>

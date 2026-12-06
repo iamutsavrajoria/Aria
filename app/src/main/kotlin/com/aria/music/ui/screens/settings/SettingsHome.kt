@@ -23,10 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -66,26 +62,15 @@ fun SettingsProfileCard(onClick: () -> Unit) {
   val spotifyConnected = spotifySpDc.isNotBlank()
   val name = spotifyName.ifBlank { ytName }.trim().ifBlank { "Guest" }
 
-  val primary = MaterialTheme.colorScheme.primary
+  val container = MaterialTheme.colorScheme.primaryContainer
+  val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
   val shape = RoundedCornerShape(24.dp)
   Box(
     modifier =
       Modifier.fillMaxWidth()
         .clip(shape)
-        .background(
-          Brush.linearGradient(
-            listOf(primary, primary.copy(alpha = 0.75f).compositeOn(Color(0xFF1E1440))),
-          ),
-        )
-        .drawBehind {
-          // Decorative ring in the corner, as in the mockup.
-          drawCircle(
-            color = Color.White.copy(alpha = 0.08f),
-            radius = 61.dp.toPx(),
-            center = Offset(size.width - 40.dp.toPx(), 40.dp.toPx()),
-            style = Stroke(width = 18.dp.toPx()),
-          )
-        }
+        .background(container)
+        .border(1.dp, onContainer.copy(alpha = 0.12f), shape)
         .clickable(onClick = onClick),
   ) {
     Row(
@@ -94,7 +79,8 @@ fun SettingsProfileCard(onClick: () -> Unit) {
     ) {
       Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.size(56.dp).clip(CircleShape).background(Color.White),
+        modifier =
+          Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
       ) {
         if (spotifyAvatar.isNotBlank()) {
           AsyncImage(
@@ -104,11 +90,11 @@ fun SettingsProfileCard(onClick: () -> Unit) {
             modifier = Modifier.size(56.dp).clip(CircleShape),
           )
         } else {
-          Text(
-            text = name.take(1).uppercase(),
-            color = primary,
-            fontWeight = FontWeight.ExtraBold,
-            style = MaterialTheme.typography.titleLarge,
+          Icon(
+            painter = painterResource(R.drawable.person),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.size(30.dp),
           )
         }
       }
@@ -116,7 +102,7 @@ fun SettingsProfileCard(onClick: () -> Unit) {
       Column(Modifier.weight(1f)) {
         Text(
           text = name,
-          color = Color.White,
+          color = onContainer,
           style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.Bold,
           maxLines = 1,
@@ -124,41 +110,34 @@ fun SettingsProfileCard(onClick: () -> Unit) {
         )
         Text(
           text = "Accounts & connected services",
-          color = Color.White.copy(alpha = 0.85f),
+          color = onContainer.copy(alpha = 0.75f),
           style = MaterialTheme.typography.bodySmall,
         )
         Spacer(Modifier.height(7.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-          ServiceChip(if (spotifyConnected) "Spotify ✓" else "Spotify")
-          ServiceChip(if (googleConnected) "YouTube Music ✓" else "YouTube Music")
+          ServiceChip(if (spotifyConnected) "Spotify ✓" else "Spotify", onContainer)
+          ServiceChip(if (googleConnected) "YouTube Music ✓" else "YouTube Music", onContainer)
         }
       }
       Icon(
         painter = painterResource(R.drawable.navigate_next),
         contentDescription = null,
-        tint = Color.White.copy(alpha = 0.8f),
+        tint = onContainer.copy(alpha = 0.7f),
       )
     }
   }
 }
 
-private fun Color.compositeOn(bg: Color): Color =
-  Color(
-    red = red * alpha + bg.red * (1 - alpha),
-    green = green * alpha + bg.green * (1 - alpha),
-    blue = blue * alpha + bg.blue * (1 - alpha),
-  )
-
 @Composable
-private fun ServiceChip(text: String) {
+private fun ServiceChip(text: String, color: Color) {
   Text(
     text = text,
-    color = Color.White,
+    color = color,
     style = MaterialTheme.typography.labelSmall,
     fontWeight = FontWeight.Bold,
     modifier =
       Modifier.clip(CircleShape)
-        .background(Color.White.copy(alpha = 0.15f))
+        .background(color.copy(alpha = 0.12f))
         .padding(horizontal = 8.dp, vertical = 3.dp),
   )
 }
