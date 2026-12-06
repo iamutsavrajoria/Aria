@@ -11,6 +11,9 @@ import com.music.innertube.utils.completed
 import com.music.innertube.utils.parseCookieString
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.aria.music.constants.InnerTubeCookieKey
+import com.aria.music.constants.LikesDestinationKey
+import com.aria.music.spotify.Spotify
+import com.aria.music.spotify.SpotifySessionManager
 import com.aria.music.constants.LastFMUseSendLikes
 import com.aria.music.constants.LastFullSyncKey
 import com.aria.music.constants.SYNC_COOLDOWN
@@ -402,8 +405,63 @@ constructor(
       }
     }
 
+  /**
+   * Saves or removes [s] in the user's Spotify Liked Songs. Aria plays YouTube audio, so the
+   * Spotify track is found by title, artist and length; a weak match is skipped rather than
+   * liking the wrong song.
+   */
+  private suspend fun likeOnSpotify(s: SongEntity) {
+    try {
+      SpotifySessionManager.getValidAccessToken(context) ?: return
+      val artists = database.song(s.id).first()?.artists?.map { it.name }.orEmpty()
+      val query = (listOf(s.title.cleanTitle()) + artists.take(1)).joinToString(" ")
+      val tracks = Spotify.search(query, limit = 10).getOrNull()?.tracks?.items.orEmpty()
+      val best =
+        tracks
+          .map { t -> t to spotifyMatchScore(s, artists, t) }
+          .filter { it.second >= 2 }
+          .maxByOrNull { it.second }
+          ?.first ?: run {
+          Timber.w("No confident Spotify match for ${s.title}")
+          return
+        }
+      val uri = best.uri ?: "spotify:track:${best.id}"
+      if (s.liked) Spotify.addToLibrary(listOf(uri)) else Spotify.removeFromLibrary(listOf(uri))
+    } catch (e: Exception) {
+      Timber.e(e, "Failed to like song on Spotify: ${s.id}")
+    }
+  }
+
+  private fun String.cleanTitle(): String =
+    replace(Regex("""\s*[(\[][^)\]]*(official|video|audio|lyric|visuali[sz]er|mv)[^)\]]*[)\]]""", RegexOption.IGNORE_CASE), "")
+      .trim()
+
+  private fun spotifyMatchScore(
+    s: SongEntity,
+    artists: List<String>,
+    t: com.aria.music.spotify.models.SpotifyTrack,
+  ): Int {
+    fun norm(x: String) = x.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
+    var score = 0
+    val a = norm(s.title.cleanTitle())
+    val b = norm(t.name)
+    if (a == b) score += 2 else if (a.isNotEmpty() && (a.contains(b) || b.contains(a))) score += 1
+    val spArtists = t.artists.map { norm(it.name) }
+    if (artists.any { norm(it) in spArtists }) score += 1
+    if (s.duration > 0 && t.durationMs > 0 && kotlin.math.abs(s.duration - t.durationMs / 1000) <= 4) score += 1
+    val bad = listOf("live", "cover", "karaoke", "instrumental", "remix", "sped up", "slowed")
+    if (bad.any { t.name.lowercase().contains(it) && !s.title.lowercase().contains(it) }) score -= 2
+    return score
+  }
+
   private suspend fun executeLikeSong(s: SongEntity) =
     withContext(Dispatchers.IO) {
+      val destination =
+        context.dataStore.data.map { it[LikesDestinationKey] ?: "youtube" }.first()
+      if (destination == "spotify" || destination == "both") {
+        likeOnSpotify(s)
+      }
+      if (destination == "spotify") return@withContext
       if (!isLoggedIn()) {
         Timber.w("Skipping likeSong - user not logged in")
         return@withContext

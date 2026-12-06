@@ -404,6 +404,43 @@ fun AccountSettingsScreen(
         Spacer(modifier = Modifier.height(16.dp))
       }
 
+      val (likesDestination, onLikesDestinationChange) =
+        rememberPreference(com.aria.music.constants.LikesDestinationKey, "youtube")
+      val likeOptions = listOf("youtube" to "YouTube", "spotify" to "Spotify", "both" to "Both")
+      Material3SettingsGroup(
+        scrollState = scrollState,
+        title = "Liked songs",
+        items =
+          listOf(
+            Material3SettingsItem(
+              icon = painterResource(R.drawable.favorite),
+              title = { Text("Save likes to") },
+              description = {
+                Column {
+                  Text(
+                    "When you like a song in Aria, it is also added to Liked songs here. " +
+                      "Spotify matches are found by title, artist and length.",
+                  )
+                  Spacer(Modifier.height(8.dp))
+                  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    likeOptions.forEachIndexed { i, (key, label) ->
+                      SegmentedButton(
+                        selected = likesDestination == key,
+                        onClick = { onLikesDestinationChange(key) },
+                        shape = SegmentedButtonDefaults.itemShape(i, likeOptions.size),
+                      ) {
+                        Text(label)
+                      }
+                    }
+                  }
+                }
+              },
+            ),
+          ),
+      )
+
+      Spacer(modifier = Modifier.height(16.dp))
+
       Material3SettingsGroup(
         scrollState = scrollState,
         title = "Personal Cloud",
