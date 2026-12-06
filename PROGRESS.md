@@ -40,7 +40,7 @@ Owners: A = coordinator account, B and C = worker accounts. Rules are in `CLAUDE
 
 | ID | Task | Owner | Branch | Status |
 | :-- | :-- | :-- | :-- | :-- |
-| T1 | Library with three tabs (Aria, YouTube, Spotify), each loading its whole library: playlists, folders, albums, liked songs | A | `feature/T1-library-tabs` | Claimed. Reading the Library code. No app code written yet. |
+| T1 | Library with three tabs (Aria, YouTube, Spotify), each loading its whole library: playlists, folders, albums, liked songs | A | `feature/T1-library-tabs` | Claimed. Code read. Blocked on the Aria vs YouTube tab split decision. No app code yet. |
 
 ## Next tasks (small, in priority order)
 
@@ -66,11 +66,15 @@ One block per active task, written by its owner after every push. Replace the te
 ```
 ### T1 (owner A, branch: feature/T1-library-tabs)
 Last updated: 2026-12-06
-Done so far: branch created from docs/add-claude-md-and-progress (it holds PROGRESS.md, which is not on main yet). Nothing else.
-Half-done: -
-Next exact step: read the Library screens in app/src/main/kotlin/com/aria/music/ui/screens/library and decide how to split Aria / YouTube / Spotify tabs.
-Files touched: none
-Failed or blocked: nothing
+Done so far: branch created from docs/add-claude-md-and-progress (it holds PROGRESS.md, which is not on main yet). Read the Library code. No app code written.
+Findings:
+- LibraryScreen.kt already has a 2-page pager (enum LibrarySourceTab: IN_APP, SPOTIFY) under a filter chip row. IN_APP shows LibraryMixScreen, SPOTIFY shows LibrarySpotifyScreen.
+- LibrarySpotifyViewModel loads only the first 50 playlists (Spotify.myPlaylists(limit = 50)) and only the liked-songs count. No albums, artists, folders or paging.
+- Room PlaylistEntity has browseId (set for YouTube-synced playlists), isLocal, isEditable. SongEntity has liked and likedDate. Liking a song also calls YouTube.likeVideo, so there is one liked flag, not separate Aria and YouTube ones.
+Half-done: nothing.
+Next exact step: wait for the maintainer to decide what the "Aria" tab holds versus the "YouTube" tab (question asked in chat). Then: (1) add a third LibrarySourceTab, (2) page Spotify playlists, albums, artists and liked songs in LibrarySpotifyViewModel, (3) split the in-app data by browseId/isLocal per the decision.
+Files touched: PROGRESS.md only
+Failed or blocked: blocked on the Aria versus YouTube split decision
 ```
 
 ## Known bugs / decisions
