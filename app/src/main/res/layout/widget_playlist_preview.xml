@@ -116,36 +116,36 @@
         android:orientation="horizontal"
         android:gravity="center">
 
-        <LinearLayout style="@style/MetrolistPlaylistWidgetCard">
-            <FrameLayout style="@style/MetrolistPlaylistWidgetArtworkFrame">
-                <ImageView style="@style/MetrolistPlaylistWidgetArtwork" android:src="@drawable/widget_preview_tile_playlist" />
-                <FrameLayout style="@style/MetrolistPlaylistWidgetCardPlayButton"><ImageView style="@style/MetrolistPlaylistWidgetCardPlayIcon" /></FrameLayout>
+        <LinearLayout style="@style/AriaPlaylistWidgetCard">
+            <FrameLayout style="@style/AriaPlaylistWidgetArtworkFrame">
+                <ImageView style="@style/AriaPlaylistWidgetArtwork" android:src="@drawable/widget_preview_tile_playlist" />
+                <FrameLayout style="@style/AriaPlaylistWidgetCardPlayButton"><ImageView style="@style/AriaPlaylistWidgetCardPlayIcon" /></FrameLayout>
             </FrameLayout>
-            <TextView style="@style/MetrolistPlaylistWidgetCardTitle" android:text="@string/widget_playlists" />
+            <TextView style="@style/AriaPlaylistWidgetCardTitle" android:text="@string/widget_playlists" />
         </LinearLayout>
 
-        <LinearLayout style="@style/MetrolistPlaylistWidgetCard">
-            <FrameLayout style="@style/MetrolistPlaylistWidgetArtworkFrame">
-                <ImageView style="@style/MetrolistPlaylistWidgetArtwork" android:src="@drawable/widget_preview_tile_liked" />
-                <FrameLayout style="@style/MetrolistPlaylistWidgetCardPlayButton"><ImageView style="@style/MetrolistPlaylistWidgetCardPlayIcon" /></FrameLayout>
+        <LinearLayout style="@style/AriaPlaylistWidgetCard">
+            <FrameLayout style="@style/AriaPlaylistWidgetArtworkFrame">
+                <ImageView style="@style/AriaPlaylistWidgetArtwork" android:src="@drawable/widget_preview_tile_liked" />
+                <FrameLayout style="@style/AriaPlaylistWidgetCardPlayButton"><ImageView style="@style/AriaPlaylistWidgetCardPlayIcon" /></FrameLayout>
             </FrameLayout>
-            <TextView style="@style/MetrolistPlaylistWidgetCardTitle" android:text="@string/liked_songs" />
+            <TextView style="@style/AriaPlaylistWidgetCardTitle" android:text="@string/liked_songs" />
         </LinearLayout>
 
-        <LinearLayout style="@style/MetrolistPlaylistWidgetCard">
-            <FrameLayout style="@style/MetrolistPlaylistWidgetArtworkFrame">
-                <ImageView style="@style/MetrolistPlaylistWidgetArtwork" android:src="@drawable/widget_preview_tile_downloaded" />
-                <FrameLayout style="@style/MetrolistPlaylistWidgetCardPlayButton"><ImageView style="@style/MetrolistPlaylistWidgetCardPlayIcon" /></FrameLayout>
+        <LinearLayout style="@style/AriaPlaylistWidgetCard">
+            <FrameLayout style="@style/AriaPlaylistWidgetArtworkFrame">
+                <ImageView style="@style/AriaPlaylistWidgetArtwork" android:src="@drawable/widget_preview_tile_downloaded" />
+                <FrameLayout style="@style/AriaPlaylistWidgetCardPlayButton"><ImageView style="@style/AriaPlaylistWidgetCardPlayIcon" /></FrameLayout>
             </FrameLayout>
-            <TextView style="@style/MetrolistPlaylistWidgetCardTitle" android:text="@string/downloaded_songs" />
+            <TextView style="@style/AriaPlaylistWidgetCardTitle" android:text="@string/downloaded_songs" />
         </LinearLayout>
 
-        <LinearLayout style="@style/MetrolistPlaylistWidgetCard">
-            <FrameLayout style="@style/MetrolistPlaylistWidgetArtworkFrame">
-                <ImageView style="@style/MetrolistPlaylistWidgetArtwork" android:src="@drawable/widget_preview_tile_top" />
-                <FrameLayout style="@style/MetrolistPlaylistWidgetCardPlayButton"><ImageView style="@style/MetrolistPlaylistWidgetCardPlayIcon" /></FrameLayout>
+        <LinearLayout style="@style/AriaPlaylistWidgetCard">
+            <FrameLayout style="@style/AriaPlaylistWidgetArtworkFrame">
+                <ImageView style="@style/AriaPlaylistWidgetArtwork" android:src="@drawable/widget_preview_tile_top" />
+                <FrameLayout style="@style/AriaPlaylistWidgetCardPlayButton"><ImageView style="@style/AriaPlaylistWidgetCardPlayIcon" /></FrameLayout>
             </FrameLayout>
-            <TextView style="@style/MetrolistPlaylistWidgetCardTitle" android:text="@string/my_top" />
+            <TextView style="@style/AriaPlaylistWidgetCardTitle" android:text="@string/my_top" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
