@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -65,6 +66,8 @@ import com.aria.music.ui.component.Material3SettingsGroup
 import com.aria.music.ui.component.Material3SettingsItem
 import com.aria.music.utils.onlinePlaylistIdFromUrl
 import com.aria.music.utils.onlinePlaylistRoute
+import com.aria.music.constants.AlbumViewTypeKey
+import com.aria.music.constants.LibraryViewType
 import com.aria.music.utils.rememberEnumPreference
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
@@ -182,7 +185,11 @@ fun LibraryScreen(navController: NavController) {
       Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
         filterContent()
 
+        val (viewTypeSetting, setViewTypeSetting) =
+          rememberEnumPreference(AlbumViewTypeKey, LibraryViewType.GRID)
+        Row(verticalAlignment = Alignment.CenterVertically) {
         LibrarySourceTabs(
+          modifier = Modifier.weight(1f),
           selectedTab = selectedSourceTab,
           indicatorFraction = pagerState.currentPage + pagerState.currentPageOffsetFraction,
           onSelectTab = { tab ->
@@ -192,6 +199,24 @@ fun LibraryScreen(navController: NavController) {
             }
           },
         )
+        androidx.compose.material3.IconButton(
+          onClick = {
+            setViewTypeSetting(
+              if (viewTypeSetting == LibraryViewType.GRID) LibraryViewType.LIST
+              else LibraryViewType.GRID,
+            )
+          },
+        ) {
+          Icon(
+            painter =
+              painterResource(
+                if (viewTypeSetting == LibraryViewType.GRID) R.drawable.list
+                else R.drawable.grid_view,
+              ),
+            contentDescription = "Switch between list and grid",
+          )
+        }
+        }
       }
     }
 
@@ -508,16 +533,24 @@ private fun LibrarySourceTabs(
         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
         .padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 4.dp),
   ) {
+    val glass = com.aria.music.ui.component.useGlassSurfaces()
     androidx.compose.material3.Surface(
       shape = CircleShape,
-      color = MaterialTheme.colorScheme.surfaceContainer,
+      color = if (glass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
       border =
-        androidx.compose.foundation.BorderStroke(
-          1.dp,
-          MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-        ),
-      tonalElevation = 1.dp,
-      modifier = Modifier.fillMaxWidth().height(44.dp),
+        if (glass) null
+        else
+          androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+          ),
+      tonalElevation = if (glass) 0.dp else 1.dp,
+      modifier =
+        Modifier.fillMaxWidth()
+          .height(44.dp)
+          .then(
+            if (glass) with(com.aria.music.ui.component.GlassHelpers) { Modifier.glassPill() } else Modifier,
+          ),
     ) {
       BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val totalWidth = maxWidth

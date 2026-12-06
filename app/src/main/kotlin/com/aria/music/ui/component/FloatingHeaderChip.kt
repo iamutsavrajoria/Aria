@@ -118,3 +118,9 @@ fun Modifier.glassCard(
 @Composable
 fun glassCardContentColor(fallback: Color = MaterialTheme.colorScheme.onSurface): Color =
   if (useGlassSurfaces()) floatingChipContentColor() else fallback
+
+/** Helpers for call sites that cannot use the extension syntax directly. */
+object GlassHelpers {
+  @Composable
+  fun Modifier.glassPill(): Modifier = glassCard(RoundedCornerShape(percent = 50))
+}

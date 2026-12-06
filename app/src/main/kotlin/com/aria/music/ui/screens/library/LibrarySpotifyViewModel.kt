@@ -27,6 +27,7 @@ data class SpotifyLibraryUiState(
   val accountName: String? = null,
   val avatarUrl: String? = null,
   val playlists: List<SpotifyPlaylist> = emptyList(),
+  val folders: List<com.aria.music.spotify.models.SpotifyLibraryFolder> = emptyList(),
   val albums: List<com.aria.music.spotify.models.SpotifyAlbum> = emptyList(),
   val artists: List<com.aria.music.spotify.models.SpotifyArtist> = emptyList(),
   val likedSongsCount: Int? = null,
@@ -81,6 +82,7 @@ constructor(
               accountName = null,
               avatarUrl = null,
               playlists = emptyList(),
+              folders = emptyList(),
               albums = emptyList(),
               artists = emptyList(),
               likedSongsCount = null,
@@ -115,6 +117,26 @@ constructor(
           return out
         }
         val playlists = loadAll(true) { Spotify.myPlaylists(limit = 50, offset = it) }.distinctBy { it.id }
+        // Mirror the user's folders: top level playlists plus folder tiles. If the folder view
+        // can't be read, fall back to the flat list so nothing is ever hidden.
+        val root =
+          runCatching {
+              loadAll(true) { Spotify.myLibraryNode(folderUri = null, limit = 50, offset = it) }
+            }
+            .getOrNull()
+        val folders =
+          root?.filterIsInstance<com.aria.music.spotify.models.SpotifyLibraryItem.Folder>()
+            ?.map { it.folder }
+            .orEmpty()
+        val shownPlaylists =
+          if (folders.isNotEmpty() && root != null) {
+            root
+              .filterIsInstance<com.aria.music.spotify.models.SpotifyLibraryItem.Playlist>()
+              .map { it.playlist }
+              .distinctBy { it.id }
+          } else {
+            playlists
+          }
         val albums = loadAll(false) { Spotify.myAlbums(limit = 50, offset = it) }.distinctBy { it.id }
         val artists = loadAll(false) { Spotify.myArtists(limit = 50, offset = it) }.distinctBy { it.id }
 
@@ -123,7 +145,8 @@ constructor(
             isAuthenticated = true,
             accountName = session.accountName,
             avatarUrl = session.accountAvatarUrl,
-            playlists = playlists,
+            playlists = shownPlaylists,
+            folders = folders,
             albums = albums,
             artists = artists,
             likedSongsCount = likedCount ?: it.likedSongsCount,

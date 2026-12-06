@@ -237,6 +237,24 @@ fun NavGraphBuilder.navigationBuilder(
   }
 
   composable(
+    route = "spotify_folder/{folderUri}?title={title}",
+    arguments =
+      listOf(
+        navArgument("folderUri") { type = NavType.StringType },
+        navArgument("title") {
+          type = NavType.StringType
+          defaultValue = "Folder"
+        },
+      ),
+  ) { backStackEntry ->
+    com.aria.music.ui.screens.library.SpotifyFolderScreen(
+      navController = navController,
+      folderUri = backStackEntry.arguments?.getString("folderUri") ?: return@composable,
+      title = backStackEntry.arguments?.getString("title") ?: "Folder",
+    )
+  }
+
+  composable(
     route = "spotify_album/{albumId}?title={title}&cover={cover}",
     arguments =
       listOf(

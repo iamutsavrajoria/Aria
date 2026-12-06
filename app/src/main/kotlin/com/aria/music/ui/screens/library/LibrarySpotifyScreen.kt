@@ -104,6 +104,8 @@ fun LibrarySpotifyScreen(
   val lifecycleOwner = LocalLifecycleOwner.current
   val lazyGridState = rememberLazyGridState()
   val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
+  val viewType by rememberEnumPreference(com.aria.music.constants.AlbumViewTypeKey, com.aria.music.constants.LibraryViewType.GRID)
+  val isList = viewType == com.aria.music.constants.LibraryViewType.LIST
   var spotifySortType by rememberSaveable { mutableStateOf(SpotifyPlaylistSortType.DEFAULT) }
   var spotifySortDescending by rememberSaveable { mutableStateOf(false) }
   val collator = remember {
@@ -147,9 +149,11 @@ fun LibrarySpotifyScreen(
     LazyVerticalGrid(
       state = lazyGridState,
       columns =
-        GridCells.Adaptive(
-          minSize = GridThumbnailHeight + if (gridItemSize == GridItemSize.BIG) 24.dp else (-24).dp,
-        ),
+        if (isList) GridCells.Fixed(1)
+        else
+          GridCells.Adaptive(
+            minSize = GridThumbnailHeight + if (gridItemSize == GridItemSize.BIG) 24.dp else (-24).dp,
+          ),
       modifier = Modifier.fillMaxSize(),
       contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
     ) {
@@ -321,7 +325,8 @@ fun LibrarySpotifyScreen(
         // Liked Songs Pinned Grid Item
         item(key = "liked_songs") {
           val songCount = uiState.likedSongsCount ?: 0
-          GridItem(
+          LibItem(
+              isList = isList,
             title = {
               Text(
                 text = stringResource(R.string.spotify_liked_songs),
@@ -396,7 +401,8 @@ fun LibrarySpotifyScreen(
             val coverUrl = SpotifyMapper.getPlaylistThumbnail(playlist)
             val countText = playlist.tracks?.total?.let { "$it songs" } ?: ""
 
-            GridItem(
+            LibItem(
+              isList = isList,
               title = {
                 Text(
                   text = playlist.name,
@@ -441,6 +447,66 @@ fun LibrarySpotifyScreen(
           }
         }
 
+        if (uiState.folders.isNotEmpty()) {
+          item(
+            key = "folders_header",
+            span = { GridItemSpan(maxLineSpan) },
+            contentType = CONTENT_TYPE_HEADER,
+          ) {
+            Text(
+              text = "Folders  ·  ${uiState.folders.size}",
+              style = MaterialTheme.typography.titleLarge,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface,
+              modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 2.dp),
+            )
+          }
+          items(items = uiState.folders, key = { "folder_" + it.uri }) { folder ->
+            LibItem(
+              isList = isList,
+              title = {
+                Text(
+                  text = folder.name,
+                  style = MaterialTheme.typography.bodyMedium,
+                  fontWeight = FontWeight.SemiBold,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              },
+              subtitle = {
+                Text(
+                  text = "${folder.totalChildren} items",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              },
+              thumbnailContent = {
+                Box(
+                  contentAlignment = Alignment.Center,
+                  modifier =
+                    Modifier.fillMaxSize()
+                      .clip(RoundedCornerShape(ThumbnailCornerRadius))
+                      .background(MaterialTheme.colorScheme.secondaryContainer),
+                ) {
+                  Icon(
+                    painter = painterResource(R.drawable.folder),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(40.dp),
+                  )
+                }
+              },
+              fillMaxWidth = true,
+              modifier =
+                Modifier.fillMaxWidth().clickable {
+                  navController.navigate(
+                    "spotify_folder/${Uri.encode(folder.uri)}?title=${Uri.encode(folder.name)}",
+                  )
+                },
+            )
+          }
+        }
+
         if (uiState.albums.isNotEmpty()) {
           item(
             key = "albums_header",
@@ -457,7 +523,8 @@ fun LibrarySpotifyScreen(
           }
           items(items = uiState.albums, key = { "album_" + it.id }) { album ->
             val cover = album.images.firstOrNull()?.url
-            GridItem(
+            LibItem(
+              isList = isList,
               title = {
                 Text(
                   text = album.name,
@@ -513,7 +580,8 @@ fun LibrarySpotifyScreen(
             )
           }
           items(items = uiState.artists, key = { "artist_" + it.id }) { artist ->
-            GridItem(
+            LibItem(
+              isList = isList,
               title = {
                 Text(
                   text = artist.name,
@@ -807,5 +875,43 @@ private fun SpotifyProfileHeader(
         )
       }
     }
+  }
+}
+
+/** A library tile: a grid cell, or a compact row when the list view is chosen. */
+@Composable
+private fun LibItem(
+  isList: Boolean,
+  title: @Composable () -> Unit,
+  subtitle: @Composable () -> Unit,
+  thumbnailContent: @Composable androidx.compose.foundation.layout.BoxWithConstraintsScope.() -> Unit,
+  modifier: Modifier = Modifier,
+  badges: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+  fillMaxWidth: Boolean = false,
+) {
+  if (isList) {
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+    ) {
+      androidx.compose.foundation.layout.BoxWithConstraints(Modifier.size(56.dp)) {
+        thumbnailContent()
+      }
+      Spacer(Modifier.width(14.dp))
+      Column(Modifier.weight(1f)) {
+        title()
+        subtitle()
+      }
+      Row(verticalAlignment = Alignment.CenterVertically) { badges() }
+    }
+  } else {
+    GridItem(
+      title = title,
+      subtitle = subtitle,
+      badges = badges,
+      thumbnailContent = thumbnailContent,
+      fillMaxWidth = fillMaxWidth,
+      modifier = modifier,
+    )
   }
 }
