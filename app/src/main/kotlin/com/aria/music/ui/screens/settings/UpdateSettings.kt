@@ -77,6 +77,11 @@ fun UpdateSettings(
   var apkCount by remember { mutableStateOf(getDownloadedApkCount(context)) }
   var showInfoDialog by remember { mutableStateOf(false) }
   var releaseNotes by remember { mutableStateOf<String?>(null) }
+  var latestVersion by remember { mutableStateOf<String?>(null) }
+  var checkFailed by remember { mutableStateOf(false) }
+  var popupHidden by remember {
+    mutableStateOf(com.aria.music.extras.updater.isUpdatePopupHidden(context))
+  }
 
   LaunchedEffect(Unit) {
     autoClearOldApks(context)
@@ -89,8 +94,9 @@ fun UpdateSettings(
         val json = url.openStream().bufferedReader().use { it.readText() }
         val targetRelease = JSONObject(json)
         releaseNotes = targetRelease.getString("body")
+        latestVersion = targetRelease.getString("tag_name").removePrefix("v")
       } catch (e: Exception) {
-        e.printStackTrace()
+        checkFailed = true
       }
     }
   }
@@ -114,39 +120,57 @@ fun UpdateSettings(
 
     Spacer(modifier = Modifier.height(16.dp))
 
+    val newer = latestVersion?.let { it != BuildConfig.VERSION_NAME.removePrefix("v") } == true
     Material3SettingsGroup(
       scrollState = scrollState,
       title = stringResource(R.string.app_updates_title),
       items =
         listOf(
           Material3SettingsItem(
+            icon = painterResource(R.drawable.info),
+            title = { Text("Current version") },
+            description = { Text(BuildConfig.VERSION_NAME) },
+          ),
+          Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.system_update)),
             icon = painterResource(R.drawable.update),
-            title = { Text(stringResource(R.string.system_update)) },
+            title = { Text("Latest version") },
             description = {
-              if (isUpdateAvailable) {
-                Text(
-                  text = "New update is available",
-                  color = androidx.compose.ui.graphics.Color.Red,
-                )
-              } else {
-                Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
+              when {
+                latestVersion != null && newer ->
+                  Text("$latestVersion · update available", color = MaterialTheme.colorScheme.primary)
+                latestVersion != null -> Text("$latestVersion · you're up to date")
+                checkFailed -> Text("Couldn't check right now")
+                else -> Text("Checking…")
               }
             },
+            onClick =
+              if (newer) {
+                { context.safeOpenUri("https://github.com/iamutsavrajoria/Aria/releases/latest") }
+              } else null,
+          ),
+          Material3SettingsItem(
+            icon = painterResource(R.drawable.notification),
+            title = { Text("Show update popup") },
+            description = { Text("Ask when a new version is out") },
+            trailingContent = {
+              androidx.compose.material3.Switch(
+                checked = !popupHidden,
+                onCheckedChange = {
+                  popupHidden = !it
+                  com.aria.music.extras.updater.saveUpdatePopupHidden(context, !it)
+                },
+              )
+            },
             onClick = {
-              context.safeOpenUri("https://github.com/iamutsavrajoria/Aria/releases/latest")
+              popupHidden = !popupHidden
+              com.aria.music.extras.updater.saveUpdatePopupHidden(context, popupHidden)
             },
           ),
         ),
     )
 
-    Text(
-      text =
-        "To download updates, you will be redirected to our official site containing ads. This helps fund the app's development. Thank you for your support!",
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-    )
+    Spacer(modifier = Modifier.height(16.dp))
 
     releaseNotes?.let { notes ->
       com.aria.music.ui.component.PreferenceGroupTitle(title = "What's New")

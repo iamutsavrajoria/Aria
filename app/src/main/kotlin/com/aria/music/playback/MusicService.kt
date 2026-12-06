@@ -893,8 +893,11 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           PendingIntent.getActivity(
             this,
             0,
-            Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE,
+            // Tapping the notification opens the full player, not the home page.
+            Intent(this, MainActivity::class.java).apply {
+              action = MainActivity.ACTION_NOW_PLAYING
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
           ),
         )
         .setBitmapLoader(sessionBitmapLoader)

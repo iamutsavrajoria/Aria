@@ -35,6 +35,7 @@ fun UpdateAvailableDialog(
   changelog: List<ChangelogSection>,
   description: String?,
   onDismiss: () -> Unit,
+  onDontShowAgain: () -> Unit = onDismiss,
 ) {
   val context = LocalContext.current
   val cardShape =
@@ -184,15 +185,12 @@ fun UpdateAvailableDialog(
         Row(
           modifier = Modifier.fillMaxWidth(),
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.End,
+          horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
         ) {
-          TextButton(
-            onClick = onDismiss,
-            shape = actionShape,
-          ) {
-            Text(text = "Next time")
+          TextButton(onClick = onDontShowAgain, shape = actionShape) {
+            Text(text = "Don't show again", color = MaterialTheme.colorScheme.onSurfaceVariant)
           }
-          Spacer(modifier = Modifier.width(8.dp))
+          TextButton(onClick = onDismiss, shape = actionShape) { Text(text = "Not now") }
           Button(
             onClick = {
               onDismiss()

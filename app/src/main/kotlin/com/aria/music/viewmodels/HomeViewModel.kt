@@ -189,6 +189,13 @@ constructor(
       .flowOn(Dispatchers.IO)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+  /** Songs you actually play most in Aria over the last 90 days (by listening time). */
+  val topLocalSongs: StateFlow<List<com.aria.music.db.entities.Song>> =
+    database
+      .mostPlayedSongs(System.currentTimeMillis() - 86400000L * 90, limit = 30)
+      .flowOn(Dispatchers.IO)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
   val heroSongs: StateFlow<List<SongItem>> =
     combine(
         database.recentlyPlayedSongs(),
@@ -393,9 +400,14 @@ constructor(
   private suspend fun getDailyDiscover() {
     val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
     val likedSongs = database.likedSongsByCreateDateAsc().first()
-    if (likedSongs.isEmpty()) return
-
-    val seeds = likedSongs.shuffled().distinctBy { it.id }.take(5)
+    val played =
+      database
+        .mostPlayedSongs(System.currentTimeMillis() - 86400000L * 90, limit = 15)
+        .first()
+    // Seeds come from what you play most and what you like, so YouTube picks always have a say.
+    val seeds =
+      (played.shuffled().take(5) + likedSongs.shuffled().take(5)).distinctBy { it.id }.take(8)
+    if (seeds.isEmpty()) return
 
     val items = java.util.Collections.synchronizedList(mutableListOf<DailyDiscoverItem>())
 
@@ -416,9 +428,7 @@ constructor(
                     }
                     .shuffled()
 
-                val recommendation = recommendations.firstOrNull { rec -> rec.id != seed.id }
-
-                if (recommendation != null) {
+                recommendations.filter { rec -> rec.id != seed.id }.take(3).forEach { recommendation ->
                   items.add(
                     DailyDiscoverItem(
                       seed = seed,

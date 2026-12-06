@@ -37,6 +37,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -221,6 +222,8 @@ sealed class HomeSection(val id: String, val baseWeight: Int) {
   data object TopArtists : HomeSection("top_artists", 50)
 
   data object MusicVideos : HomeSection("music_videos", 50)
+
+  data object TopTracks : HomeSection("top_tracks", 50)
 }
 
 @Composable
@@ -484,32 +487,21 @@ fun HomeScreen(
   val communityPlaylists by viewModel.communityPlaylists.collectAsState()
   val musicVideos by viewModel.musicVideos.collectAsState()
   val topLocalArtists by viewModel.topLocalArtists.collectAsState()
+  val topLocalSongs by viewModel.topLocalSongs.collectAsState()
   // Spotify's recommendations and top artists are merged into Aria's own rows below.
   val spotifyRecommended =
     remember(spotifyRows) {
       spotifyRows.firstOrNull { it.kind == SpotifyHomeRow.Kind.RECOMMENDED }?.tracks.orEmpty()
     }
+  // Top artists come from what you actually play in Aria, not from Spotify's recent likes.
   val mergedTopArtists =
-    remember(spotifyRows, topLocalArtists) {
-      val fromSpotify =
-        spotifyRows
-          .firstOrNull { it.kind == SpotifyHomeRow.Kind.TOP_ARTISTS }
-          ?.tiles
-          ?.filterIsInstance<SpotifyHomeTile.Artist>()
-          .orEmpty()
-      val fromAria =
-        topLocalArtists.map {
+    remember(topLocalArtists) {
+      topLocalArtists
+        .map {
           SpotifyHomeTile.Artist(id = "local:" + it.id, title = it.title, imageUrl = it.thumbnailUrl)
         }
-      val seen = HashSet<String>()
-      val merged = mutableListOf<SpotifyHomeTile.Artist>()
-      val max = maxOf(fromSpotify.size, fromAria.size)
-      for (i in 0 until max) {
-        listOfNotNull(fromSpotify.getOrNull(i), fromAria.getOrNull(i)).forEach { a ->
-          if (seen.add(a.title.trim().lowercase())) merged += a
-        }
-      }
-      merged.take(20)
+        .distinctBy { it.title.trim().lowercase() }
+        .take(20)
     }
 
   val allLocalItems by viewModel.allLocalItems.collectAsState()
@@ -765,6 +757,7 @@ fun HomeScreen(
       musicVideos,
       mergedTopArtists,
       spotifyRecommended,
+      topLocalSongs,
     ) {
       val list = mutableListOf<HomeSection>()
 
@@ -794,6 +787,7 @@ fun HomeScreen(
             spotifyRecommended.isNotEmpty()
         )
           list.add(HomeSection.MadeForYou)
+        if (topLocalSongs.size >= 3) list.add(HomeSection.TopTracks)
         if (mergedTopArtists.isNotEmpty()) list.add(HomeSection.TopArtists)
         if (musicVideos.isNotEmpty()) list.add(HomeSection.MusicVideos)
         // Forgotten favorites is not shown (removed by choice).
@@ -802,21 +796,23 @@ fun HomeScreen(
             val merged =
               row.kind == SpotifyHomeRow.Kind.RECOMMENDED ||
                 row.kind == SpotifyHomeRow.Kind.TOP_ARTISTS ||
+                row.kind == SpotifyHomeRow.Kind.TOP_TRACKS ||
                 row.title.contains("song mixes", ignoreCase = true)
             if (!merged) list.add(HomeSection.SpotifyRow(i))
           }
-        } else {
-          // Fallback when Spotify isn't connected or failed to load: Aria's YouTube rows.
-          if (spotifyLoggedIn == false) list.add(HomeSection.SpotifyConnect)
-          if (accountPlaylists?.isNotEmpty() == true) list.add(HomeSection.AccountPlaylists)
-          if (showCommunity && communityPlaylists?.isNotEmpty() == true)
-            list.add(HomeSection.FromTheCommunity)
-          similarRecommendations?.indices?.take(HomeSimilarSectionLimit)?.forEach { i ->
-            list.add(HomeSection.SimilarRecommendation(i))
-          }
-          if (showMoodAndGenres && explorePage?.moodAndGenres != null)
-            list.add(HomeSection.MoodAndGenres)
+        } else if (spotifyLoggedIn == false) {
+          list.add(HomeSection.SpotifyConnect)
         }
+        // YouTube Music rows always sit between the Spotify ones, so Home is a mix of both.
+        if (accountPlaylists?.isNotEmpty() == true) list.add(HomeSection.AccountPlaylists)
+        if (showCommunity && communityPlaylists?.isNotEmpty() == true)
+          list.add(HomeSection.FromTheCommunity)
+        val similarLimit = if (spotifyActive) 3 else HomeSimilarSectionLimit
+        similarRecommendations?.indices?.take(similarLimit)?.forEach { i ->
+          list.add(HomeSection.SimilarRecommendation(i))
+        }
+        if (showMoodAndGenres && explorePage?.moodAndGenres != null)
+          list.add(HomeSection.MoodAndGenres)
       }
 
       if (spotifyActive && selectedChip == null) {
@@ -909,6 +905,13 @@ fun HomeScreen(
           HomeSection.SpotifyConnect -> 15000
           is HomeSection.SpotifyRow -> spotifyWeight(section.index)
           HomeSection.MadeForYou -> if (spotifyActive && selectedChip == null) 9000 else 1900
+          HomeSection.TopTracks -> if (spotifyActive && selectedChip == null) 8800 else 1880
+          HomeSection.AccountPlaylists -> if (spotifyActive && selectedChip == null) 8600 else 800
+          HomeSection.FromTheCommunity -> if (spotifyActive && selectedChip == null) 7800 else 700
+          HomeSection.MoodAndGenres -> if (spotifyActive && selectedChip == null) 7500 else 400
+          is HomeSection.SimilarRecommendation ->
+            if (spotifyActive && selectedChip == null) 8850 - 400 * section.index
+            else 600 - section.index
           HomeSection.TopArtists -> if (spotifyActive && selectedChip == null) 8300 else 1850
           HomeSection.MusicVideos -> if (spotifyActive && selectedChip == null) 8200 else 1800
           is HomeSection.HomePageSection ->
@@ -1173,6 +1176,53 @@ fun HomeScreen(
                         onClick = { playSpotifyAt(index) },
                       )
                     }
+                  }
+                }
+              }
+            }
+            HomeSection.TopTracks -> {
+              item(key = "top_tracks_title") {
+                NavigationTitle(
+                  title = "Your top tracks",
+                  onPlayAllClick = {
+                    playerConnection.playQueue(
+                      ListQueue(
+                        title = "Your top tracks",
+                        items = topLocalSongs.map { it.toMediaMetadata().toMediaItem() },
+                      ),
+                    )
+                  },
+                  modifier = Modifier.animateItem(),
+                )
+              }
+              item(key = "top_tracks_list") {
+                LazyRow(
+                  contentPadding =
+                    WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues(),
+                  modifier = Modifier.animateItem(),
+                ) {
+                  itemsIndexed(topLocalSongs, key = { _, song -> "tt_" + song.id }) { index, song ->
+                    SongGridItem(
+                      song = song,
+                      isActive = song.id == mediaMetadata?.id,
+                      isPlaying = isPlaying,
+                      modifier =
+                        Modifier.combinedClickable(
+                          onClick = {
+                            if (song.id == mediaMetadata?.id) {
+                              playerConnection.togglePlayPause()
+                            } else {
+                              playerConnection.playQueue(
+                                ListQueue(
+                                  title = "Your top tracks",
+                                  items = topLocalSongs.map { it.toMediaMetadata().toMediaItem() },
+                                  startIndex = index,
+                                ),
+                              )
+                            }
+                          },
+                        ),
+                    )
                   }
                 }
               }

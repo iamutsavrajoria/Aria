@@ -44,6 +44,7 @@ val AlbumArtThemeRecoloringKey = booleanPreferencesKey("albumArtThemeRecoloring"
 val SelectedThemeColorKey = intPreferencesKey("selectedThemeColor")
 val DarkModeKey = stringPreferencesKey("darkMode")
 val PureBlackKey = booleanPreferencesKey("pureBlack")
+val ThemeChosenKey = booleanPreferencesKey("themeChosenV1")
 val PureBlackMiniPlayerKey = booleanPreferencesKey("pureBlackMiniPlayer")
 val IsMonochromeThemeKey = booleanPreferencesKey("is_monochrome_theme")
 val MiniPlayerOutlineKey = booleanPreferencesKey("miniPlayerOutline")

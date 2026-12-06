@@ -147,11 +147,11 @@ fun DiscCarousel(
         model = url,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize().blur(36.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded).graphicsLayer { alpha = 0.6f },
+        modifier = Modifier.fillMaxSize().blur(14.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded).graphicsLayer { alpha = 0.3f },
       )
     }
     Box(
-      Modifier.matchParentSize().background(MaterialTheme.colorScheme.surface.copy(alpha = 0.35f)),
+      Modifier.matchParentSize().background(MaterialTheme.colorScheme.surface.copy(alpha = 0.22f)),
     )
   Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
     BoxWithConstraints(

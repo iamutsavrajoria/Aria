@@ -1,6 +1,7 @@
 package com.aria.music.ui.screens
 
 import androidx.compose.foundation.background
+import com.aria.music.ui.component.glassCard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,8 +61,18 @@ private fun ProfileHeader(navController: NavController) {
   val displayName =
     spotifyName.ifBlank { ytName }.trim().ifBlank { "Guest" }
 
+  val glass = com.aria.music.ui.component.useGlassSurfaces()
+  val onCard =
+    if (glass) com.aria.music.ui.component.glassCardContentColor()
+    else MaterialTheme.colorScheme.onSurface
   Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier =
+        Modifier.fillMaxWidth()
+          .glassCard(RoundedCornerShape(28.dp))
+          .padding(16.dp),
+    ) {
       Box(
         contentAlignment = Alignment.Center,
         modifier =
@@ -93,6 +104,7 @@ private fun ProfileHeader(navController: NavController) {
       Column(modifier = Modifier.weight(1f)) {
         Text(
           text = displayName,
+          color = onCard,
           style = MaterialTheme.typography.headlineSmall,
           fontWeight = FontWeight.Bold,
           maxLines = 1,
@@ -108,7 +120,7 @@ private fun ProfileHeader(navController: NavController) {
               else -> "Listening as guest"
             },
           style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = if (glass) onCard.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     }
@@ -175,24 +187,34 @@ private fun ProfileAction(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val glass = com.aria.music.ui.component.useGlassSurfaces()
+  val onCard =
+    if (glass) com.aria.music.ui.component.glassCardContentColor()
+    else MaterialTheme.colorScheme.onSurface
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
     modifier =
       modifier
+        .then(
+          if (glass) Modifier.glassCard(RoundedCornerShape(16.dp))
+          else
+            Modifier.clip(RoundedCornerShape(16.dp))
+              .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        )
         .clip(RoundedCornerShape(16.dp))
-        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
         .clickable(onClick = onClick)
         .padding(vertical = 12.dp, horizontal = 8.dp),
   ) {
     Icon(
       painter = painterResource(iconRes),
       contentDescription = null,
-      tint = MaterialTheme.colorScheme.primary,
+      tint = if (glass) onCard else MaterialTheme.colorScheme.primary,
       modifier = Modifier.size(22.dp),
     )
     Spacer(Modifier.height(6.dp))
     Text(
       text = label,
+      color = onCard,
       style = MaterialTheme.typography.labelLarge,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,

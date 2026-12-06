@@ -603,7 +603,7 @@ class MainActivity : ComponentActivity() {
               availableUpdateVersion = latestVersion
               availableUpdateChangelog = changelog
               availableUpdateDescription = description
-              showUpdateDialog = true
+              showUpdateDialog = !com.aria.music.extras.updater.isUpdatePopupHidden(context)
             }
 
             if (isAvailable && getUpdateNotificationsSetting(context)) {
@@ -721,6 +721,10 @@ class MainActivity : ComponentActivity() {
           changelog = availableUpdateChangelog,
           description = availableUpdateDescription,
           onDismiss = { showUpdateDialog = false },
+          onDontShowAgain = {
+            com.aria.music.extras.updater.saveUpdatePopupHidden(context, true)
+            showUpdateDialog = false
+          },
         )
       } else {
         whatsNewInfo?.let { info ->
@@ -1891,6 +1895,33 @@ class MainActivity : ComponentActivity() {
             )
           }
 
+          var themeChosen by remember { mutableStateOf(true) }
+          LaunchedEffect(Unit) {
+            themeChosen = context.dataStore.data.first()[com.aria.music.constants.ThemeChosenKey] == true
+          }
+          if (!themeChosen && !showWelcomeDialog) {
+            com.aria.music.ui.screens.ThemeChoiceDialog(
+              onChoose = { choice ->
+                themeChosen = true
+                coroutineScope.launch {
+                  context.dataStore.edit {
+                    val ch = com.aria.music.ui.screens.ThemeChoice
+                    val (mode, black, art) =
+                      when (choice) {
+                        ch.DYNAMIC_AMOLED -> Triple(com.aria.music.ui.screens.settings.DarkMode.ON, true, true)
+                        ch.DARK -> Triple(com.aria.music.ui.screens.settings.DarkMode.ON, false, false)
+                        ch.LIGHT -> Triple(com.aria.music.ui.screens.settings.DarkMode.OFF, false, false)
+                        else -> Triple(com.aria.music.ui.screens.settings.DarkMode.AUTO, false, false)
+                      }
+                    it[DarkModeKey] = mode.name
+                    it[PureBlackKey] = black
+                    it[AlbumArtThemeRecoloringKey] = art
+                    it[com.aria.music.constants.ThemeChosenKey] = true
+                  }
+                }
+              },
+            )
+          }
           if (showWelcomeDialog) {
             WelcomeDialog(
               onDismissRequest = {

@@ -957,3 +957,16 @@ fun String.extractUrls(): List<Pair<IntRange, String>> {
 
   return urlList
 }
+
+const val KEY_UPDATE_POPUP_HIDDEN = "update_popup_hidden"
+
+/** True when the user chose "Don't show again" on the update popup. */
+fun isUpdatePopupHidden(context: Context): Boolean =
+  context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_UPDATE_POPUP_HIDDEN, false)
+
+fun saveUpdatePopupHidden(context: Context, hidden: Boolean) {
+  context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    .edit()
+    .putBoolean(KEY_UPDATE_POPUP_HIDDEN, hidden)
+    .apply()
+}

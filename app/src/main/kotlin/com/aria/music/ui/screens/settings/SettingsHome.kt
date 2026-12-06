@@ -243,12 +243,12 @@ fun SettingsBadgeGroup(title: String, entries: List<SettingsEntry>) {
           modifier =
             Modifier.size(36.dp)
               .clip(RoundedCornerShape(12.dp))
-              .background(if (glass) content.copy(alpha = 0.16f) else entry.badge),
+              .background((if (glass) content else entry.badge).copy(alpha = 0.16f)),
         ) {
           Icon(
             painter = painterResource(entry.icon),
             contentDescription = null,
-            tint = if (glass) content else Color.White,
+            tint = if (glass) content else entry.badge,
             modifier = Modifier.size(20.dp),
           )
         }

@@ -92,8 +92,12 @@ fun Material3SettingsGroup(
             scrollState = scrollState,
             badgeColor =
               if (glass) content.copy(alpha = 0.16f)
+              else
+                SettingsBadgePalette[(index + (title?.hashCode() ?: 0)).mod(SettingsBadgePalette.size)]
+                  .copy(alpha = 0.16f),
+            iconColor =
+              if (glass) content
               else SettingsBadgePalette[(index + (title?.hashCode() ?: 0)).mod(SettingsBadgePalette.size)],
-            iconColor = if (glass) content else Color.White,
             titleColor = if (glass) content else MaterialTheme.colorScheme.onSurface,
             subtitleColor =
               if (glass) content.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant,

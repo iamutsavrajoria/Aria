@@ -142,7 +142,7 @@ constructor(
             return@withLock
           }
           if (force) SpotifyProfileCache.forceRefresh(context, database)
-          _rows.value = buildRows()
+          _rows.value = buildRows { partial -> _rows.value = partial }
         } catch (e: Exception) {
           reportException(e)
         } finally {
@@ -152,7 +152,7 @@ constructor(
     }
   }
 
-  private suspend fun buildRows(): List<SpotifyHomeRow> = coroutineScope {
+  private suspend fun buildRows(onPartial: (List<SpotifyHomeRow>) -> Unit): List<SpotifyHomeRow> = coroutineScope {
     val feedDeferred = async { Spotify.home(sectionItemsLimit = 12).getOrNull() }
     val topTracksDeferred = async {
       runCatching { SpotifyProfileCache.getTopTracks(context, database, limit = 50) }
@@ -167,6 +167,47 @@ constructor(
     }
     val newReleasesDeferred = async {
       Spotify.newReleases(limit = 50).getOrNull()?.albums?.items.orEmpty()
+    }
+
+    // Paint Spotify's own feed and your playlists as soon as they arrive, without waiting for the
+    // slower taste data (top tracks, recommendations).
+    run {
+      val earlyFeed = feedDeferred.await()
+      val earlyPlaylists = playlistsDeferred.await()
+      val early = buildList {
+        if (earlyPlaylists.isNotEmpty()) {
+          add(
+            SpotifyHomeRow(
+              "playlists",
+              "Your Spotify playlists",
+              SpotifyHomeRow.Kind.PLAYLISTS,
+              earlyPlaylists.map {
+                SpotifyHomeTile.Playlist(it.id, it.name, it.owner?.displayName, it.images.firstOrNull()?.url)
+              },
+            ),
+          )
+        }
+        earlyFeed?.sections.orEmpty().forEachIndexed { index, section ->
+          val title = section.title?.takeIf { it.isNotBlank() } ?: return@forEachIndexed
+          val tiles =
+            section.items.mapNotNull { item ->
+              when (item) {
+                is SpotifyHomeFeedItem.Playlist ->
+                  SpotifyHomeTile.Playlist(
+                    item.id,
+                    item.name,
+                    item.description?.stripHtml()?.takeIf { it.isNotBlank() } ?: item.ownerName,
+                    item.imageUrl,
+                  )
+                is SpotifyHomeFeedItem.Album ->
+                  SpotifyHomeTile.Album(item.id, item.name, item.artists.joinToString { it.name }, item.imageUrl)
+                is SpotifyHomeFeedItem.Artist -> SpotifyHomeTile.Artist(item.id, item.name, item.imageUrl)
+              }
+            }
+          if (tiles.size >= 2) add(SpotifyHomeRow("feed_$index", title, SpotifyHomeRow.Kind.FEED, tiles))
+        }
+      }
+      if (early.isNotEmpty()) onPartial(early)
     }
 
     val topTracks = topTracksDeferred.await()
@@ -253,16 +294,6 @@ constructor(
             "Recommended for you",
             SpotifyHomeRow.Kind.RECOMMENDED,
             recommended.map { SpotifyHomeTile.Track(it) },
-          ),
-        )
-      }
-      if (topTracks.isNotEmpty()) {
-        add(
-          SpotifyHomeRow(
-            "top_tracks",
-            "Your top tracks",
-            SpotifyHomeRow.Kind.TOP_TRACKS,
-            topTracks.take(30).map { SpotifyHomeTile.Track(it) },
           ),
         )
       }
