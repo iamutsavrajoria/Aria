@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -362,7 +363,34 @@ fun Thumbnail(
   var showSeekEffect by remember { mutableStateOf(false) }
   var seekDirection by remember { mutableStateOf("") }
 
-  Box(modifier = modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+  // In the full-screen artwork style the cover grid is not shown, so swiping has to be handled
+  // here: a clear left/right drag skips to the next/previous song.
+  val fullBleedSwipe =
+    !isLandscape && playerBackground == PlayerBackgroundStyle.APPLE_MUSIC && swipeThumbnail
+  Box(
+    modifier =
+      modifier
+        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .then(
+          if (fullBleedSwipe) {
+            Modifier.pointerInput(canSkipNext, canSkipPrevious) {
+              var total = 0f
+              detectHorizontalDragGestures(
+                onDragStart = { total = 0f },
+                onHorizontalDrag = { _, dx -> total += dx },
+                onDragEnd = {
+                  if (isPlayerExpanded()) {
+                    val threshold = size.width * 0.22f
+                    if (total < -threshold && canSkipNext) playerConnection.player.seekToNext()
+                    else if (total > threshold && canSkipPrevious)
+                      playerConnection.player.seekToPreviousMediaItem()
+                  }
+                },
+              )
+            }
+          } else Modifier,
+        ),
+  ) {
     AnimatedVisibility(
       visible = error != null,
       enter = fadeIn(),

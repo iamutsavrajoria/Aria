@@ -2616,6 +2616,35 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     }
   }
 
+  /**
+   * Keeps automix suggestions close to the song that seeded them: no repeats, no long mixes or
+   * compilations, and nothing written in a different script than the seed (a Hindi song should
+   * not be followed by a Korean one).
+   */
+  private fun relevantAutomix(
+    items: List<com.music.innertube.models.SongItem>,
+    seed: com.aria.music.models.MediaMetadata?,
+  ): List<com.music.innertube.models.SongItem> {
+    fun script(text: String): Int =
+      when {
+        text.any { it in '\u0900'..'\u097F' } -> 1 // Devanagari
+        text.any { it in '\u0B80'..'\u0BFF' } -> 2 // Tamil
+        text.any { it in '\uAC00'..'\uD7AF' || it in '\u3040'..'\u30FF' || it in '\u4E00'..'\u9FFF' } -> 3
+        text.any { it in '\u0600'..'\u06FF' } -> 4
+        else -> 0
+      }
+    val seedScript = seed?.let { script(it.title) } ?: 0
+    val seen = HashSet<String>()
+    seed?.let { seen.add(it.title.lowercase()) }
+    return items.filter { song ->
+      val dur = song.duration ?: 0
+      (dur == 0 || dur <= 8 * 60) &&
+        (seed == null || song.id != seed.id) &&
+        seen.add(song.title.lowercase()) &&
+        (seedScript == 0 || script(song.title) == 0 || script(song.title) == seedScript)
+    }
+  }
+
   fun getAutomix(playlistId: String) {
     if (
       dataStore.get(SimilarContent, true) &&
@@ -2627,15 +2656,24 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
 
           YouTube.next(WatchEndpoint(playlistId = playlistId))
             .onSuccess { firstResult ->
-              YouTube.next(WatchEndpoint(playlistId = firstResult.endpoint.playlistId))
-                .onSuccess { secondResult ->
-                  automixItems.value = secondResult.items.map { song -> song.toMediaItem() }
-                }
-                .onFailure {
-                  if (firstResult.items.isNotEmpty()) {
-                    automixItems.value = firstResult.items.map { song -> song.toMediaItem() }
+              // The first radio page stays close to the seed. The second page drifts further
+              // away, so it is only used when the first has nothing usable.
+              val seed = player.currentMetadata
+              val tight = relevantAutomix(firstResult.items, seed)
+              if (tight.size >= 5) {
+                automixItems.value = tight.map { song -> song.toMediaItem() }
+              } else {
+                YouTube.next(WatchEndpoint(playlistId = firstResult.endpoint.playlistId))
+                  .onSuccess { secondResult ->
+                    automixItems.value =
+                      relevantAutomix(secondResult.items, seed).map { song -> song.toMediaItem() }
                   }
-                }
+                  .onFailure {
+                    if (firstResult.items.isNotEmpty()) {
+                      automixItems.value = tight.map { song -> song.toMediaItem() }
+                    }
+                  }
+              }
             }
             .onFailure {
               val currentSong = player.currentMetadata

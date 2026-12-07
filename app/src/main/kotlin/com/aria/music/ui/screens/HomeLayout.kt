@@ -21,11 +21,17 @@ object HomeLayout {
       Group("mood", "Moods and genres", ""),
       Group("similar", "More like what you play", ""),
       Group("community", "From the community", ""),
-      Group("youtube", "More from YouTube Music", "Extra rows that load as you scroll"),
+      Group("listen_again", "Listen again", "YouTube Music: what you played recently"),
+      Group("albums_for_you", "Albums for you", "YouTube Music"),
+      Group("mixes", "Mixes and radios", "YouTube Music"),
+      Group("new_releases", "New releases", "YouTube Music"),
+      Group("charts", "Charts and trending", "YouTube Music"),
+      Group("related_artists", "Artists you may like", "YouTube Music"),
+      Group("youtube", "More from YouTube Music", "Everything else YouTube sends"),
     )
 
   private val balancedOn =
-    setOf("disc", "quick_picks", "recommended", "top_tracks", "top_artists", "playlists", "spotify", "mood")
+    setOf("disc", "quick_picks", "recommended", "top_tracks", "top_artists", "playlists", "spotify", "mood", "listen_again", "mixes")
   private val minimalOn = setOf("disc", "quick_picks", "recommended", "top_tracks", "playlists")
 
   data class Entry(val id: String, val enabled: Boolean)

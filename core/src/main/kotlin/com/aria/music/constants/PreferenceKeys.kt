@@ -903,3 +903,5 @@ val LanSyncEnabledKey = booleanPreferencesKey("lanSyncEnabled")
 
 val AutoBackupFolderKey = stringPreferencesKey("autoBackupFolder")
 val LastBackupKey = longPreferencesKey("lastBackupTime")
+val AutoBackupEnabledKey = booleanPreferencesKey("autoBackupEnabled")
+val BackupIncludeSettingsKey = booleanPreferencesKey("backupIncludeSettings")

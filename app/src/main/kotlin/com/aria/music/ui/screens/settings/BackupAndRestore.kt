@@ -5,6 +5,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import com.aria.music.ui.component.glassCard
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.height
@@ -129,6 +137,10 @@ fun BackupAndRestore(
 
   val (autoFolder, setAutoFolder) =
     com.aria.music.utils.rememberPreference(com.aria.music.constants.AutoBackupFolderKey, "")
+  val (autoEnabled, setAutoEnabled) =
+    com.aria.music.utils.rememberPreference(com.aria.music.constants.AutoBackupEnabledKey, true)
+  val (includeSettings, setIncludeSettings) =
+    com.aria.music.utils.rememberPreference(com.aria.music.constants.BackupIncludeSettingsKey, false)
   val (lastBackup, _) =
     com.aria.music.utils.rememberPreference(com.aria.music.constants.LastBackupKey, 0L)
   val folderLauncher =
@@ -174,46 +186,122 @@ fun BackupAndRestore(
 
       when (screen) {
         BackupSubScreen.MAIN -> {
+          Spacer(modifier = Modifier.height(12.dp))
 
-          Spacer(modifier = Modifier.height(16.dp))
+          BackupCard {
+            Text(
+              "LAST BACKUP",
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+              if (lastBackup == 0L) "No backup yet"
+              else java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastBackup)),
+              style = MaterialTheme.typography.headlineSmall,
+              fontWeight = FontWeight.Bold,
+            )
+            Text(
+              if (includeSettings) "Playlists, history, stats and settings"
+              else "Playlists, history and stats",
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
 
+          Spacer(modifier = Modifier.height(12.dp))
+          Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            androidx.compose.material3.Button(
+              onClick = {
+                if (autoFolder.isNotBlank()) {
+                  coroutineScope.launch {
+                    val ok = com.aria.music.utils.AutoBackup.runNow(context, viewModel.database)
+                    android.widget.Toast.makeText(
+                        context,
+                        if (ok) "Backup saved" else "Couldn't write to the backup folder",
+                        android.widget.Toast.LENGTH_SHORT,
+                      )
+                      .show()
+                  }
+                } else {
+                  val formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
+                  backupLauncher.launchSafely(
+                    "${context.getString(R.string.app_name)}_${LocalDateTime.now().format(formatter)}.backup",
+                    context,
+                  )
+                }
+              },
+              modifier = Modifier.weight(1f).height(52.dp),
+            ) {
+              Text("Back up now")
+            }
+            androidx.compose.material3.OutlinedButton(
+              onClick = { restoreLauncher.launchSafely(arrayOf("application/octet-stream"), context) },
+              modifier = Modifier.weight(1f).height(52.dp),
+            ) {
+              Text("Restore")
+            }
+          }
+
+          Spacer(modifier = Modifier.height(12.dp))
+          BackupCard {
+            Text(
+              "INCLUDE",
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            BackupToggleRow(
+              title = "Playlists, library, history and stats",
+              subtitle = "Always included",
+              checked = true,
+              enabled = false,
+              onChange = {},
+            )
+            BackupToggleRow(
+              title = "Settings and theme",
+              subtitle = "Also contains your Spotify and YouTube logins, so keep the file private",
+              checked = includeSettings,
+              onChange = setIncludeSettings,
+            )
+          }
+
+          Spacer(modifier = Modifier.height(12.dp))
+          BackupCard {
+            BackupToggleRow(
+              title = "Auto backup",
+              subtitle = "Weekly, saved to the folder below",
+              checked = autoEnabled && autoFolder.isNotBlank(),
+              onChange = {
+                if (autoFolder.isBlank()) folderLauncher.launch(null) else setAutoEnabled(it)
+              },
+            )
+            androidx.compose.foundation.layout.Row(
+              verticalAlignment = Alignment.CenterVertically,
+              modifier =
+                Modifier.fillMaxWidth()
+                  .clickable { folderLauncher.launch(null) }
+                  .padding(vertical = 10.dp),
+            ) {
+              Column(Modifier.weight(1f)) {
+                Text("Save to", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                  if (autoFolder.isBlank()) "Choose a folder"
+                  else android.net.Uri.parse(autoFolder).lastPathSegment.orEmpty(),
+                  style = MaterialTheme.typography.bodyMedium,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
+          }
+
+          Spacer(modifier = Modifier.height(12.dp))
           Material3SettingsGroup(
             items =
               listOf(
                 Material3SettingsItem(
-                  title = { Text("Local Backup") },
-                  description = { Text("Create a manual zip backup of your data") },
-                  icon = painterResource(R.drawable.backup),
-                  onClick = {
-                    val formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
-                    backupLauncher.launchSafely(
-                      "${context.getString(R.string.app_name)}_${
-                                            LocalDateTime.now().format(formatter)
-                                        }.backup",
-                      context,
-                    )
-                  },
-                ),
-                Material3SettingsItem(
-                  title = { Text("Weekly auto-backup folder") },
-                  description = {
-                    Text(
-                      if (autoFolder.isBlank()) {
-                        "Off. Pick a folder; playlists, likes and history are saved there weekly"
-                      } else {
-                        "On. Last backup: " +
-                          if (lastBackup == 0L) "never"
-                          else
-                            java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastBackup))
-                      },
-                    )
-                  },
-                  icon = painterResource(R.drawable.backup),
-                  onClick = { folderLauncher.launch(null) },
-                ),
-                Material3SettingsItem(
                   title = { Text("Import") },
-                  description = { Text("Restore data from backups or other sources") },
+                  description = { Text("Playlists from m3u / csv files, or another backup") },
                   icon = painterResource(R.drawable.restore),
                   onClick = { currentScreen = BackupSubScreen.IMPORT },
                 ),
@@ -370,4 +458,46 @@ fun BackupAndRestore(
     recentLogs = csvRecentLogs.toList(),
     onDismiss = {},
   )
+}
+
+
+@Composable
+private fun BackupCard(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+  val glass = com.aria.music.ui.component.useGlassSurfaces()
+  androidx.compose.foundation.layout.Column(
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+    modifier =
+      Modifier.fillMaxWidth()
+        .then(
+          Modifier.glassCard(androidx.compose.foundation.shape.RoundedCornerShape(28.dp)),
+        )
+        .padding(horizontal = 20.dp, vertical = 16.dp),
+    content = content,
+  )
+}
+
+@Composable
+private fun BackupToggleRow(
+  title: String,
+  subtitle: String?,
+  checked: Boolean,
+  onChange: (Boolean) -> Unit,
+  enabled: Boolean = true,
+) {
+  androidx.compose.foundation.layout.Row(
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+  ) {
+    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+      Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+      if (subtitle != null) {
+        Text(
+          subtitle,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+    androidx.compose.material3.Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+  }
 }

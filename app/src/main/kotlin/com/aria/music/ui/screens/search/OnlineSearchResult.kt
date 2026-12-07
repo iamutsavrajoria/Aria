@@ -99,6 +99,7 @@ import com.aria.music.ui.menu.YouTubeArtistMenu
 import com.aria.music.ui.menu.YouTubePlaylistMenu
 import com.aria.music.ui.menu.YouTubeSongMenu
 import com.aria.music.utils.listItemShape
+import com.aria.music.ui.component.glassCard
 import com.aria.music.utils.rememberPreference
 import com.aria.music.viewmodels.OnlineSearchViewModel
 import java.net.URLDecoder
@@ -319,17 +320,25 @@ fun OnlineSearchResult(
       colors =
         OutlinedTextFieldDefaults.colors(
           focusedContainerColor =
-            if (pureBlack) MaterialTheme.colorScheme.surface
+            if (com.aria.music.ui.component.useGlassSurfaces()) Color.Transparent
+            else if (pureBlack) MaterialTheme.colorScheme.surface
             else MaterialTheme.colorScheme.surfaceContainerHigh,
           unfocusedContainerColor =
-            if (pureBlack) MaterialTheme.colorScheme.surface
+            if (com.aria.music.ui.component.useGlassSurfaces()) Color.Transparent
+            else if (pureBlack) MaterialTheme.colorScheme.surface
             else MaterialTheme.colorScheme.surfaceContainerHigh,
           focusedBorderColor = Color.Transparent,
           unfocusedBorderColor = Color.Transparent,
         ),
       modifier =
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).onFocusChanged {
-          focusState ->
+        Modifier.fillMaxWidth()
+          .padding(horizontal = 16.dp, vertical = 8.dp)
+          .then(
+            if (com.aria.music.ui.component.useGlassSurfaces())
+              Modifier.glassCard(RoundedCornerShape(28.dp))
+            else Modifier,
+          )
+          .onFocusChanged { focusState ->
           if (focusState.isFocused && !isInitialFocus) {
             isSearchFocused = true
           }

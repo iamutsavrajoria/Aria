@@ -73,7 +73,7 @@ fun SpotifyHomeRowContent(
       }
     }
   } else {
-    LazyRow(contentPadding = contentPadding, modifier = modifier) {
+    SnapLazyRow(contentPadding = contentPadding, modifier = modifier) {
       itemsIndexed(row.tiles, key = { _, tile -> tile.key }) { _, tile ->
         SpotifyCoverTile(tile = tile, onClick = { onTileClick(tile) })
       }

@@ -40,6 +40,7 @@ import com.aria.music.utils.rememberPreference
 fun HomeLayoutScreen(navController: NavController) {
   val (raw, setRaw) = rememberPreference(HomeLayoutKey, "")
   val entries = HomeLayout.parse(raw)
+  val (source, setSource) = rememberPreference(com.aria.music.constants.HomeSourceKey, "all")
   val save: (List<HomeLayout.Entry>) -> Unit = { setRaw(HomeLayout.encode(it)) }
 
   Scaffold(
@@ -67,6 +68,14 @@ fun HomeLayoutScreen(navController: NavController) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+          Text("Show music from", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("all" to "Spotify + YouTube", "spotify" to "Spotify only", "youtube" to "YouTube only")
+              .forEach { (id, label) ->
+                FilterChip(selected = source == id, onClick = { setSource(id) }, label = { Text(label) })
+              }
+          }
+          Text("Presets", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HomeLayout.Preset.entries.forEach { p ->
               FilterChip(

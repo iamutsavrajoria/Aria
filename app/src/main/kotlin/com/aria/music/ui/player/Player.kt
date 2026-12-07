@@ -1992,10 +1992,10 @@ fun BottomSheetPlayer(
                   shape = shareShape,
                   colors =
                     IconButtonDefaults.filledIconButtonColors(
-                      containerColor = textButtonColor,
-                      contentColor = iconButtonColor,
+                      containerColor = glassContainer(textButtonColor),
+                      contentColor = glassContent(iconButtonColor),
                     ),
-                  modifier = Modifier.size(42.dp),
+                  modifier = Modifier.size(42.dp).playerGlass(),
                 ) {
                   Icon(
                     painter =
@@ -2044,10 +2044,10 @@ fun BottomSheetPlayer(
                   shape = shareShape,
                   colors =
                     IconButtonDefaults.filledIconButtonColors(
-                      containerColor = textButtonColor,
-                      contentColor = iconButtonColor,
+                      containerColor = glassContainer(textButtonColor),
+                      contentColor = glassContent(iconButtonColor),
                     ),
-                  modifier = Modifier.size(42.dp),
+                  modifier = Modifier.size(42.dp).playerGlass(),
                 ) {
                   when (download?.state) {
                     Download.STATE_COMPLETED -> {
@@ -2095,10 +2095,10 @@ fun BottomSheetPlayer(
                   shape = favShape,
                   colors =
                     IconButtonDefaults.filledIconButtonColors(
-                      containerColor = textButtonColor,
-                      contentColor = iconButtonColor,
+                      containerColor = glassContainer(textButtonColor),
+                      contentColor = glassContent(iconButtonColor),
                     ),
-                  modifier = Modifier.size(42.dp),
+                  modifier = Modifier.size(42.dp).playerGlass(),
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.more_horiz),
@@ -2119,11 +2119,11 @@ fun BottomSheetPlayer(
                         containerColor =
                           if (isDisliked)
                             MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
-                          else textButtonColor,
+                          else glassContainer(textButtonColor),
                         contentColor =
-                          if (isDisliked) MaterialTheme.colorScheme.error else iconButtonColor,
+                          if (isDisliked) MaterialTheme.colorScheme.error else glassContent(iconButtonColor),
                       ),
-                    modifier = Modifier.size(42.dp),
+                    modifier = Modifier.size(42.dp).playerGlass(),
                   ) {
                     Icon(
                       painter =
@@ -2131,7 +2131,7 @@ fun BottomSheetPlayer(
                           if (isDisliked) R.drawable.thumb_down_filled else R.drawable.thumb_down,
                         ),
                       contentDescription = "Dislike",
-                      tint = if (isDisliked) MaterialTheme.colorScheme.error else iconButtonColor,
+                      tint = if (isDisliked) MaterialTheme.colorScheme.error else glassContent(iconButtonColor),
                       modifier = Modifier.size(22.dp),
                     )
                   }
@@ -2141,15 +2141,15 @@ fun BottomSheetPlayer(
                     shape = favShape,
                     colors =
                       IconButtonDefaults.filledIconButtonColors(
-                        containerColor = textButtonColor,
-                        contentColor = iconButtonColor,
+                        containerColor = glassContainer(textButtonColor),
+                        contentColor = glassContent(iconButtonColor),
                       ),
-                    modifier = Modifier.size(42.dp),
+                    modifier = Modifier.size(42.dp).playerGlass(),
                   ) {
                     HeartBurstIcon(
                       isLiked = currentSong?.song?.liked == true,
                       iconSize = 24.dp,
-                      unlikedColor = iconButtonColor,
+                      unlikedColor = glassContent(iconButtonColor),
                     )
                   }
                 }
@@ -4008,3 +4008,21 @@ private fun PillTabItem(
 
 /** How long an empty queue waits for a page that just started before an automix pick fills in. */
 private const val AUTOMIX_APPEND_GRACE_MS = 3_000L
+
+
+/** Round glass surface for the player's small action buttons, matching the Home header icons. */
+@Composable
+private fun Modifier.playerGlass(): Modifier =
+  if (com.aria.music.ui.component.useGlassSurfaces()) {
+    with(com.aria.music.ui.component.GlassHelpers) { this@playerGlass.glassPill() }
+  } else this
+
+@Composable
+private fun glassContainer(normal: Color): Color =
+  if (com.aria.music.ui.component.useGlassSurfaces()) Color.Transparent else normal
+
+@Composable
+private fun glassContent(normal: Color): Color =
+  if (com.aria.music.ui.component.useGlassSurfaces()) {
+    com.aria.music.ui.component.floatingChipContentColor()
+  } else normal

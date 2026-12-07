@@ -9,6 +9,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import com.aria.music.MainActivity
 import com.aria.music.R
 import com.aria.music.db.InternalDatabase
+import com.aria.music.utils.dataStore
+import com.aria.music.utils.get
 import com.aria.music.db.MusicDatabase
 import com.aria.music.db.entities.ArtistEntity
 import com.aria.music.db.entities.Song
@@ -54,10 +56,12 @@ constructor(
       runCatching {
         context.applicationContext.contentResolver.openOutputStream(uri)?.use {
           it.buffered().zipOutputStream().use { outputStream ->
-            (context.filesDir / "datastore" / SETTINGS_FILENAME).inputStream().buffered().use {
-              inputStream ->
-              outputStream.putNextEntry(ZipEntry(SETTINGS_FILENAME))
-              inputStream.copyTo(outputStream)
+            if (context.dataStore[com.aria.music.constants.BackupIncludeSettingsKey] != false) {
+              (context.filesDir / "datastore" / SETTINGS_FILENAME).inputStream().buffered().use {
+                inputStream ->
+                outputStream.putNextEntry(ZipEntry(SETTINGS_FILENAME))
+                inputStream.copyTo(outputStream)
+              }
             }
             database.checkpoint()
             FileInputStream(database.openHelper.writableDatabase.path).use { inputStream ->

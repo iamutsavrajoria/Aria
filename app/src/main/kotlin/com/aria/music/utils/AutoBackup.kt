@@ -4,7 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.datastore.preferences.core.edit
+import com.aria.music.constants.AutoBackupEnabledKey
 import com.aria.music.constants.AutoBackupFolderKey
+import com.aria.music.constants.BackupIncludeSettingsKey
 import com.aria.music.constants.LastBackupKey
 import com.aria.music.db.InternalDatabase
 import com.aria.music.db.MusicDatabase
@@ -18,7 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Writes a library-only backup (playlists, likes, history, stats) into the folder the user picked.
+ * Writes a backup (playlists, likes, history, stats; settings only if switched on) into the folder the user picked.
  * Logins and settings are deliberately not included.
  */
 object AutoBackup {
@@ -26,7 +28,7 @@ object AutoBackup {
 
   suspend fun runIfDue(context: Context, database: MusicDatabase) {
     val folder = context.dataStore[AutoBackupFolderKey].orEmpty()
-    if (folder.isBlank()) return
+    if (folder.isBlank() || context.dataStore[AutoBackupEnabledKey] == false) return
     val last = context.dataStore[LastBackupKey] ?: 0L
     if (System.currentTimeMillis() - last < WEEK_MS) return
     runNow(context, database)
@@ -53,6 +55,13 @@ object AutoBackup {
         database.checkpoint()
         context.contentResolver.openOutputStream(target)!!.use { out ->
           ZipOutputStream(out.buffered()).use { zip ->
+            if (context.dataStore[BackupIncludeSettingsKey] == true) {
+              val f = java.io.File(context.filesDir, "datastore/settings.preferences_pb")
+              if (f.exists()) {
+                zip.putNextEntry(ZipEntry("settings.preferences_pb"))
+                f.inputStream().use { it.copyTo(zip) }
+              }
+            }
             FileInputStream(database.openHelper.writableDatabase.path).use { input ->
               zip.putNextEntry(ZipEntry(InternalDatabase.DB_NAME))
               input.copyTo(zip)

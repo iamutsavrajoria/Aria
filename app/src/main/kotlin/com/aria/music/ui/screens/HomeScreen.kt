@@ -937,7 +937,22 @@ fun HomeScreen(
         val order = cfg.mapIndexed { i, e -> e.id to i }.toMap()
         val enabled = cfg.filter { it.enabled }.map { it.id }.toSet()
         val youtubeOnly =
-          setOf("quick_picks", "playlists", "music_videos", "mood", "similar", "community", "youtube")
+          setOf(
+            "quick_picks", "playlists", "music_videos", "mood", "similar", "community", "youtube",
+            "listen_again", "albums_for_you", "mixes", "new_releases", "charts", "related_artists",
+          )
+        fun youtubeGroupFor(title: String): String {
+          val t = title.lowercase()
+          return when {
+            "listen again" in t || "keep listening" in t || "recently" in t -> "listen_again"
+            "album" in t -> "albums_for_you"
+            "mix" in t || "radio" in t || "station" in t -> "mixes"
+            "new release" in t || "new this" in t || "just in" in t -> "new_releases"
+            "chart" in t || "trending" in t || "top " in t || "popular" in t -> "charts"
+            "similar" in t || "fans" in t || "artist" in t -> "related_artists"
+            else -> "youtube"
+          }
+        }
         fun groupOf(section: HomeSection): String? =
           when (section) {
             HomeSection.HeroCarousel -> "disc"
@@ -957,7 +972,8 @@ fun HomeScreen(
                   (!spotifyActive && section.index < HomeLeadingYouTubeSections)
               )
                 "quick_picks"
-              else "youtube"
+              else
+                youtubeGroupFor(homePage?.sections?.getOrNull(section.index)?.title.orEmpty())
             else -> null // Connect-Spotify prompt and anything unknown always show
           }
         var spotifyShown = 0
@@ -1068,31 +1084,6 @@ fun HomeScreen(
               }
             },
           )
-        }
-
-        if (selectedChip == null && !isPodcastPage) {
-          item(key = "home_source") {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-              modifier = Modifier.padding(horizontal = 16.dp).animateItem(),
-            ) {
-              listOf("all" to "All", "spotify" to "Spotify", "youtube" to "YouTube").forEach {
-                (key, label) ->
-                androidx.compose.material3.FilterChip(
-                  selected = homeSource == key,
-                  onClick = { setHomeSource(key) },
-                  label = { Text(label) },
-                )
-              }
-              Spacer(Modifier.weight(1f))
-              androidx.compose.material3.TextButton(
-                onClick = { navController.navigate("settings/appearance/home_layout") },
-              ) {
-                Text("Customise")
-              }
-            }
-          }
         }
 
         // The Podcast chip opens with the user's own podcasts; the music Home stays free of them.
@@ -1237,7 +1228,7 @@ fun HomeScreen(
                 )
               }
               item(key = "made_for_you_list") {
-                LazyRow(
+                com.aria.music.ui.component.SnapLazyRow(
                   contentPadding =
                     WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues(),
                   modifier = Modifier.animateItem(),
@@ -1291,7 +1282,7 @@ fun HomeScreen(
                 )
               }
               item(key = "top_tracks_list") {
-                LazyRow(
+                com.aria.music.ui.component.SnapLazyRow(
                   contentPadding =
                     WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues(),
                   modifier = Modifier.animateItem(),
@@ -1327,7 +1318,7 @@ fun HomeScreen(
                 NavigationTitle(title = "Your top artists", modifier = Modifier.animateItem())
               }
               item(key = "top_artists_list") {
-                LazyRow(
+                com.aria.music.ui.component.SnapLazyRow(
                   contentPadding =
                     WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues(),
                   modifier = Modifier.animateItem(),
@@ -1371,7 +1362,7 @@ fun HomeScreen(
                 )
               }
               item(key = "music_videos_list") {
-                LazyRow(
+                com.aria.music.ui.component.SnapLazyRow(
                   contentPadding =
                     WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues(),
                   modifier = Modifier.animateItem(),
@@ -1454,7 +1445,7 @@ fun HomeScreen(
                   }
 
                   item(key = "community_playlists_content") {
-                    LazyRow(
+                    com.aria.music.ui.component.SnapLazyRow(
                       contentPadding = PaddingValues(horizontal = 16.dp),
                       horizontalArrangement = Arrangement.spacedBy(16.dp),
                       modifier = Modifier.animateItem(),
@@ -1518,7 +1509,7 @@ fun HomeScreen(
                   }
 
                   item(key = "account_playlists_list") {
-                    LazyRow(
+                    com.aria.music.ui.component.SnapLazyRow(
                       contentPadding =
                         WindowInsets.systemBars
                           .only(WindowInsetsSides.Horizontal)
@@ -1665,7 +1656,7 @@ fun HomeScreen(
                 }
 
                 item(key = "similar_to_list_${section.index}") {
-                  LazyRow(
+                  com.aria.music.ui.component.SnapLazyRow(
                     contentPadding =
                       WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues(),
                     modifier = Modifier.animateItem(),
@@ -1830,7 +1821,7 @@ fun HomeScreen(
                 } else {
 
                   item(key = "home_section_list_${section.index}") {
-                    LazyRow(
+                    com.aria.music.ui.component.SnapLazyRow(
                       contentPadding =
                         WindowInsets.systemBars
                           .only(WindowInsetsSides.Horizontal)

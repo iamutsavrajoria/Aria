@@ -42,6 +42,7 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.aria.music.LocalPlayerAwareWindowInsets
 import com.aria.music.LocalPlayerConnection
+import com.aria.music.extensions.toMediaItem
 import com.aria.music.spotify.Spotify
 import com.aria.music.spotify.models.SpotifyPlaylist
 import com.aria.music.spotify.models.SpotifyTrack
@@ -61,45 +62,63 @@ fun GenreMixScreen(
   spotifyViewModel: SpotifyHomeViewModel = hiltViewModel(),
 ) {
   val playerConnection = LocalPlayerConnection.current ?: return
-  var tracks by remember { mutableStateOf<List<SpotifyTrack>>(emptyList()) }
+  var songs by remember { mutableStateOf<List<com.music.innertube.models.SongItem>>(emptyList()) }
   var playlists by remember { mutableStateOf<List<SpotifyPlaylist>>(emptyList()) }
   var loading by remember { mutableStateOf(true) }
   LaunchedEffect(query) {
-    // Different songs every visit: random page of Spotify's genre playlists, then a random
-    // sample of their tracks. Playlists whose name doesn't mention the genre are skipped.
+    // Songs come from YouTube Music's own featured playlists for this genre, which are curated
+    // by genre. Spotify has no genre tag on tracks here, so it can't be filtered reliably and
+    // only the playlists are offered below. A random pick keeps it different on every visit.
     val words =
-      title.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 2 }.ifEmpty { listOf(title.lowercase()) }
-    val offset = (0..30).random()
-    val r =
-      Spotify.search(query, types = listOf("playlist"), limit = 20, offset = offset).getOrNull()
-        ?: Spotify.search(query, types = listOf("playlist"), limit = 20).getOrNull()
-    val found = r?.playlists?.items.orEmpty().filter { it.id.isNotBlank() }
-    playlists = found.shuffled().take(12)
-    val onGenre =
-      found.filter { p -> words.any { p.name.lowercase().contains(it) } }.ifEmpty { found }
-    val picked = onGenre.shuffled().take(3)
-    val pool = mutableListOf<SpotifyTrack>()
-    for (p in picked) {
-      val total = p.tracks?.total ?: 0
-      val off = if (total > 60) (0..(total - 50)).random() else 0
-      Spotify.playlistTracks(p.id, limit = 50, offset = off).getOrNull()?.items.orEmpty()
-        .mapNotNullTo(pool) { it.track?.takeIf { t -> t.id.isNotBlank() && !t.isLocal } }
+      title.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 2 }
+        .ifEmpty { listOf(title.lowercase()) }
+    val pool = mutableListOf<com.music.innertube.models.SongItem>()
+    val featured =
+      com.music.innertube.YouTube.search(
+          "$title music",
+          com.music.innertube.YouTube.SearchFilter.FILTER_FEATURED_PLAYLIST,
+        )
+        .getOrNull()
+        ?.items
+        .orEmpty()
+        .filterIsInstance<com.music.innertube.models.PlaylistItem>()
+    val onGenre = featured.filter { p -> words.any { p.title.lowercase().contains(it) } }
+    for (p in onGenre.ifEmpty { featured }.shuffled().take(3)) {
+      com.music.innertube.YouTube.playlist(p.id).getOrNull()?.songs?.let { pool.addAll(it) }
     }
-    tracks =
-      if (pool.isNotEmpty()) pool.distinctBy { it.id }.shuffled().take(40)
-      else
-        Spotify.search(query, types = listOf("track"), limit = 20, offset = (0..40).random())
-          .getOrNull()?.tracks?.items.orEmpty().shuffled()
+    if (pool.size < 15) {
+      val extra = listOf("best", "new", "top", "latest").random()
+      com.music.innertube.YouTube.search(
+          "$extra $title songs",
+          com.music.innertube.YouTube.SearchFilter.FILTER_SONG,
+        )
+        .getOrNull()
+        ?.items
+        .orEmpty()
+        .filterIsInstance<com.music.innertube.models.SongItem>()
+        .let { pool.addAll(it) }
+    }
+    songs = pool.distinctBy { it.id }.shuffled().take(40)
     loading = false
+    // Spotify playlists are shown only when their name actually mentions the genre.
+    val r = Spotify.search(query, types = listOf("playlist"), limit = 20, offset = (0..20).random()).getOrNull()
+    playlists =
+      r?.playlists?.items.orEmpty()
+        .filter { it.id.isNotBlank() && words.any { w -> it.name.lowercase().contains(w) } }
+        .shuffled()
+        .take(10)
   }
   val play: (Int, Boolean) -> Unit = { index, shuffle ->
-    spotifyViewModel.playTracks(
-      title = title,
-      tracks = if (shuffle) tracks.shuffled() else tracks,
-      startIndex = if (shuffle) 0 else index,
-      onQueueReady = { playerConnection.playQueue(it) },
-      onError = {},
-    )
+    val list = if (shuffle) songs.shuffled() else songs
+    if (list.isNotEmpty()) {
+      playerConnection.playQueue(
+        com.aria.music.playback.queues.ListQueue(
+          title = title,
+          items = list.map { it.toMediaItem() },
+          startIndex = if (shuffle) 0 else index,
+        ),
+      )
+    }
   }
 
   LazyColumn(
@@ -111,8 +130,8 @@ fun GenreMixScreen(
         Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-          Button(onClick = { play(0, false) }, enabled = tracks.isNotEmpty()) { Text("Play") }
-          OutlinedButton(onClick = { play(0, true) }, enabled = tracks.isNotEmpty()) { Text("Shuffle") }
+          Button(onClick = { play(0, false) }, enabled = songs.isNotEmpty()) { Text("Play") }
+          OutlinedButton(onClick = { play(0, true) }, enabled = songs.isNotEmpty()) { Text("Shuffle") }
           OutlinedButton(onClick = { navController.navigate(youtubeRoute) }) {
             Text("On YouTube Music")
           }
@@ -129,7 +148,7 @@ fun GenreMixScreen(
     if (playlists.isNotEmpty()) {
       item {
         Text(
-          "Spotify playlists",
+          "Playlists on Spotify",
           style = MaterialTheme.typography.titleLarge,
           fontWeight = FontWeight.Bold,
           modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -171,24 +190,24 @@ fun GenreMixScreen(
         }
       }
     }
-    if (tracks.isNotEmpty()) {
+    if (songs.isNotEmpty()) {
       item {
         Text(
-          "Songs from Spotify",
+          "Songs",
           style = MaterialTheme.typography.titleLarge,
           fontWeight = FontWeight.Bold,
           modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
         )
       }
     }
-    itemsIndexed(tracks) { index, track ->
+    itemsIndexed(songs) { index, track ->
       Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
           Modifier.fillMaxWidth().clickable { play(index, false) }.padding(horizontal = 16.dp, vertical = 8.dp),
       ) {
         AsyncImage(
-          model = track.album?.images?.firstOrNull()?.url,
+          model = track.thumbnail,
           contentDescription = null,
           contentScale = ContentScale.Crop,
           modifier =
@@ -197,7 +216,7 @@ fun GenreMixScreen(
               .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         )
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-          Text(track.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+          Text(track.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
           Text(
             track.artists.joinToString { it.name },
             style = MaterialTheme.typography.bodySmall,
@@ -208,10 +227,10 @@ fun GenreMixScreen(
         }
       }
     }
-    if (!loading && tracks.isEmpty() && playlists.isEmpty()) {
+    if (!loading && songs.isEmpty() && playlists.isEmpty()) {
       item {
         Text(
-          "Connect Spotify in Settings to see Spotify songs here, or open this genre on YouTube Music.",
+          "Couldn't load songs for this genre. Check your connection and try again.",
           modifier = Modifier.padding(16.dp),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
