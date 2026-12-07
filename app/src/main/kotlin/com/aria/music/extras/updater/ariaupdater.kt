@@ -723,7 +723,9 @@ suspend fun checkForUpdate(
           }
         } catch (e: Exception) {
           var body =
-            targetRelease.optString("body", context.getString(R.string.no_changelog_available))
+            stripInstallSection(
+              targetRelease.optString("body", context.getString(R.string.no_changelog_available))
+            )
 
           val imageRegex = Regex("!\\[(.*?)\\]\\((.*?)\\)")
           val match = imageRegex.find(body)
@@ -863,7 +865,7 @@ suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
           changelogList.add(ChangelogSection(title, itemsList))
         }
       } catch (e: Exception) {
-        var body = release.optString("body", "")
+        var body = stripInstallSection(release.optString("body", ""))
         val imageRegex = Regex("!\\[(.*?)\\]\\((.*?)\\)")
         imageRegex.find(body)?.let { match -> body = body.replace(match.value, "").trim() }
         val (parsedDesc, parsedSections) = parseMarkdownToSections(body)
@@ -970,3 +972,12 @@ fun saveUpdatePopupHidden(context: Context, hidden: Boolean) {
     .putBoolean(KEY_UPDATE_POPUP_HIDDEN, hidden)
     .apply()
 }
+
+/** Release notes from older builds carry install steps; the app never shows them. */
+fun stripInstallSection(body: String): String =
+  body
+    .replace(Regex("(?s)#+\\s*Install.*?(?=<details>|\\n#+\\s|\\z)"), "")
+    .lines()
+    .filterNot { it.trimStart().startsWith(">") && it.contains("older than", ignoreCase = true) }
+    .joinToString("\n")
+    .trim()

@@ -521,11 +521,14 @@ fun HomeScreen(
   val accountName by viewModel.accountName.collectAsState()
   val accountImageUrl by viewModel.accountImageUrl.collectAsState()
   val innerTubeCookie by rememberPreference(InnerTubeCookieKey, "")
-  val (randomizeHomeOrder) = rememberPreference(RandomizeHomeOrderKey, false)
+  // Order is fixed: Customise Home decides what shows and where. Nothing is shuffled.
+  val randomizeHomeOrder = false
+  val (homeLayoutRaw) = rememberPreference(com.aria.music.constants.HomeLayoutKey, "")
+  val (homeSource, setHomeSource) = rememberPreference(com.aria.music.constants.HomeSourceKey, "all")
   val (showSpeedDial) = rememberPreference(ShowSpeedDialKey, true)
-  val (showHeroCarousel) = rememberPreference(ShowHomeHeroCarouselKey, true)
-  val (showCommunity) = rememberPreference(ShowHomeCommunityKey, false)
-  val (showMoodAndGenres) = rememberPreference(ShowHomeMoodAndGenresKey, false)
+  val showHeroCarousel = true
+  val showCommunity = true
+  val showMoodAndGenres = true
 
   val isLoggedIn = remember(innerTubeCookie) { "SAPISID" in parseCookieString(innerTubeCookie) }
   val url = if (isLoggedIn) accountImageUrl else null
@@ -758,6 +761,8 @@ fun HomeScreen(
       mergedTopArtists,
       spotifyRecommended,
       topLocalSongs,
+      homeLayoutRaw,
+      homeSource,
     ) {
       val list = mutableListOf<HomeSection>()
 
@@ -898,7 +903,7 @@ fun HomeScreen(
       }
 
       val leadYouTubeSection = list.firstOrNull { it is HomeSection.HomePageSection }
-      list.sortedByDescending { section ->
+      val sortedSections = list.sortedByDescending { section ->
         when (section) {
           HomeSection.HeroCarousel -> 20000
           HomeSection.Shortcuts -> 19000
@@ -922,6 +927,53 @@ fun HomeScreen(
             else -section.index
           else -> 1000 + (middleOrder[section] ?: 0)
         }
+      }
+
+      if (selectedChip != null) {
+        sortedSections
+      } else {
+        val cfg = HomeLayout.parse(homeLayoutRaw)
+        val everything = cfg.all { it.enabled }
+        val order = cfg.mapIndexed { i, e -> e.id to i }.toMap()
+        val enabled = cfg.filter { it.enabled }.map { it.id }.toSet()
+        val youtubeOnly =
+          setOf("quick_picks", "playlists", "music_videos", "mood", "similar", "community", "youtube")
+        fun groupOf(section: HomeSection): String? =
+          when (section) {
+            HomeSection.HeroCarousel -> "disc"
+            HomeSection.Shortcuts -> "shortcuts"
+            HomeSection.MadeForYou -> "recommended"
+            HomeSection.TopTracks -> "top_tracks"
+            HomeSection.TopArtists -> "top_artists"
+            HomeSection.MusicVideos -> "music_videos"
+            HomeSection.AccountPlaylists -> "playlists"
+            HomeSection.FromTheCommunity -> "community"
+            HomeSection.MoodAndGenres -> "mood"
+            is HomeSection.SimilarRecommendation -> "similar"
+            is HomeSection.SpotifyRow -> "spotify"
+            is HomeSection.HomePageSection ->
+              if (
+                section == leadYouTubeSection ||
+                  (!spotifyActive && section.index < HomeLeadingYouTubeSections)
+              )
+                "quick_picks"
+              else "youtube"
+            else -> null // Connect-Spotify prompt and anything unknown always show
+          }
+        var spotifyShown = 0
+        sortedSections
+          .filter { section ->
+            val g = groupOf(section) ?: return@filter true
+            if (g !in enabled) return@filter false
+            if (homeSource == "spotify" && g in youtubeOnly) return@filter false
+            if (homeSource == "youtube" && g == "spotify") return@filter false
+            if (g == "spotify" && !everything) {
+              spotifyShown++
+              return@filter spotifyShown <= HomeLayout.SPOTIFY_ROW_CAP
+            }
+            true
+          }
+          .sortedBy { section -> groupOf(section)?.let { order[it] } ?: -1 }
       }
     }
 
@@ -1018,6 +1070,31 @@ fun HomeScreen(
           )
         }
 
+        if (selectedChip == null && !isPodcastPage) {
+          item(key = "home_source") {
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              modifier = Modifier.padding(horizontal = 16.dp).animateItem(),
+            ) {
+              listOf("all" to "All", "spotify" to "Spotify", "youtube" to "YouTube").forEach {
+                (key, label) ->
+                androidx.compose.material3.FilterChip(
+                  selected = homeSource == key,
+                  onClick = { setHomeSource(key) },
+                  label = { Text(label) },
+                )
+              }
+              Spacer(Modifier.weight(1f))
+              androidx.compose.material3.TextButton(
+                onClick = { navController.navigate("settings/appearance/home_layout") },
+              ) {
+                Text("Customise")
+              }
+            }
+          }
+        }
+
         // The Podcast chip opens with the user's own podcasts; the music Home stays free of them.
         if (isPodcastPage) {
           podcastHome(
@@ -1093,8 +1170,11 @@ fun HomeScreen(
               }
             }
             HomeSection.MadeForYou -> {
+              val spotifyRecommended =
+                if (homeSource == "youtube") emptyList() else spotifyRecommended
               val discoverItems =
-                dailyDiscover.orEmpty().map { it.recommendation }.distinctBy { it.id }
+                if (homeSource == "spotify") emptyList()
+                else dailyDiscover.orEmpty().map { it.recommendation }.distinctBy { it.id }
               val discoverSongs = discoverItems.filterIsInstance<SongItem>()
               val tastePlaylist = aiRecommendedPlaylist?.takeIf { it.second.isNotEmpty() }?.first
               val recommendedTitle = "Recommended for you"
@@ -1105,7 +1185,22 @@ fun HomeScreen(
                   startIndex = index,
                   onQueueReady = { playerConnection.playQueue(it) },
                   onError = {
-                    scope.launch { snackbarHostState.showSnackbar("Couldn't find this song") }
+                    scope.launch {
+                      val r =
+                        snackbarHostState.showSnackbar(
+                          "Couldn't find a playable version of this song",
+                          actionLabel = "Try again",
+                        )
+                      if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                        spotifyViewModel.playTracks(
+                          title = recommendedTitle,
+                          tracks = spotifyRecommended,
+                          startIndex = index,
+                          onQueueReady = { playerConnection.playQueue(it) },
+                          onError = {},
+                        )
+                      }
+                    }
                   },
                 )
               }
@@ -1789,7 +1884,20 @@ fun HomeScreen(
                         onQueueReady = { playerConnection.playQueue(it) },
                         onError = {
                           scope.launch {
-                            snackbarHostState.showSnackbar("Couldn't find this song on YouTube Music")
+                            val r =
+                              snackbarHostState.showSnackbar(
+                                "Couldn't find a playable version of this song",
+                                actionLabel = "Try again",
+                              )
+                            if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                              spotifyViewModel.playTracks(
+                                title = row.title,
+                                tracks = row.tracks,
+                                startIndex = index,
+                                onQueueReady = { playerConnection.playQueue(it) },
+                                onError = {},
+                              )
+                            }
                           }
                         },
                       )

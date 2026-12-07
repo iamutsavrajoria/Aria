@@ -501,6 +501,10 @@ fun NavGraphBuilder.navigationBuilder(
     AppIconSettingsScreen(navController, activity, snackbarHostState)
   }
 
+  composable("settings/appearance/home_layout") {
+    com.aria.music.ui.screens.settings.HomeLayoutScreen(navController)
+  }
+
   composable("settings/appearance/font") {
     com.aria.app.ui.screens.settings.FontSelectionScreen(navController, scrollBehavior)
   }

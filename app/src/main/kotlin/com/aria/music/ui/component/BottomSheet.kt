@@ -147,11 +147,16 @@ class BottomSheetState(
 
   val value by animatable.asState()
 
-  val isDismissed by derivedStateOf { value == animatable.lowerBound!! }
+  // Springs and insets leave the value a fraction of a dp away from the exact bound, so these
+  // compare with a small tolerance. An exact match left the player "not expanded" after settling,
+  // which switched off cover swipes and let an invisible layer swallow taps on the queue button.
+  private fun near(a: Dp, b: Dp) = kotlin.math.abs(a.value - b.value) < 0.75f
 
-  val isCollapsed by derivedStateOf { value == collapsedBound }
+  val isDismissed by derivedStateOf { near(value, animatable.lowerBound!!) }
 
-  val isExpanded by derivedStateOf { value == animatable.upperBound }
+  val isCollapsed by derivedStateOf { near(value, collapsedBound) }
+
+  val isExpanded by derivedStateOf { near(value, animatable.upperBound!!) }
 
   val progress by derivedStateOf {
     1f - (animatable.upperBound!! - animatable.value) / (animatable.upperBound!! - collapsedBound)

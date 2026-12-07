@@ -411,6 +411,11 @@ class MainActivity : ComponentActivity() {
 
     listenTogetherManager.initialize()
 
+    lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+      kotlinx.coroutines.delay(15_000)
+      com.aria.music.utils.AutoBackup.runIfDue(applicationContext, database)
+    }
+
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
       val locale =
         dataStore[AppLanguageKey]

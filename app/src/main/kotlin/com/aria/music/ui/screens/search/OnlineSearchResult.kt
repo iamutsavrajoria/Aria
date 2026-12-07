@@ -128,6 +128,8 @@ fun OnlineSearchResult(
   val keyboardController = LocalSoftwareKeyboardController.current
   val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
 
+  val (searchSource, setSearchSource) =
+    rememberPreference(com.aria.music.constants.HomeSourceKey, "all")
   var isSearchFocused by remember { mutableStateOf(false) }
   var isInitialFocus by remember { mutableStateOf(true) }
 
@@ -359,6 +361,22 @@ fun OnlineSearchResult(
           modifier = Modifier.fillMaxWidth(),
         )
 
+        if (searchFilter == null) {
+          androidx.compose.foundation.layout.Row(
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+          ) {
+            listOf("all" to "All", "spotify" to "Spotify", "youtube" to "YouTube").forEach {
+              (id, label) ->
+              androidx.compose.material3.FilterChip(
+                selected = searchSource == id,
+                onClick = { setSearchSource(id) },
+                label = { Text(label) },
+              )
+            }
+          }
+        }
+
         LazyColumn(
           state = lazyListState,
           contentPadding = WindowInsets.systemBars.only(WindowInsetsSides.Bottom).asPaddingValues(),
@@ -375,10 +393,27 @@ fun OnlineSearchResult(
                 ?.toSet()
                 .orEmpty()
             val spotifyShown =
-              viewModel.spotifyTracks
-                .filter { songKey(it.name, it.artists.firstOrNull()?.name.orEmpty()) !in ytKeys }
-                .distinctBy { songKey(it.name, it.artists.firstOrNull()?.name.orEmpty()) }
-            val summaries = searchSummary?.summaries.orEmpty()
+              if (searchSource == "youtube") emptyList()
+              else
+                viewModel.spotifyTracks
+                  .filter {
+                    searchSource == "spotify" ||
+                      songKey(it.name, it.artists.firstOrNull()?.name.orEmpty()) !in ytKeys
+                  }
+                  .distinctBy { songKey(it.name, it.artists.firstOrNull()?.name.orEmpty()) }
+            val summaries =
+              if (searchSource == "spotify") emptyList() else searchSummary?.summaries.orEmpty()
+            if (searchSource == "spotify") {
+              spotifyResultsSection(spotifyShown) { index ->
+                spotifyViewModel.playTracks(
+                  title = query.text,
+                  tracks = spotifyShown,
+                  startIndex = index,
+                  onQueueReady = { playerConnection.playQueue(it) },
+                  onError = {},
+                )
+              }
+            }
             summaries.forEachIndexed { sIndex, summary ->
               item { NavigationTitle(summary.title) }
 
@@ -401,7 +436,7 @@ fun OnlineSearchResult(
               }
             }
 
-            if (searchSummary?.summaries?.isEmpty() == true) {
+            if (searchSource != "spotify" && searchSummary?.summaries?.isEmpty() == true) {
               item {
                 EmptyPlaceholder(
                   icon = R.drawable.search,

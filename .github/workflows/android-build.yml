@@ -108,14 +108,6 @@ jobs:
           BODY=$(git log --no-merges --pretty='%b' $RANGE 2>/dev/null | grep -E '^\s*- ' | grep -viE 'dependabot|co-authored|claude-session' | sed -E 's/^\s*//' | head -40)
           if [ -n "$BODY" ]; then echo "$BODY"; else git log --no-merges --pretty='- %s' $RANGE | grep -vi dependabot | head -30; fi
           echo
-          echo "## Install"
-          echo
-          echo "1. Download **$(basename "$APK")** below."
-          echo "2. Open it on your phone and allow installs from your browser or file manager if asked."
-          echo "3. Already have Aria? It updates in place. Aria also tells you when a new version is out."
-          echo
-          echo "> Coming from a build older than v1.0.12? Uninstall that one first: it was signed with a different key."
-          echo
           echo "<details><summary>SHA-256</summary>"
           echo
           echo "\`$SHA\`"

@@ -85,6 +85,9 @@ open class SpotifyPlaybackResolver @Inject constructor() {
 
     var bestSong: SongItem? = null
     var bestScore = 0.0
+    // Songs whose titles are written differently on each service (e.g. Devanagari vs romanised)
+    // still match when the artist and the length agree.
+    var relaxedSong: SongItem? = null
 
     for (query in queries) {
       // First try anonymous search (setLogin = false) so personal watch history/trending does not
@@ -118,7 +121,18 @@ open class SpotifyPlaybackResolver @Inject constructor() {
         val titleSim = SpotifyMapper.titleSimilarity(track.name, candidate.title)
         // Filter out candidates whose titles do not resemble the track name (e.g. "Saibo" vs
         // "Sajna")
-        if (titleSim < 0.25) continue
+        val candidateArtists = candidate.artists.joinToString(" ") { it.name }.lowercase()
+        val artistMatch =
+          track.artists.any { a ->
+            a.name.isNotBlank() && candidateArtists.contains(a.name.trim().lowercase())
+          }
+        val durationClose =
+          track.durationMs > 0 &&
+            candidate.duration?.let { abs(it - track.durationMs / 1000) <= 5 } == true
+        if (titleSim < 0.25) {
+          if (artistMatch && durationClose && relaxedSong == null) relaxedSong = candidate
+          continue
+        }
 
         val score =
           SpotifyMapper.matchScore(
@@ -148,7 +162,7 @@ open class SpotifyPlaybackResolver @Inject constructor() {
     }
 
     // Return best match only if confidence score is acceptable (>= 0.35)
-    return if (bestScore >= 0.35) bestSong else null
+    return if (bestScore >= 0.35) bestSong else relaxedSong
   }
 
   open suspend fun resolveTracks(

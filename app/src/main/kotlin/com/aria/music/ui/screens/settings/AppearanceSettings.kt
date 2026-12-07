@@ -1188,6 +1188,14 @@ fun AppearanceSettings(
 
           add(
             Material3SettingsItem(
+              icon = painterResource(R.drawable.home_outlined),
+              title = { Text("Customise Home") },
+              description = { Text("Choose which rows show on Home, and their order") },
+              onClick = { navController.navigate("settings/appearance/home_layout") },
+            ),
+          )
+          add(
+            Material3SettingsItem(
               icon = painterResource(R.drawable.water_drop),
               title = { Text(stringResource(R.string.liquid_glass)) },
               description = { Text(stringResource(R.string.liquid_glass_settings)) },

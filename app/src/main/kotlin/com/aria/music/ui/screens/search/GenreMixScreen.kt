@@ -65,9 +65,31 @@ fun GenreMixScreen(
   var playlists by remember { mutableStateOf<List<SpotifyPlaylist>>(emptyList()) }
   var loading by remember { mutableStateOf(true) }
   LaunchedEffect(query) {
-    val r = Spotify.search(query, types = listOf("track", "playlist"), limit = 20).getOrNull()
-    tracks = r?.tracks?.items.orEmpty()
-    playlists = r?.playlists?.items.orEmpty().filter { it.id.isNotBlank() }
+    // Different songs every visit: random page of Spotify's genre playlists, then a random
+    // sample of their tracks. Playlists whose name doesn't mention the genre are skipped.
+    val words =
+      title.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 2 }.ifEmpty { listOf(title.lowercase()) }
+    val offset = (0..30).random()
+    val r =
+      Spotify.search(query, types = listOf("playlist"), limit = 20, offset = offset).getOrNull()
+        ?: Spotify.search(query, types = listOf("playlist"), limit = 20).getOrNull()
+    val found = r?.playlists?.items.orEmpty().filter { it.id.isNotBlank() }
+    playlists = found.shuffled().take(12)
+    val onGenre =
+      found.filter { p -> words.any { p.name.lowercase().contains(it) } }.ifEmpty { found }
+    val picked = onGenre.shuffled().take(3)
+    val pool = mutableListOf<SpotifyTrack>()
+    for (p in picked) {
+      val total = p.tracks?.total ?: 0
+      val off = if (total > 60) (0..(total - 50)).random() else 0
+      Spotify.playlistTracks(p.id, limit = 50, offset = off).getOrNull()?.items.orEmpty()
+        .mapNotNullTo(pool) { it.track?.takeIf { t -> t.id.isNotBlank() && !t.isLocal } }
+    }
+    tracks =
+      if (pool.isNotEmpty()) pool.distinctBy { it.id }.shuffled().take(40)
+      else
+        Spotify.search(query, types = listOf("track"), limit = 20, offset = (0..40).random())
+          .getOrNull()?.tracks?.items.orEmpty().shuffled()
     loading = false
   }
   val play: (Int, Boolean) -> Unit = { index, shuffle ->

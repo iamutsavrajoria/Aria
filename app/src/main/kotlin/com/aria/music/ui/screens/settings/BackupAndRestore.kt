@@ -127,6 +127,33 @@ fun BackupAndRestore(
 
   var currentScreen by rememberSaveable { mutableStateOf(BackupSubScreen.MAIN) }
 
+  val (autoFolder, setAutoFolder) =
+    com.aria.music.utils.rememberPreference(com.aria.music.constants.AutoBackupFolderKey, "")
+  val (lastBackup, _) =
+    com.aria.music.utils.rememberPreference(com.aria.music.constants.LastBackupKey, 0L)
+  val folderLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+      if (uri != null) {
+        runCatching {
+          context.contentResolver.takePersistableUriPermission(
+            uri,
+            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+              android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+          )
+        }
+        setAutoFolder(uri.toString())
+        coroutineScope.launch {
+          val ok = com.aria.music.utils.AutoBackup.runNow(context, viewModel.database)
+          android.widget.Toast.makeText(
+              context,
+              if (ok) "Backup saved to that folder" else "Couldn't write to that folder",
+              android.widget.Toast.LENGTH_SHORT,
+            )
+            .show()
+        }
+      }
+    }
+
   BackHandler(enabled = currentScreen != BackupSubScreen.MAIN) {
     currentScreen = BackupSubScreen.MAIN
   }
@@ -166,6 +193,23 @@ fun BackupAndRestore(
                       context,
                     )
                   },
+                ),
+                Material3SettingsItem(
+                  title = { Text("Weekly auto-backup folder") },
+                  description = {
+                    Text(
+                      if (autoFolder.isBlank()) {
+                        "Off. Pick a folder; playlists, likes and history are saved there weekly"
+                      } else {
+                        "On. Last backup: " +
+                          if (lastBackup == 0L) "never"
+                          else
+                            java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastBackup))
+                      },
+                    )
+                  },
+                  icon = painterResource(R.drawable.backup),
+                  onClick = { folderLauncher.launch(null) },
                 ),
                 Material3SettingsItem(
                   title = { Text("Import") },

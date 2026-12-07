@@ -93,7 +93,7 @@ fun UpdateSettings(
           java.net.URL("https://api.github.com/repos/iamutsavrajoria/Aria/releases/latest")
         val json = url.openStream().bufferedReader().use { it.readText() }
         val targetRelease = JSONObject(json)
-        releaseNotes = targetRelease.getString("body")
+        releaseNotes = com.aria.music.extras.updater.stripInstallSection(targetRelease.getString("body"))
         latestVersion = targetRelease.getString("tag_name").removePrefix("v")
       } catch (e: Exception) {
         checkFailed = true
