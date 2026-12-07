@@ -40,6 +40,10 @@ import com.aria.music.R
 import com.aria.music.constants.AddToPlaylistSortDescendingKey
 import com.aria.music.constants.AddToPlaylistSortTypeKey
 import com.aria.music.constants.InnerTubeCookieKey
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.clip
+import kotlinx.coroutines.flow.first
 import com.aria.music.constants.ListThumbnailSize
 import com.aria.music.constants.PlaylistSortType
 import com.aria.music.db.entities.Playlist
@@ -83,21 +87,70 @@ fun AddToPlaylistDialog(
   var songIds by remember { mutableStateOf<List<String>?>(null) }
   var duplicates by remember { mutableStateOf(emptyList<String>()) }
   var searchQuery by rememberSaveable { mutableStateOf("") }
+  val (spotifySpDc) = rememberPreference(com.aria.music.constants.SpotifySpDcKey, "")
+  val spotifyConnected = spotifySpDc.isNotBlank()
+  // 0 = Aria (on this device), 1 = YouTube Music (synced), 2 = Spotify
+  var tab by rememberSaveable { mutableStateOf(0) }
+  var spotifyLists by remember {
+    mutableStateOf<List<com.aria.music.spotify.models.SpotifyPlaylist>>(emptyList())
+  }
+  var spotifyLoading by remember { mutableStateOf(false) }
+  LaunchedEffect(tab, spotifyConnected) {
+    if (tab == 2 && spotifyConnected && spotifyLists.isEmpty()) {
+      spotifyLoading = true
+      spotifyLists =
+        com.aria.music.spotify.Spotify.myPlaylists(limit = 50).getOrNull()?.items.orEmpty()
+      spotifyLoading = false
+    }
+  }
   val filteredPlaylists =
-    remember(playlists, searchQuery) {
+    remember(playlists, searchQuery, tab) {
+      val byTab =
+        when (tab) {
+          0 -> playlists.filter { it.playlist.browseId == null }
+          1 -> playlists.filter { it.playlist.browseId != null }
+          else -> emptyList()
+        }
       if (searchQuery.isBlank()) {
-        playlists
+        byTab
       } else {
-        playlists.filter { it.playlist.name.contains(searchQuery, ignoreCase = true) }
+        byTab.filter { it.playlist.name.contains(searchQuery, ignoreCase = true) }
       }
     }
+  val filteredSpotify =
+    remember(spotifyLists, searchQuery) {
+      if (searchQuery.isBlank()) spotifyLists
+      else spotifyLists.filter { it.name.contains(searchQuery, ignoreCase = true) }
+    }
+  val createRowCount = if (tab == 2) 0 else 1
 
   if (isVisible) {
-    val totalItemsCount = 1 + filteredPlaylists.size
+    val totalItemsCount = createRowCount + filteredPlaylists.size
     ListDialog(
       onDismiss = onDismiss,
     ) {
       item {
+        Row(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        ) {
+          val tabs =
+            buildList {
+              add(0 to "Aria")
+              add(1 to "YouTube")
+              if (spotifyConnected) add(2 to "Spotify")
+            }
+          tabs.forEach { (id, label) ->
+            androidx.compose.material3.FilterChip(
+              selected = tab == id,
+              onClick = { tab = id },
+              label = { Text(label) },
+            )
+          }
+        }
+      }
+
+      if (tab != 2) item {
         ListItem(
           title = stringResource(R.string.create_playlist),
           thumbnailContent = {
@@ -199,7 +252,7 @@ fun AddToPlaylistDialog(
       itemsIndexed(filteredPlaylists) { index, playlist ->
         PlaylistListItem(
           playlist = playlist,
-          shape = listItemShape(index = index + 1, count = totalItemsCount),
+          shape = listItemShape(index = index + createRowCount, count = totalItemsCount),
           modifier =
             Modifier.clickable {
               selectedPlaylist = playlist
@@ -229,6 +282,78 @@ fun AddToPlaylistDialog(
               }
             },
         )
+      }
+
+      if (tab == 2) {
+        if (spotifyLoading) {
+          item {
+            Text(
+              "Loading your Spotify playlists…",
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.fillMaxWidth().padding(16.dp),
+              textAlign = TextAlign.Center,
+            )
+          }
+        }
+        itemsIndexed(filteredSpotify, key = { _, it -> it.id }) { index, sp ->
+          ListItem(
+            title = sp.name,
+            subtitle = "Spotify",
+            thumbnailContent = {
+              coil3.compose.AsyncImage(
+                model = sp.images.firstOrNull()?.url,
+                contentDescription = null,
+                modifier =
+                  Modifier.size(ListThumbnailSize)
+                    .clip(RoundedCornerShape(8.dp)),
+              )
+            },
+            shape = listItemShape(index = index, count = filteredSpotify.size),
+            modifier =
+              Modifier.clickable {
+                coroutineScope.launch {
+                  val ids = songIds ?: withContext(Dispatchers.IO) { onGetSong(Playlist(com.aria.music.db.entities.PlaylistEntity(name = sp.name), 0, emptyList())) }
+                  onDismiss()
+                  val added =
+                    withContext(Dispatchers.IO) {
+                      val uris = mutableListOf<String>()
+                      for (id in ids) {
+                        val song = database.song(id).first() ?: continue
+                        val artist = song.artists.firstOrNull()?.name.orEmpty()
+                        val hit =
+                          com.aria.music.spotify.Spotify
+                            .search("${song.song.title} $artist", listOf("track"), limit = 3)
+                            .getOrNull()
+                            ?.tracks
+                            ?.items
+                            .orEmpty()
+                            .firstOrNull { t ->
+                              t.name.contains(song.song.title.take(12), ignoreCase = true) ||
+                                song.song.title.contains(t.name.take(12), ignoreCase = true)
+                            }
+                        hit?.let { uris.add(it.uri ?: "spotify:track:${it.id}") }
+                      }
+                      if (uris.isEmpty()) 0
+                      else if (
+                        com.aria.music.spotify.Spotify.addTracksToPlaylist(sp.id, uris).isSuccess
+                      ) uris.size
+                      else -1
+                    }
+                  Toast.makeText(
+                      context,
+                      when {
+                        added > 0 -> "Added to ${sp.name} on Spotify"
+                        added == 0 -> "Couldn't find this song on Spotify"
+                        else -> "Couldn't add to ${sp.name}. Is it your playlist?"
+                      },
+                      Toast.LENGTH_SHORT,
+                    )
+                    .show()
+                }
+              },
+          )
+        }
       }
     }
   }
