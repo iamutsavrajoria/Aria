@@ -89,6 +89,7 @@ fun GenreMixScreen(
   var showAll by remember { mutableStateOf(false) }
 
   LaunchedEffect(query) {
+   try {
     val words =
       title.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 2 }
         .ifEmpty { listOf(title.lowercase()) }
@@ -110,7 +111,7 @@ fun GenreMixScreen(
     ytSongs = pool.distinctBy { it.id }.shuffled().take(40)
     val ytLists =
       ytOnGenre.shuffled().take(6).map { GenrePlaylist(it.id, it.title, it.thumbnail, false) }
-    playlists = ytLists
+    playlists = ytLists.distinctBy { it.id }
     loading = false
 
     val r =
@@ -127,7 +128,7 @@ fun GenreMixScreen(
           // Interleave so both services show up near the start.
           val a = all.filter { it.spotify }
           val b = all.filter { !it.spotify }
-          (0 until maxOf(a.size, b.size)).flatMap { listOfNotNull(a.getOrNull(it), b.getOrNull(it)) }
+          (0 until maxOf(a.size, b.size)).flatMap { listOfNotNull(a.getOrNull(it), b.getOrNull(it)) }.distinctBy { (if (it.spotify) "s" else "y") + it.id }
         }
     spLists.firstOrNull()?.let { p ->
       val total = p.tracks?.total ?: 0
@@ -139,6 +140,11 @@ fun GenreMixScreen(
           .shuffled()
           .take(15)
     }
+   } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+    throw e
+   } catch (e: Exception) {
+    loading = false
+   }
   }
 
   val shownPlaylists =
@@ -247,7 +253,7 @@ fun GenreMixScreen(
     if (loading) {
       item {
         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-          CircularProgressIndicator()
+          com.aria.music.ui.component.AriaSpinner()
         }
       }
     }

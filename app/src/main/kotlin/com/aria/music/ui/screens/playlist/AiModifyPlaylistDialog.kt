@@ -115,7 +115,7 @@ fun AiModifyPlaylistDialog(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
           ) {
-            CircularProgressIndicator(
+            com.aria.music.ui.component.AriaSpinner(
               color = MaterialTheme.colorScheme.primary,
               modifier = Modifier.padding(top = 16.dp),
             )

@@ -74,7 +74,7 @@ fun SpotifyFolderScreen(navController: NavController, folderUri: String, title: 
     if (list == null) {
       item {
         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-          CircularProgressIndicator()
+          com.aria.music.ui.component.AriaSpinner()
         }
       }
     } else if (list.isEmpty()) {

@@ -447,7 +447,7 @@ fun PodcastVideoScreen(navController: NavController) {
         }
       }
     } else if (!isVideoReady || isBuffering) {
-      CircularProgressIndicator(
+      com.aria.music.ui.component.AriaSpinner(
         modifier = Modifier.size(52.dp).align(Alignment.Center),
         color = Color.White,
         strokeWidth = 3.dp,

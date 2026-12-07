@@ -473,7 +473,7 @@ fun AlbumMenu(
                 Material3MenuItemData(
                   title = { Text(text = stringResource(R.string.downloading)) },
                   icon = {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                    com.aria.music.ui.component.AriaSpinner(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                   },
                   onClick = {
                     songs.forEach { song ->

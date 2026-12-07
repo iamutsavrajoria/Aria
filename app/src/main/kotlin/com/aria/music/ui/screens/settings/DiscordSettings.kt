@@ -449,7 +449,7 @@ fun DiscordSettings(
               isEnabled = discordRPC && isLoggedIn,
               trailingContent = {
                 if (isRefreshing) {
-                  CircularWavyProgressIndicator(
+                  com.aria.music.ui.component.AriaSpinner(
                     modifier = Modifier.size(28.dp),
                   )
                 } else {
@@ -869,7 +869,7 @@ private fun DiscordAccountGroupCard(
             verticalAlignment = Alignment.CenterVertically,
           ) {
             if (authorizationUiMode == DiscordAuthorizationUiMode.Waiting) {
-              CircularWavyProgressIndicator(
+              com.aria.music.ui.component.AriaSpinner(
                 modifier = Modifier.size(24.dp),
                 color = sessionContentColor,
               )

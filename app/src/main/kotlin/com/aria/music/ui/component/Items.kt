@@ -1781,7 +1781,7 @@ object Icon {
         )
       STATE_QUEUED,
       STATE_DOWNLOADING ->
-        CircularProgressIndicator(
+        com.aria.music.ui.component.AriaSpinner(
           strokeWidth = 2.dp,
           modifier = Modifier.size(16.dp).padding(end = 2.dp),
         )

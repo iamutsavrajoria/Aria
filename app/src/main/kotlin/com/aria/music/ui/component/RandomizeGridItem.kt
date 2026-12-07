@@ -95,7 +95,7 @@ fun RandomizeGridItem(isLoading: Boolean, onClick: () -> Unit, modifier: Modifie
     )
 
     Box(modifier = Modifier.alpha(loadingAlpha)) {
-      LoadingIndicator(
+      com.aria.music.ui.component.AriaSpinner(
         modifier = Modifier.size(48.dp),
         color = MaterialTheme.colorScheme.onSurface,
       )

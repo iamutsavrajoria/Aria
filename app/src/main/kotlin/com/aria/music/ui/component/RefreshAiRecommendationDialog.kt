@@ -70,7 +70,7 @@ fun RefreshAiRecommendationDialog(onDismiss: () -> Unit) {
         )
 
         if (isGenerating) {
-          CircularProgressIndicator(
+          com.aria.music.ui.component.AriaSpinner(
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(top = 16.dp),
           )

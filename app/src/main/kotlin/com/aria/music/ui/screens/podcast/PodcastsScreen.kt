@@ -253,7 +253,7 @@ fun PodcastsScreen(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             contentAlignment = Alignment.Center,
           ) {
-            CircularProgressIndicator(modifier = Modifier.size(32.dp))
+            com.aria.music.ui.component.AriaSpinner(modifier = Modifier.size(32.dp))
           }
         }
       }
@@ -264,7 +264,7 @@ fun PodcastsScreen(
             modifier = Modifier.fillMaxWidth().padding(32.dp),
             contentAlignment = Alignment.Center,
           ) {
-            CircularProgressIndicator()
+            com.aria.music.ui.component.AriaSpinner()
           }
         }
       } else if (

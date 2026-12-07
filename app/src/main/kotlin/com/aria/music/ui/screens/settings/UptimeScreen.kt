@@ -260,7 +260,7 @@ fun ServiceStatusCard(service: ServiceStatus) {
             label = "statusIcon",
           ) { status ->
             if (status == ServiceStatus.Status.CHECKING) {
-              CircularProgressIndicator(
+              com.aria.music.ui.component.AriaSpinner(
                 modifier = Modifier.size(16.dp),
                 color = statusColor,
                 strokeWidth = 2.dp,

@@ -1073,7 +1073,7 @@ fun HomeScreen(
                     .clickable(enabled = !isRandomizing, onClick = surpriseMe),
               ) {
                 if (isRandomizing) {
-                  CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                  com.aria.music.ui.component.AriaSpinner(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                 } else {
                   Icon(
                     painter = painterResource(R.drawable.shuffle),

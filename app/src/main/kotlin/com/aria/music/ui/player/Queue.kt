@@ -117,6 +117,7 @@ import coil3.compose.AsyncImage
 import com.aria.music.LocalListenTogetherManager
 import com.aria.music.LocalPlayerConnection
 import com.aria.music.R
+import com.aria.music.ui.component.glassCard
 import com.aria.music.constants.ListItemHeight
 import com.aria.music.constants.PlayerBackgroundStyle
 import com.aria.music.constants.QueueEditLockKey
@@ -1483,8 +1484,16 @@ private fun PlayerQueueButton(
 
   val alphaFactor = if (enabled) 1f else 0.35f
 
+  val glass = com.aria.music.ui.component.useGlassSurfaces()
   val appliedModifier =
-    if (isActive) {
+    if (glass) {
+      modifier
+        .then(
+          Modifier.glassCard(shape, if (isActive) textButtonColor.copy(alpha = 0.45f) else null),
+        )
+        .then(Modifier.clip(shape).clickable(enabled = enabled, onClick = onClick))
+        .alpha(alphaFactor)
+    } else if (isActive) {
       modifier.then(buttonModifier.background(textButtonColor)).alpha(alphaFactor)
     } else {
       modifier

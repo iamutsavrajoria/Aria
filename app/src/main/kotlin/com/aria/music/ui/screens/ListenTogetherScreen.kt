@@ -471,7 +471,7 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
             Text(stringResource(R.string.disconnect))
           }
         } else {
-          CircularProgressIndicator(
+          com.aria.music.ui.component.AriaSpinner(
             modifier = Modifier.padding(end = 16.dp).size(20.dp),
             strokeWidth = 2.dp,
             color = MaterialTheme.colorScheme.onSurface,
@@ -1176,7 +1176,7 @@ private fun JoinCreateRoomSection(
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth().padding(16.dp),
           ) {
-            CircularProgressIndicator(
+            com.aria.music.ui.component.AriaSpinner(
               modifier = Modifier.size(20.dp),
               strokeWidth = 2.dp,
               color = MaterialTheme.colorScheme.onSurface,

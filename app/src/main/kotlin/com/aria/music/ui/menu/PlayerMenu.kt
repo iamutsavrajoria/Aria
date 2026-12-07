@@ -737,7 +737,7 @@ fun PlayerMenu(
                 Material3MenuItemData(
                   title = { Text(text = stringResource(R.string.downloading)) },
                   icon = {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                    com.aria.music.ui.component.AriaSpinner(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                   },
                   onClick = {
                     DownloadService.sendRemoveDownload(
@@ -2109,7 +2109,7 @@ fun ListenTogetherDialog(visible: Boolean, mediaMetadata: MediaMetadata?, onDism
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.fillMaxWidth(),
               ) {
-                CircularProgressIndicator(
+                com.aria.music.ui.component.AriaSpinner(
                   modifier = Modifier.size(18.dp),
                   strokeWidth = 2.dp,
                   color = MaterialTheme.colorScheme.primary,

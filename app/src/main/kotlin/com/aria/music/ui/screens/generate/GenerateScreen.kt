@@ -242,7 +242,7 @@ fun GenerateScreen(
             contentAlignment = Alignment.Center,
           ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-              CircularProgressIndicator(
+              com.aria.music.ui.component.AriaSpinner(
                 modifier = Modifier.size(48.dp),
                 color = MaterialTheme.colorScheme.primary,
                 strokeWidth = 3.dp,

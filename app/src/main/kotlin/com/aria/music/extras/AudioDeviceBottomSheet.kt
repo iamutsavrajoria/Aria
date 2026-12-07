@@ -387,7 +387,7 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
             modifier = Modifier.fillMaxWidth().padding(32.dp),
             contentAlignment = Alignment.Center,
           ) {
-            CircularProgressIndicator(
+            com.aria.music.ui.component.AriaSpinner(
               modifier = Modifier.size(48.dp),
               strokeWidth = 3.dp,
               color = MaterialTheme.colorScheme.primary,

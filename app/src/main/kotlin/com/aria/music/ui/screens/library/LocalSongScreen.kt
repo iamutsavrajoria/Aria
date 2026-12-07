@@ -1104,7 +1104,7 @@ private fun LocalSongScanSheet(
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
           ) {
-            CircularWavyProgressIndicator(
+            com.aria.music.ui.component.AriaSpinner(
               modifier = Modifier.size(24.dp),
               color = MaterialTheme.colorScheme.primary,
             )
@@ -1493,7 +1493,7 @@ private fun LocalSongScanSheet(
             modifier = Modifier.fillMaxWidth(),
           ) {
             if (isScanning) {
-              CircularWavyProgressIndicator(
+              com.aria.music.ui.component.AriaSpinner(
                 modifier = Modifier.size(20.dp),
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
               )

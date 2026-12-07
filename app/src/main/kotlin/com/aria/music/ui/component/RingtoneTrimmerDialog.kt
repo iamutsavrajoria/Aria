@@ -107,7 +107,7 @@ fun RingtoneTrimmerDialog(
           contentAlignment = Alignment.Center,
         ) {
           if (isLoading) {
-            CircularProgressIndicator(
+            com.aria.music.ui.component.AriaSpinner(
               modifier = Modifier.size(48.dp),
             )
           } else {

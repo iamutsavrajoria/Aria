@@ -336,9 +336,7 @@ fun BottomSheetPlayer(
   val isEpisode =
     mediaMetadata?.let { metadata ->
       val durationMs = maxOf(playerConnection.player.duration, metadata.duration * 1000L)
-      PodcastProgress.get(metadata.id) != null ||
-        PodcastProgress.isEpisode(metadata, durationMs) ||
-        metadata.musicVideoType == MUSIC_VIDEO_TYPE_PODCAST_EPISODE ||
+      PodcastProgress.isEpisode(metadata, durationMs) ||
         metadata.artists.any { it.id?.startsWith(PODCAST_BROWSE_PREFIX) == true }
     } == true
   val isLocalMedia = mediaMetadata?.id?.isLocalMediaId() == true
@@ -2059,7 +2057,7 @@ fun BottomSheetPlayer(
                     }
                     Download.STATE_QUEUED,
                     Download.STATE_DOWNLOADING -> {
-                      CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
+                      com.aria.music.ui.component.AriaSpinner(modifier = Modifier.size(24.dp))
                     }
                     else -> {
                       Icon(
@@ -3680,7 +3678,7 @@ fun InlineLyricsView(
   ) {
     when {
       lyrics == null -> {
-        ContainedLoadingIndicator()
+        com.aria.music.ui.component.AriaSpinner()
       }
       lyrics == LyricsEntity.LYRICS_NOT_FOUND -> {
         Text(

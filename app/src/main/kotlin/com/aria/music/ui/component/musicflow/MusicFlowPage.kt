@@ -513,7 +513,7 @@ private fun DownloadGlassButton(
             .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label },
       ) {
-        CircularProgressIndicator(
+        com.aria.music.ui.component.AriaSpinner(
           modifier = Modifier.size(20.dp),
           strokeWidth = 2.dp,
           color = Color.White,

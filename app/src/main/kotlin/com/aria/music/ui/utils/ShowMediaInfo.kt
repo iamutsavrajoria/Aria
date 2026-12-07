@@ -312,7 +312,7 @@ fun ShowMediaInfo(videoId: String) {
                 modifier = Modifier.fillMaxWidth().height(100.dp),
                 contentAlignment = Alignment.Center,
               ) {
-                LoadingIndicator()
+                com.aria.music.ui.component.AriaSpinner()
               }
             } else {
               Text(

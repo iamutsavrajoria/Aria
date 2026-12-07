@@ -114,7 +114,7 @@ private fun SpotifyTrackRowItem(
               .clip(RoundedCornerShape(ThumbnailCornerRadius))
               .background(Color.Black.copy(alpha = 0.5f)),
         ) {
-          CircularProgressIndicator(
+          com.aria.music.ui.component.AriaSpinner(
             strokeWidth = 2.dp,
             color = Color.White,
             modifier = Modifier.size(22.dp),

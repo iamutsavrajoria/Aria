@@ -306,7 +306,7 @@ fun OnlinePlaylistScreen(
               modifier = Modifier.fillMaxWidth().padding(32.dp),
               contentAlignment = Alignment.Center,
             ) {
-              ContainedLoadingIndicator()
+              com.aria.music.ui.component.AriaSpinner()
             }
           }
         }
@@ -436,7 +436,7 @@ fun OnlinePlaylistScreen(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 contentAlignment = Alignment.Center,
               ) {
-                ContainedLoadingIndicator()
+                com.aria.music.ui.component.AriaSpinner()
               }
             }
           }
@@ -1021,7 +1021,7 @@ private fun OnlinePlaylistHeader(
               )
             }
             Download.STATE_DOWNLOADING -> {
-              CircularProgressIndicator(
+              com.aria.music.ui.component.AriaSpinner(
                 strokeWidth = 2.dp,
                 modifier = Modifier.size(16.dp),
                 color = MaterialTheme.colorScheme.onSurface,

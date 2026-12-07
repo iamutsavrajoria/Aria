@@ -318,7 +318,7 @@ fun LyricsMenu(
             contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxWidth(),
           ) {
-            CircularWavyProgressIndicator()
+            com.aria.music.ui.component.AriaSpinner()
           }
         }
       }

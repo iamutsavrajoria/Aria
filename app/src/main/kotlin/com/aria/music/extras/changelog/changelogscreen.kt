@@ -331,7 +331,7 @@ fun ChangelogScreen(
               }
             }
             if (isFetchingOldReleases) {
-              CircularProgressIndicator(
+              com.aria.music.ui.component.AriaSpinner(
                 modifier = Modifier.padding(start = 8.dp).size(24.dp),
                 strokeWidth = 2.dp,
                 color = MaterialTheme.colorScheme.primary,

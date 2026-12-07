@@ -117,7 +117,7 @@ fun SpotifyAlbumScreen(
     if (album == null && !failed) {
       item {
         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-          CircularProgressIndicator()
+          com.aria.music.ui.component.AriaSpinner()
         }
       }
     }

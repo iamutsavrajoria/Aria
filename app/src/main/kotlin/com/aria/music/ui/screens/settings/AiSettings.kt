@@ -675,7 +675,7 @@ fun AiSettings(
               trailingContent =
                 if (isTesting) {
                   {
-                    CircularProgressIndicator(
+                    com.aria.music.ui.component.AriaSpinner(
                       modifier = Modifier.size(20.dp),
                       strokeWidth = 2.dp,
                     )

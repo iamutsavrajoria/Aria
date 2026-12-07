@@ -122,7 +122,7 @@ fun LazyGridScope.DownloadGridMenu(
     Download.STATE_QUEUED,
     Download.STATE_DOWNLOADING -> {
       GridMenuItem(
-        icon = { CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) },
+        icon = { com.aria.music.ui.component.AriaSpinner(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) },
         title = R.string.downloading,
         onClick = onRemoveDownload,
       )

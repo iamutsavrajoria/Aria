@@ -592,7 +592,7 @@ fun PlaylistMenu(
                     Material3MenuItemData(
                       title = { Text(text = stringResource(R.string.downloading)) },
                       icon = {
-                        CircularProgressIndicator(
+                        com.aria.music.ui.component.AriaSpinner(
                           modifier = Modifier.size(24.dp),
                           strokeWidth = 2.dp,
                         )
@@ -637,7 +637,7 @@ fun PlaylistMenu(
                     Material3MenuItemData(
                       title = { Text(text = stringResource(R.string.exporting)) },
                       icon = {
-                        CircularProgressIndicator(
+                        com.aria.music.ui.component.AriaSpinner(
                           modifier = Modifier.size(24.dp),
                           strokeWidth = 2.dp,
                         )

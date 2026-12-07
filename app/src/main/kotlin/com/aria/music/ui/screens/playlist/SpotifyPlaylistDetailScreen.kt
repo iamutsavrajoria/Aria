@@ -198,7 +198,7 @@ fun SpotifyPlaylistDetailScreen(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
       ) {
-        CircularProgressIndicator(
+        com.aria.music.ui.component.AriaSpinner(
           modifier = Modifier.size(36.dp),
           color = MaterialTheme.colorScheme.onSurface,
         )
@@ -340,7 +340,7 @@ fun SpotifyPlaylistDetailScreen(
                         .background(Color.Black.copy(alpha = 0.5f)),
                     contentAlignment = Alignment.Center,
                   ) {
-                    CircularProgressIndicator(
+                    com.aria.music.ui.component.AriaSpinner(
                       modifier = Modifier.size(20.dp),
                       strokeWidth = 2.dp,
                       color = Color.White,

@@ -173,7 +173,7 @@ fun LastFMSettingsScreen(navController: NavController) {
               horizontalArrangement = Arrangement.Center,
               verticalAlignment = Alignment.CenterVertically,
             ) {
-              CircularProgressIndicator(modifier = Modifier.size(16.dp))
+              com.aria.music.ui.component.AriaSpinner(modifier = Modifier.size(16.dp))
               Spacer(modifier = Modifier.size(8.dp))
               Text(
                 text = stringResource(R.string.logging_in),

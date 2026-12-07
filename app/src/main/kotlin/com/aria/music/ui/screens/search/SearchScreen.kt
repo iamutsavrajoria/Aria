@@ -403,6 +403,11 @@ fun SearchScreen(
 
   val (spotifySpDcForGenre) = rememberPreference(com.aria.music.constants.SpotifySpDcKey, "")
   val spotifyConnected = spotifySpDcForGenre.isNotBlank()
+  val (genreSourceRaw, setGenreSource) =
+    rememberPreference(com.aria.music.constants.GenreSourceKey, "")
+  val genreSource =
+    if (!spotifyConnected) "youtube"
+    else genreSourceRaw.ifBlank { "spotify" }
   val onCategoryClick: (AppleMusicCategory) -> Unit = { category ->
     val matchingItem =
       moodAndGenresList
@@ -419,7 +424,7 @@ fun SearchScreen(
       } else {
         "search/${URLEncoder.encode(category.searchQuery, "UTF-8")}"
       }
-    if (spotifyConnected) {
+    if (genreSource == "spotify") {
       // Spotify and YouTube Music side by side on one genre page.
       navController.navigate(
         "genre_mix/${URLEncoder.encode(category.title, "UTF-8")}" +
@@ -683,6 +688,22 @@ fun SearchScreen(
           verticalArrangement = Arrangement.spacedBy(12.dp),
           modifier = Modifier.fillMaxSize(),
         ) {
+          if (spotifyConnected) {
+            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+              Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                modifier = Modifier.fillMaxWidth(),
+              ) {
+                listOf("spotify" to "Spotify", "youtube" to "YouTube").forEach { (id, label) ->
+                  androidx.compose.material3.FilterChip(
+                    selected = genreSource == id,
+                    onClick = { setGenreSource(id) },
+                    label = { Text(label) },
+                  )
+                }
+              }
+            }
+          }
           items(items = APPLE_MUSIC_CATEGORIES, key = { it.title }) { category ->
             AppleMusicCategoryCard(
               category = category,

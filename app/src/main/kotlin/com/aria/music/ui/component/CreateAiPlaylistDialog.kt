@@ -230,7 +230,7 @@ fun CreateAiPlaylistDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                   ) {
-                    CircularProgressIndicator(
+                    com.aria.music.ui.component.AriaSpinner(
                       modifier = Modifier.size(20.dp),
                       strokeWidth = 2.dp,
                       color = MaterialTheme.colorScheme.primary,
@@ -404,7 +404,7 @@ fun CreateAiPlaylistDialog(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
           ) {
-            CircularProgressIndicator(
+            com.aria.music.ui.component.AriaSpinner(
               color = MaterialTheme.colorScheme.primary,
               modifier = Modifier.padding(top = 16.dp),
             )

@@ -55,7 +55,7 @@ fun CreateFromTasteDialog(
             Text("Close")
           }
         } else {
-          CircularProgressIndicator(
+          com.aria.music.ui.component.AriaSpinner(
             color = MaterialTheme.colorScheme.primary,
           )
           Text(

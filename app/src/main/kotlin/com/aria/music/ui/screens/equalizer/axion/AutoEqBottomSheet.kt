@@ -87,7 +87,7 @@ fun AutoEqBottomSheet(
           modifier = Modifier.fillMaxWidth().padding(32.dp),
           contentAlignment = Alignment.Center,
         ) {
-          CircularProgressIndicator()
+          com.aria.music.ui.component.AriaSpinner()
         }
       } else {
         LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {

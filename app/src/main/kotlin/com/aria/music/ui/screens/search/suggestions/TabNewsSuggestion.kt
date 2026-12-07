@@ -103,7 +103,7 @@ fun SuggestionsTabContent(
             modifier = Modifier.fillMaxWidth().height(300.dp),
             contentAlignment = Alignment.Center,
           ) {
-            CircularWavyProgressIndicator()
+            com.aria.music.ui.component.AriaSpinner()
           }
         }
       }
@@ -363,7 +363,7 @@ fun TrendingAppleMusicSection(
                   contentScale = ContentScale.Crop,
                   loading = {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                      LoadingIndicator()
+                      com.aria.music.ui.component.AriaSpinner()
                     }
                   },
                   modifier = Modifier.clip(RoundedCornerShape(12.dp)).size(52.dp),
