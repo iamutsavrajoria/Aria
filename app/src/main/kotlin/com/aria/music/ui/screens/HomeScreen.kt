@@ -1747,8 +1747,7 @@ fun HomeScreen(
 
                   item(key = "home_section_list_${section.index}") {
                     val rowCount = min(4, sectionSongs.size).coerceAtLeast(1)
-                    LazyHorizontalGrid(
-                      state = rememberLazyGridState(),
+                    com.aria.music.ui.component.SnapLazyHorizontalGrid(
                       rows = GridCells.Fixed(rowCount),
                       contentPadding =
                         WindowInsets.systemBars
@@ -1944,7 +1943,7 @@ fun HomeScreen(
                   )
                 }
                 item(key = "mood_and_genres_list") {
-                  LazyHorizontalGrid(
+                  com.aria.music.ui.component.SnapLazyHorizontalGrid(
                     rows = GridCells.Fixed(2),
                     contentPadding = PaddingValues(6.dp),
                     modifier =

@@ -469,11 +469,18 @@ fun SearchScreen(
               .padding(horizontal = 16.dp)
               .padding(top = if (searchActive) 10.dp else 0.dp, bottom = 12.dp)
               .height(56.dp)
-              .clip(CircleShape)
-              .background(
-                if (pureBlack) Color.White.copy(alpha = 0.12f)
-                else MaterialTheme.colorScheme.surfaceContainerHigh,
+              .then(
+                if (com.aria.music.ui.component.useGlassSurfaces()) {
+                  Modifier.glassCard(CircleShape)
+                } else {
+                  Modifier.clip(CircleShape)
+                    .background(
+                      if (pureBlack) Color.White.copy(alpha = 0.12f)
+                      else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    )
+                },
               )
+              .clip(CircleShape)
               .clickable {
                 if (!searchActive) {
                   searchActive = true

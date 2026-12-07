@@ -2162,8 +2162,7 @@ fun BottomSheetPlayer(
               Box(
                 modifier =
                   Modifier.size(40.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(textButtonColor.copy(alpha = 0.2f))
+                    .playerGlassBg(textButtonColor.copy(alpha = 0.2f))
                     .clickable { isFullScreen = !isFullScreen },
               ) {
                 Icon(
@@ -2175,7 +2174,7 @@ fun BottomSheetPlayer(
                     stringResource(
                       if (isFullScreen) R.string.exit_fullscreen else R.string.enter_fullscreen,
                     ),
-                  tint = textButtonColor,
+                  tint = glassContent(textButtonColor),
                   modifier = Modifier.align(Alignment.Center).size(24.dp),
                 )
               }
@@ -2183,8 +2182,7 @@ fun BottomSheetPlayer(
               Box(
                 modifier =
                   Modifier.size(40.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(textButtonColor.copy(alpha = 0.2f))
+                    .playerGlassBg(textButtonColor.copy(alpha = 0.2f))
                     .clickable {
                       menuState.show {
                         OldPlayerMenu(
@@ -2202,7 +2200,7 @@ fun BottomSheetPlayer(
                 Icon(
                   painter = painterResource(R.drawable.more_vert),
                   contentDescription = null,
-                  tint = textButtonColor,
+                  tint = glassContent(textButtonColor),
                   modifier = Modifier.align(Alignment.Center).size(24.dp),
                 )
               }
@@ -2215,8 +2213,7 @@ fun BottomSheetPlayer(
             Box(
               modifier =
                 Modifier.size(40.dp)
-                  .clip(RoundedCornerShape(24.dp))
-                  .background(
+                  .playerGlassBg(
                     if (isDisliked) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)
                     else textButtonColor.copy(alpha = 0.2f),
                   )
@@ -2228,7 +2225,7 @@ fun BottomSheetPlayer(
                     if (isDisliked) R.drawable.thumb_down_filled else R.drawable.thumb_down,
                   ),
                 contentDescription = "Dislike",
-                tint = if (isDisliked) MaterialTheme.colorScheme.error else textButtonColor,
+                tint = if (isDisliked) MaterialTheme.colorScheme.error else glassContent(textButtonColor),
                 modifier = Modifier.align(Alignment.Center).size(22.dp),
               )
             }
@@ -2242,8 +2239,7 @@ fun BottomSheetPlayer(
               Box(
                 modifier =
                   Modifier.size(40.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(textButtonColor.copy(alpha = 0.2f))
+                    .playerGlassBg(textButtonColor.copy(alpha = 0.2f))
                     .clickable {
                       menuState.show {
                         com.aria.music.ui.menu.LyricsMenu(
@@ -2263,7 +2259,7 @@ fun BottomSheetPlayer(
                 Icon(
                   painter = painterResource(R.drawable.more_horiz),
                   contentDescription = null,
-                  tint = textButtonColor,
+                  tint = glassContent(textButtonColor),
                   modifier = Modifier.align(Alignment.Center).size(24.dp),
                 )
               }
@@ -2271,8 +2267,7 @@ fun BottomSheetPlayer(
               Box(
                 modifier =
                   Modifier.size(40.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(textButtonColor.copy(alpha = 0.2f))
+                    .playerGlassBg(textButtonColor.copy(alpha = 0.2f))
                     .clickable(onClick = playerConnection::toggleLike),
               ) {
                 Icon(
@@ -2282,7 +2277,7 @@ fun BottomSheetPlayer(
                       else R.drawable.favorite_border,
                     ),
                   contentDescription = null,
-                  tint = textButtonColor,
+                  tint = glassContent(textButtonColor),
                   modifier = Modifier.align(Alignment.Center).size(24.dp),
                 )
               }
@@ -4026,3 +4021,11 @@ private fun glassContent(normal: Color): Color =
   if (com.aria.music.ui.component.useGlassSurfaces()) {
     com.aria.music.ui.component.floatingChipContentColor()
   } else normal
+
+@Composable
+private fun Modifier.playerGlassBg(fallback: Color): Modifier =
+  if (com.aria.music.ui.component.useGlassSurfaces()) {
+    with(com.aria.music.ui.component.GlassHelpers) { this@playerGlassBg.glassPill() }
+  } else {
+    this.clip(RoundedCornerShape(24.dp)).background(fallback)
+  }

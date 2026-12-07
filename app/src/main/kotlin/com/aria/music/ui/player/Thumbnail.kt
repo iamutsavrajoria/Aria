@@ -380,7 +380,7 @@ fun Thumbnail(
                 onHorizontalDrag = { _, dx -> total += dx },
                 onDragEnd = {
                   if (isPlayerExpanded()) {
-                    val threshold = size.width * 0.22f
+                    val threshold = minOf(size.width * 0.15f, 70.dp.toPx())
                     if (total < -threshold && canSkipNext) playerConnection.player.seekToNext()
                     else if (total > threshold && canSkipPrevious)
                       playerConnection.player.seekToPreviousMediaItem()
@@ -628,7 +628,7 @@ private fun ThumbnailItem(
         .pointerInput(Unit) {
           detectTapGestures(
             onDoubleTap = { offset ->
-              if (isListenTogetherGuest) return@detectTapGestures
+              if (true) return@detectTapGestures // double-tap seek and its "10 seconds" overlay are off
 
               val currentPosition = playerConnection.player.currentPosition
               val duration = playerConnection.player.duration

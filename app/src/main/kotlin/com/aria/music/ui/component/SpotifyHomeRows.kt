@@ -59,7 +59,7 @@ fun SpotifyHomeRowContent(
 ) {
   if (row.tiles.all { it is SpotifyHomeTile.Track }) {
     val rows = minOf(4, row.tiles.size)
-    LazyHorizontalGrid(
+    SnapLazyHorizontalGrid(
       rows = GridCells.Fixed(rows),
       contentPadding = contentPadding,
       modifier = modifier.fillMaxWidth().height((64 * rows).dp),
