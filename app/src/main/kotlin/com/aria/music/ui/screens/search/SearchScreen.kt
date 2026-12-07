@@ -1,5 +1,6 @@
 package com.aria.music.ui.screens.search
 
+import com.aria.music.ui.component.glassCard
 import android.app.Activity
 import android.content.Intent
 import android.speech.RecognizerIntent
@@ -400,6 +401,8 @@ fun SearchScreen(
     }
   }
 
+  val (spotifySpDcForGenre) = rememberPreference(com.aria.music.constants.SpotifySpDcKey, "")
+  val spotifyConnected = spotifySpDcForGenre.isNotBlank()
   val onCategoryClick: (AppleMusicCategory) -> Unit = { category ->
     val matchingItem =
       moodAndGenresList
@@ -410,12 +413,21 @@ fun SearchScreen(
             category.title.contains(item.title, ignoreCase = true)
         }
 
-    if (matchingItem != null) {
+    val ytRoute =
+      if (matchingItem != null) {
+        "youtube_browse/${matchingItem.endpoint.browseId}?params=${matchingItem.endpoint.params}"
+      } else {
+        "search/${URLEncoder.encode(category.searchQuery, "UTF-8")}"
+      }
+    if (spotifyConnected) {
+      // Spotify and YouTube Music side by side on one genre page.
       navController.navigate(
-        "youtube_browse/${matchingItem.endpoint.browseId}?params=${matchingItem.endpoint.params}",
+        "genre_mix/${URLEncoder.encode(category.title, "UTF-8")}" +
+          "?query=${URLEncoder.encode(category.searchQuery, "UTF-8")}" +
+          "&yt=${URLEncoder.encode(ytRoute, "UTF-8")}",
       )
     } else {
-      navController.navigate("search/${URLEncoder.encode(category.searchQuery, "UTF-8")}")
+      navController.navigate(ytRoute)
     }
   }
 
@@ -708,27 +720,28 @@ fun AppleMusicCategoryCard(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  // Solid colour tile, title in the top-left, photo tilted into the bottom-right corner.
+  val glass = com.aria.music.ui.component.useGlassSurfaces()
+  val shape = RoundedCornerShape(20.dp)
+  val titleColor =
+    if (glass) com.aria.music.ui.component.glassCardContentColor()
+    else androidx.compose.ui.graphics.lerp(category.startColor, MaterialTheme.colorScheme.onSurface, 0.35f)
   Box(
     modifier =
       modifier
         .fillMaxWidth()
         .height(100.dp)
-        .clip(RoundedCornerShape(20.dp))
-        // Frosted glass: the card's colour as a translucent wash over the theme surface,
-        // a soft sheen from the top and a light edge.
-        .background(MaterialTheme.colorScheme.surfaceContainer)
-        .background(
-          Brush.linearGradient(
-            colors = listOf(category.startColor.copy(alpha = 0.78f), category.endColor.copy(alpha = 0.45f)),
-          ),
+        .then(
+          if (glass) {
+            // Glass: a faint wash of the genre colour inside the frosted card.
+            Modifier.glassCard(shape, category.startColor.copy(alpha = 0.22f))
+          } else {
+            // Without glass: lightly tinted card, coloured title, like the settings groups.
+            Modifier.clip(shape)
+              .background(MaterialTheme.colorScheme.surfaceContainer)
+              .background(category.startColor.copy(alpha = 0.18f))
+          },
         )
-        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.20f), Color.Transparent)))
-        .border(
-          1.dp,
-          Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.08f))),
-          RoundedCornerShape(20.dp),
-        )
+        .clip(shape)
         .clickable(onClick = onClick),
   ) {
     AsyncImage(
@@ -745,7 +758,7 @@ fun AppleMusicCategoryCard(
     )
     Text(
       text = category.title,
-      color = Color.White,
+      color = titleColor,
       fontSize = 17.sp,
       fontWeight = FontWeight.ExtraBold,
       lineHeight = 21.sp,

@@ -17,13 +17,6 @@ plugins {
   alias(libs.plugins.protobufPlugin)
 }
 
-val hasGoogleServicesConfig = file("google-services.json").exists()
-
-if (hasGoogleServicesConfig) {
-  apply(plugin = "com.google.gms.google-services")
-  apply(plugin = "com.google.firebase.crashlytics")
-}
-
 android {
   namespace = "com.aria.music"
   compileSdk = 37
@@ -262,10 +255,7 @@ dependencies {
   implementation(project(":dsp-core"))
   implementation(project(":usbaudio"))
 
-  // Firebase - GMS flavor only (excluded from F-Droid / FOSS builds)
-  "gmsImplementation"(platform("com.google.firebase:firebase-bom:34.19.0"))
-  "gmsImplementation"("com.google.firebase:firebase-analytics")
-  "gmsImplementation"("com.google.firebase:firebase-crashlytics")
+  // No analytics or crash reporting SDKs: Aria sends no usage data anywhere.
 
   // GMS Location Services for high-accuracy weather AI context
   "gmsImplementation"(libs.play.services.location)

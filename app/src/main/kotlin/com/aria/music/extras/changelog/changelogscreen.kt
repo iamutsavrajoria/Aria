@@ -487,7 +487,7 @@ fun ChangelogScreen(
           scaleY = scaleFraction()
         },
       ) {
-        PullToRefreshDefaults.LoadingIndicator(
+        com.aria.music.ui.component.AriaLoadingIndicator(
           state = pullToRefreshState,
           isRefreshing = isRefreshing,
         )

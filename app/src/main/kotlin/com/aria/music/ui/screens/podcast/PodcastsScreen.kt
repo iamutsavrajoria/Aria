@@ -111,7 +111,7 @@ fun PodcastsScreen(
     isRefreshing = isRefreshing,
     onRefresh = viewModel::refresh,
     indicator = {
-      PullToRefreshDefaults.LoadingIndicator(
+      com.aria.music.ui.component.AriaLoadingIndicator(
         state = pullRefreshState,
         isRefreshing = isRefreshing,
         modifier =

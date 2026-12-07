@@ -255,6 +255,30 @@ fun NavGraphBuilder.navigationBuilder(
   }
 
   composable(
+    route = "genre_mix/{title}?query={query}&yt={yt}",
+    arguments =
+      listOf(
+        navArgument("title") { type = NavType.StringType },
+        navArgument("query") {
+          type = NavType.StringType
+          defaultValue = ""
+        },
+        navArgument("yt") {
+          type = NavType.StringType
+          defaultValue = ""
+        },
+      ),
+  ) { backStackEntry ->
+    val gTitle = backStackEntry.arguments?.getString("title") ?: return@composable
+    com.aria.music.ui.screens.search.GenreMixScreen(
+      navController = navController,
+      title = gTitle,
+      query = backStackEntry.arguments?.getString("query").orEmpty().ifBlank { gTitle },
+      youtubeRoute = backStackEntry.arguments?.getString("yt").orEmpty(),
+    )
+  }
+
+  composable(
     route = "spotify_album/{albumId}?title={title}&cover={cover}",
     arguments =
       listOf(

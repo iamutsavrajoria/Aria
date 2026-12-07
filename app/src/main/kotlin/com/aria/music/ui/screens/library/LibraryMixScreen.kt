@@ -292,7 +292,7 @@ fun LibraryMixScreen(
     onRefresh = viewModel::refresh,
     modifier = Modifier.fillMaxSize(),
     indicator = {
-      PullToRefreshDefaults.LoadingIndicator(
+      com.aria.music.ui.component.AriaLoadingIndicator(
         state = pullRefreshState,
         isRefreshing = isRefreshing,
         modifier = Modifier.align(Alignment.TopCenter),

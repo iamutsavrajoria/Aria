@@ -113,15 +113,15 @@ fun AppIconSettingsScreen(
             "The default Aria icon",
             R.mipmap.ic_launcher,
           ),
-          AppIconOption(AppIconType.PRISM, "Prism", "Glassy neon", R.mipmap.ic_launcher_prism),
-          AppIconOption(AppIconType.GOLD, "Gold", "Gold on black marble", R.mipmap.ic_launcher_gold),
-          AppIconOption(AppIconType.DUSK, "Dusk", "Sunset above the clouds", R.mipmap.ic_launcher_dusk),
-          AppIconOption(AppIconType.FROST, "Frost", "Clean light grey", R.mipmap.ic_launcher_frost),
-          AppIconOption(AppIconType.AURORA, "Aurora", "Purple light waves", R.mipmap.ic_launcher_aurora),
-          AppIconOption(AppIconType.SAKURA, "Sakura", "Cherry blossom pink", R.mipmap.ic_launcher_sakura),
+          AppIconOption(AppIconType.PRISM, "Prism", "Glassy neon note", R.mipmap.ic_launcher_prism),
           AppIconOption(AppIconType.SUMMIT, "Summit", "Starry mountain night", R.mipmap.ic_launcher_summit),
-          AppIconOption(AppIconType.PULSE, "Pulse", "Black-and-white dotted wave", R.mipmap.ic_launcher_pulse),
-          AppIconOption(AppIconType.CHROME, "Chrome", "Brushed metal", R.mipmap.ic_launcher_chrome),
+          AppIconOption(AppIconType.GOLD, "Onyx", "Black and white", R.mipmap.ic_launcher_gold),
+          AppIconOption(AppIconType.CHROME, "Spectrum", "Rainbow glass", R.mipmap.ic_launcher_chrome),
+          AppIconOption(AppIconType.DUSK, "Neon city", "Synthwave skyline", R.mipmap.ic_launcher_dusk),
+          AppIconOption(AppIconType.AURORA, "Aurora", "Purple light waves", R.mipmap.ic_launcher_aurora),
+          AppIconOption(AppIconType.SAKURA, "Forest", "Moonlit pines", R.mipmap.ic_launcher_sakura),
+          AppIconOption(AppIconType.FROST, "Frost", "Silver waves", R.mipmap.ic_launcher_frost),
+          AppIconOption(AppIconType.PULSE, "Pop", "Pop-art dots", R.mipmap.ic_launcher_pulse),
         )
 
     Column(

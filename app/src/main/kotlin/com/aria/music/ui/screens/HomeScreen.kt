@@ -937,7 +937,7 @@ fun HomeScreen(
       spotifyViewModel.refresh()
     },
     indicator = {
-      PullToRefreshDefaults.LoadingIndicator(
+      com.aria.music.ui.component.AriaLoadingIndicator(
         state = pullRefreshState,
         isRefreshing = isRefreshing,
         modifier =

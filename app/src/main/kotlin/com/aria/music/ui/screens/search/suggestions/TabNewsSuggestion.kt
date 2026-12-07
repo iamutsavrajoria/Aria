@@ -81,7 +81,7 @@ fun SuggestionsTabContent(
     onRefresh = { viewModel.refresh(regionCode, force = true) },
     state = pullToRefreshState,
     indicator = {
-      PullToRefreshDefaults.LoadingIndicator(
+      com.aria.music.ui.component.AriaLoadingIndicator(
         state = pullToRefreshState,
         isRefreshing = isManualLoading,
         modifier = Modifier.align(Alignment.TopCenter),

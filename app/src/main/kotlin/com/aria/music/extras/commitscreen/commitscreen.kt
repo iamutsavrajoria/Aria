@@ -317,7 +317,7 @@ fun CommitScreen(navController: NavController, scrollBehavior: TopAppBarScrollBe
           scaleY = scaleFraction()
         },
       ) {
-        PullToRefreshDefaults.LoadingIndicator(state = pullToRefreshState, isRefreshing = isLoading)
+        com.aria.music.ui.component.AriaLoadingIndicator(state = pullToRefreshState, isRefreshing = isLoading)
       }
     }
   }
