@@ -50,7 +50,7 @@ import com.aria.music.R
 import com.aria.music.extensions.toMediaItem
 import com.aria.music.spotify.Spotify
 import com.aria.music.spotify.models.SpotifyTrack
-import com.aria.music.ui.component.FloatingHeaderButton
+import com.aria.music.ui.component.glassCard
 import com.aria.music.viewmodels.SpotifyHomeViewModel
 import com.music.innertube.YouTube
 import com.music.innertube.models.PlaylistItem
@@ -193,11 +193,18 @@ fun GenreMixScreen(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp),
       ) {
-        FloatingHeaderButton(
-          iconRes = R.drawable.arrow_back,
-          contentDescription = "Back",
+        androidx.compose.material3.IconButton(
           onClick = { navController.navigateUp() },
-        )
+          modifier =
+            Modifier.padding(horizontal = 8.dp)
+              .size(48.dp)
+              .glassCard(CircleShape),
+        ) {
+          androidx.compose.material3.Icon(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.arrow_back),
+            contentDescription = "Back",
+          )
+        }
         Column(Modifier.padding(start = 4.dp)) {
           Text(title, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
           Text(
