@@ -62,7 +62,8 @@ data class SpotifySlideTheme(
 )
 
 @Composable
-fun WrappedScreen(
+@Suppress("unused")
+private fun LegacyWrappedScreen(
   navController: NavController,
   viewModel: AriaWrappedViewModel = hiltViewModel(),
 ) {
@@ -1855,7 +1856,7 @@ private fun AnimatedEqualizerBars(
 }
 
 @Composable
-private fun InsufficientDataView(
+internal fun InsufficientDataView(
   state: WrappedUiState.InsufficientData,
   onTryAllTime: () -> Unit,
   onBack: () -> Unit,

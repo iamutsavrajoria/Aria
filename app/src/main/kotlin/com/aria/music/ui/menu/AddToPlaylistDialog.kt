@@ -98,8 +98,14 @@ fun AddToPlaylistDialog(
   LaunchedEffect(tab, spotifyConnected) {
     if (tab == 2 && spotifyConnected && spotifyLists.isEmpty()) {
       spotifyLoading = true
+      val myId = com.aria.music.spotify.Spotify.me().getOrNull()?.id
+      val all = com.aria.music.spotify.Spotify.myPlaylists(limit = 50).getOrNull()?.items.orEmpty()
+      // Only playlists you can actually change: ones you created or collaborative ones.
+      // (Blends, mixes, artist and other people's playlists are hidden.)
       spotifyLists =
-        com.aria.music.spotify.Spotify.myPlaylists(limit = 50).getOrNull()?.items.orEmpty()
+        all.filter { p ->
+          p.collaborative || (myId != null && p.owner?.id == myId)
+        }
       spotifyLoading = false
     }
   }
