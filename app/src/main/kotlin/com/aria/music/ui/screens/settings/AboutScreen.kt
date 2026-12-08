@@ -138,6 +138,33 @@ fun AboutScreen(
             ),
         )
       }
+
+      item {
+        Column(
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+          modifier = Modifier.padding(horizontal = 8.dp),
+        ) {
+          Text(
+            "Privacy",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+          )
+          Text(
+            "Aria has no analytics or ads. Your library, history and settings stay on this " +
+              "device. The app only talks to the services you use: YouTube Music, Spotify, " +
+              "lyrics providers, and the optional features you switch on (Last.fm, " +
+              "ListenBrainz, Discord, Listen Together).",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Text(
+            "Aria is an independent app. It is not affiliated with, endorsed by or sponsored " +
+              "by YouTube, Google or Spotify. All trademarks belong to their owners.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
     }
   }
 }
