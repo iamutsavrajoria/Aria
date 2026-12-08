@@ -152,7 +152,6 @@ fun LibraryScreen(navController: NavController) {
               LibraryFilter.ALBUMS to stringResource(R.string.filter_albums),
               LibraryFilter.ARTISTS to stringResource(R.string.filter_artists),
               LibraryFilter.PODCASTS to stringResource(R.string.filter_podcasts),
-              LibraryFilter.LOCAL to stringResource(R.string.filter_local),
             ),
           currentValue =
             if (

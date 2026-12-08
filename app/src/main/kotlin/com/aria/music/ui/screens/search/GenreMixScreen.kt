@@ -78,6 +78,7 @@ fun GenreMixScreen(
   title: String,
   query: String,
   youtubeRoute: String,
+  src: String = "both",
   spotifyViewModel: SpotifyHomeViewModel = hiltViewModel(),
 ) {
   val playerConnection = LocalPlayerConnection.current ?: return
@@ -85,7 +86,8 @@ fun GenreMixScreen(
   var spSongs by remember { mutableStateOf<List<SpotifyTrack>>(emptyList()) }
   var playlists by remember { mutableStateOf<List<GenrePlaylist>>(emptyList()) }
   var loading by remember { mutableStateOf(true) }
-  var source by remember { mutableStateOf("all") }
+  val source = if (src == "spotify") "spotify" else "all"
+  var showAllLists by remember { mutableStateOf(false) }
   var showAll by remember { mutableStateOf(false) }
 
   LaunchedEffect(query) {
@@ -95,6 +97,8 @@ fun GenreMixScreen(
         .ifEmpty { listOf(title.lowercase()) }
     fun matches(name: String) = words.any { name.lowercase().contains(it) }
 
+    var ytLists = emptyList<GenrePlaylist>()
+    if (src != "spotify") {
     val featured =
       YouTube.search("$title music", YouTube.SearchFilter.FILTER_FEATURED_PLAYLIST)
         .getOrNull()?.items.orEmpty().filterIsInstance<PlaylistItem>()
@@ -109,19 +113,25 @@ fun GenreMixScreen(
         .getOrNull()?.items.orEmpty().filterIsInstance<SongItem>().let { pool.addAll(it) }
     }
     ytSongs = pool.distinctBy { it.id }.shuffled().take(40)
-    val ytLists =
+    ytLists =
       ytOnGenre.shuffled().take(6).map { GenrePlaylist(it.id, it.title, it.thumbnail, false) }
     playlists = ytLists.distinctBy { it.id }
     loading = false
 
+    }
     val r =
       Spotify.search(query, types = listOf("playlist"), limit = 20, offset = (0..20).random())
         .getOrNull()
     val spLists =
       r?.playlists?.items.orEmpty()
         .filter { it.id.isNotBlank() && matches(it.name) }
+        .let { f ->
+          if (src == "spotify")
+            f.ifEmpty { r?.playlists?.items.orEmpty().filter { it.id.isNotBlank() } }
+          else f
+        }
         .shuffled()
-        .take(6)
+        .take(if (src == "spotify") 12 else 6)
     playlists =
       (spLists.map { GenrePlaylist(it.id, it.name, it.images.firstOrNull()?.url, true) } + ytLists)
         .let { all ->
@@ -130,15 +140,17 @@ fun GenreMixScreen(
           val b = all.filter { !it.spotify }
           (0 until maxOf(a.size, b.size)).flatMap { listOfNotNull(a.getOrNull(it), b.getOrNull(it)) }.distinctBy { (if (it.spotify) "s" else "y") + it.id }
         }
-    spLists.firstOrNull()?.let { p ->
+    loading = false
+    spLists.take(if (src == "spotify") 2 else 1).forEach { p ->
       val total = p.tracks?.total ?: 0
       val off = if (total > 40) (0..(total - 30)).random() else 0
       spSongs =
-        Spotify.playlistTracks(p.id, limit = 30, offset = off).getOrNull()?.items.orEmpty()
-          .mapNotNull { it.track?.takeIf { t -> t.id.isNotBlank() && !t.isLocal } }
+        (spSongs +
+            Spotify.playlistTracks(p.id, limit = 30, offset = off).getOrNull()?.items.orEmpty()
+              .mapNotNull { it.track?.takeIf { t -> t.id.isNotBlank() && !t.isLocal } })
           .distinctBy { it.id }
           .shuffled()
-          .take(15)
+          .take(if (src == "spotify") 30 else 15)
     }
    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
     throw e
@@ -208,7 +220,7 @@ fun GenreMixScreen(
         Column(Modifier.padding(start = 4.dp)) {
           Text(title, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
           Text(
-            "Genre · Spotify and YouTube Music",
+            if (src == "spotify") "Genre · Spotify" else "Genre · Spotify and YouTube Music",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -236,27 +248,6 @@ fun GenreMixScreen(
         }
       }
     }
-    item {
-      Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-      ) {
-        listOf(
-            Triple("all", "All", null),
-            Triple("spotify", "Spotify", SpotifyGreen),
-            Triple("youtube", "YouTube", YouTubeRed),
-          )
-          .forEach { (id, label, dot) ->
-            FilterChip(
-              selected = source == id,
-              onClick = { source = id },
-              label = { Text(label) },
-              leadingIcon =
-                dot?.let { c -> { Box(Modifier.size(10.dp).clip(CircleShape).background(c)) } },
-            )
-          }
-      }
-    }
     if (loading) {
       item {
         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
@@ -266,14 +257,57 @@ fun GenreMixScreen(
     }
     if (shownPlaylists.isNotEmpty()) {
       item {
-        Text(
-          "Playlists",
-          style = MaterialTheme.typography.headlineSmall,
-          fontWeight = FontWeight.Bold,
-          modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+        ) {
+          Text(
+            "Playlists",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f),
+          )
+          if (shownPlaylists.size > 3) {
+            TextButton(onClick = { showAllLists = !showAllLists }) {
+              Text(if (showAllLists) "Show less" else "See all")
+            }
+          }
+        }
       }
-      item {
+      if (showAllLists) {
+        items(shownPlaylists, key = { "all_" + (if (it.spotify) "s" else "y") + it.id }) { p ->
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+              Modifier.fillMaxWidth()
+                .clickable {
+                  if (p.spotify) {
+                    navController.navigate(
+                      "spotify_playlist/${p.id}?title=${URLEncoder.encode(p.name, "UTF-8")}&cover=${URLEncoder.encode(p.cover.orEmpty(), "UTF-8")}",
+                    )
+                  } else navController.navigate("online_playlist/${p.id}")
+                }
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+          ) {
+            AsyncImage(
+              model = p.cover,
+              contentDescription = null,
+              contentScale = ContentScale.Crop,
+              modifier =
+                Modifier.size(56.dp)
+                  .clip(RoundedCornerShape(12.dp))
+                  .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            )
+            Text(
+              p.name,
+              fontWeight = FontWeight.SemiBold,
+              maxLines = 2,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.padding(start = 14.dp),
+            )
+          }
+        }
+      } else item {
         com.aria.music.ui.component.SnapLazyRow(
           contentPadding = PaddingValues(horizontal = 16.dp),
           horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -298,12 +332,6 @@ fun GenreMixScreen(
                       .clip(RoundedCornerShape(20.dp))
                       .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 )
-                Box(
-                  Modifier.padding(10.dp)
-                    .size(14.dp)
-                    .clip(CircleShape)
-                    .background(if (p.spotify) SpotifyGreen else YouTubeRed),
-                )
               }
               Text(
                 p.name,
@@ -314,7 +342,7 @@ fun GenreMixScreen(
                 modifier = Modifier.padding(top = 8.dp),
               )
               Text(
-                if (p.spotify) "Spotify" else "YouTube",
+                if (src == "spotify") "Playlist" else if (p.spotify) "Spotify" else "YouTube Music",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -375,18 +403,13 @@ fun GenreMixScreen(
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
           Text(title2, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
           Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-              Modifier.size(8.dp)
-                .clip(CircleShape)
-                .background(if (isSpotify) SpotifyGreen else YouTubeRed),
-            )
             Text(
               artist,
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
-              modifier = Modifier.padding(start = 6.dp),
+              modifier = Modifier,
             )
           }
         }

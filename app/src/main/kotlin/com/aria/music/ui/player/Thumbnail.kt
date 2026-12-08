@@ -49,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -577,6 +578,8 @@ private fun ThumbnailItem(
   modifier: Modifier = Modifier,
 ) {
   val rotatingThumbnail by rememberPreference(RotatingThumbnailKey, defaultValue = false)
+  val discThumbnail by
+    rememberPreference(com.aria.music.constants.DiscThumbnailKey, defaultValue = false)
   val isPlaying by playerConnection.isPlaying.collectAsState()
   val isCurrentItem = item.mediaId == currentMediaId
 
@@ -584,10 +587,11 @@ private fun ThumbnailItem(
   val rotation by
     infiniteTransition.animateFloat(
       initialValue = 0f,
-      targetValue = if (isPlaying && rotatingThumbnail && isCurrentItem) 360f else 0f,
+      targetValue =
+        if (isPlaying && (rotatingThumbnail || discThumbnail) && isCurrentItem) 360f else 0f,
       animationSpec =
         infiniteRepeatable(
-          animation = tween(20000, easing = LinearEasing),
+          animation = tween(if (discThumbnail) 7000 else 20000, easing = LinearEasing),
           repeatMode = androidx.compose.animation.core.RepeatMode.Restart,
         ),
       label = "Rotation",
@@ -669,13 +673,30 @@ private fun ThumbnailItem(
         Modifier.size(dimensions.thumbnailSize)
           .graphicsLayer { rotationZ = rotation }
           .clip(
-            if (rotatingThumbnail) {
+            if (discThumbnail) {
+              androidx.compose.foundation.shape.CircleShape
+            } else if (rotatingThumbnail) {
               MaterialShapes.Clover8Leaf.toShape()
             } else {
               RoundedCornerShape(dimensions.cornerRadius)
             },
           )
-          .graphicsLayer { rotationZ = -rotation },
+          .graphicsLayer { rotationZ = if (discThumbnail) 0f else -rotation }
+          .then(
+            if (discThumbnail)
+              Modifier.drawWithContent {
+                drawContent()
+                val c = center
+                var r = size.minDimension / 2f * 0.96f
+                while (r > size.minDimension * 0.18f) {
+                  drawCircle(Color.Black.copy(alpha = 0.18f), radius = r, center = c, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2f))
+                  r -= size.minDimension * 0.035f
+                }
+                drawCircle(Color(0xFF0B0D12), radius = size.minDimension * 0.07f, center = c)
+                drawCircle(Color.White.copy(alpha = 0.35f), radius = size.minDimension * 0.07f, center = c, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
+              }
+            else Modifier,
+          ),
     ) {
       if (hidePlayerThumbnail) {
         HiddenThumbnailPlaceholder(textBackgroundColor = textBackgroundColor)

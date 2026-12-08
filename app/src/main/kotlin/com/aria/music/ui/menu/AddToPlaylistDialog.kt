@@ -98,14 +98,27 @@ fun AddToPlaylistDialog(
   LaunchedEffect(tab, spotifyConnected) {
     if (tab == 2 && spotifyConnected && spotifyLists.isEmpty()) {
       spotifyLoading = true
-      val myId = com.aria.music.spotify.Spotify.me().getOrNull()?.id
+      val me = com.aria.music.spotify.Spotify.me().getOrNull()
+      val myId = me?.id
+      val myName = me?.displayName
       val all = com.aria.music.spotify.Spotify.myPlaylists(limit = 50).getOrNull()?.items.orEmpty()
-      // Only playlists you can actually change: ones you created or collaborative ones.
-      // (Blends, mixes, artist and other people's playlists are hidden.)
-      spotifyLists =
-        all.filter { p ->
-          p.collaborative || (myId != null && p.owner?.id == myId)
-        }
+      // Playlists you can change: yours (id, name or uri match), collaborative, or no owner info.
+      // Spotify-made ones (Blend, Daily Mix, editorial) are never editable.
+      fun spotifyMade(p: com.aria.music.spotify.models.SpotifyPlaylist): Boolean {
+        val o = p.owner
+        return o?.id.equals("spotify", true) ||
+          p.name.contains("Blend", true) && p.collaborative.not() && o?.id != myId
+      }
+      fun mine(p: com.aria.music.spotify.models.SpotifyPlaylist): Boolean {
+        val o = p.owner ?: return true
+        return p.collaborative ||
+          (myId != null && (o.id.equals(myId, true) || o.uri?.contains(myId, true) == true)) ||
+          (!myName.isNullOrBlank() && o.displayName.equals(myName, true))
+      }
+      val owned = all.filter { mine(it) && !spotifyMade(it) }
+      // If the owner data does not match anything, show everything except Spotify-made lists
+      // rather than an empty tab.
+      spotifyLists = owned.ifEmpty { all.filter { !spotifyMade(it) } }
       spotifyLoading = false
     }
   }

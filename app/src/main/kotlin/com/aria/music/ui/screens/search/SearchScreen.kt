@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -56,6 +57,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -331,6 +333,7 @@ fun SearchScreen(
   var searchActive by rememberSaveable { mutableStateOf(false) }
   var showSearchContent by remember { mutableStateOf(false) }
 
+  val searchContext = androidx.compose.ui.platform.LocalContext.current
   val speechRecognizerLauncher =
     rememberLauncherForActivityResult(
       contract = ActivityResultContracts.StartActivityForResult(),
@@ -584,6 +587,17 @@ fun SearchScreen(
                 }
               } else {
                 IconButton(
+                  onClick = { navController.navigate("recognition") },
+                  modifier = Modifier.size(36.dp),
+                ) {
+                  Icon(
+                    painter = painterResource(R.drawable.music_note),
+                    contentDescription = "Identify song",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(21.dp),
+                  )
+                }
+                IconButton(
                   onClick = {
                     try {
                       val intent =
@@ -596,7 +610,12 @@ fun SearchScreen(
                         }
                       speechRecognizerLauncher.launch(intent)
                     } catch (e: Exception) {
-                      navController.navigate("recognition")
+                      android.widget.Toast.makeText(
+                          searchContext,
+                          "Voice search isn't available on this device",
+                          android.widget.Toast.LENGTH_SHORT,
+                        )
+                        .show()
                     }
                   },
                   modifier = Modifier.size(36.dp),
@@ -690,25 +709,49 @@ fun SearchScreen(
         ) {
           if (spotifyConnected) {
             item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-              Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-                modifier = Modifier.fillMaxWidth(),
-              ) {
-                listOf("spotify" to "Spotify", "youtube" to "YouTube").forEach { (id, label) ->
-                  androidx.compose.material3.FilterChip(
-                    selected = genreSource == id,
-                    onClick = { setGenreSource(id) },
-                    label = { Text(label) },
-                  )
+              BrowseSourceSwitch(selected = genreSource, onSelect = { setGenreSource(it) })
+            }
+          }
+          if (genreSource == "spotify") {
+            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+              Text("Browse all", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+            items(items = SPOTIFY_BROWSE, key = { "sp_" + it.first }) { (title, color) ->
+              BrowseCard(title = title, color = color) {
+                navController.navigate(
+                  "genre_mix/${URLEncoder.encode(title, "UTF-8")}" +
+                    "?query=${URLEncoder.encode(title, "UTF-8")}&src=spotify",
+                )
+              }
+            }
+          } else {
+            val sections = moodAndGenresList.orEmpty()
+            if (sections.isEmpty()) {
+              items(items = APPLE_MUSIC_CATEGORIES, key = { it.title }) { category ->
+                BrowseCard(title = category.title, color = browseColorFor(category.title)) {
+                  navController.navigate("search/${URLEncoder.encode(category.searchQuery, "UTF-8")}")
+                }
+              }
+            } else {
+              sections.forEachIndexed { si, section ->
+                item(
+                  key = "yt_head_$si",
+                  span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) },
+                ) {
+                  Text(section.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
+                items(
+                  items = section.items,
+                  key = { "yt_${si}_${it.title}_${it.endpoint.params}" },
+                ) { item ->
+                  BrowseCard(title = item.title, color = browseColorFor(item.title)) {
+                    navController.navigate(
+                      "youtube_browse/${item.endpoint.browseId}?params=${item.endpoint.params}",
+                    )
+                  }
                 }
               }
             }
-          }
-          items(items = APPLE_MUSIC_CATEGORIES, key = { it.title }) { category ->
-            AppleMusicCategoryCard(
-              category = category,
-              onClick = { onCategoryClick(category) },
-            )
           }
         }
       }
@@ -793,6 +836,101 @@ fun AppleMusicCategoryCard(
       maxLines = 2,
       overflow = TextOverflow.Ellipsis,
       modifier = Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 12.dp, end = 64.dp),
+    )
+  }
+}
+
+private val SPOTIFY_BROWSE =
+  listOf(
+    "Pop" to Color(0xFFE8115B),
+    "Hip-Hop" to Color(0xFFBA5D07),
+    "Rock" to Color(0xFF7358FF),
+    "Indie" to Color(0xFF477D95),
+    "Dance & Electronic" to Color(0xFFD84000),
+    "Bollywood" to Color(0xFF8D67AB),
+    "Punjabi" to Color(0xFF1E3264),
+    "Chill" to Color(0xFF0D7377),
+    "Workout" to Color(0xFF148A08),
+    "Focus" to Color(0xFF503750),
+    "Party" to Color(0xFFAF2896),
+    "Romance" to Color(0xFFB02897),
+    "Sleep" to Color(0xFF1E3264),
+    "Jazz" to Color(0xFF8D67AB),
+    "Classical" to Color(0xFF7D4B32),
+    "Devotional" to Color(0xFFBA5D07),
+  )
+
+private val BROWSE_PALETTE =
+  listOf(
+    Color(0xFFC0392B), Color(0xFF2E6DA4), Color(0xFFB9770E), Color(0xFF7D3C98),
+    Color(0xFF1E8449), Color(0xFFB03A6A), Color(0xFF117A65), Color(0xFFD35400),
+    Color(0xFF5B4A9E), Color(0xFF117864), Color(0xFF8E44AD), Color(0xFF2874A6),
+  )
+
+private fun browseColorFor(title: String): Color =
+  BROWSE_PALETTE[(title.hashCode() and 0x7fffffff) % BROWSE_PALETTE.size]
+
+@Composable
+private fun BrowseSourceSwitch(selected: String, onSelect: (String) -> Unit) {
+  val glass = com.aria.music.ui.component.useGlassSurfaces()
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .height(44.dp)
+        .then(
+          if (glass) Modifier.glassCard(RoundedCornerShape(22.dp))
+          else Modifier.clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        )
+        .padding(4.dp),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    listOf("spotify" to "Spotify", "youtube" to "YouTube Music").forEach { (id, label) ->
+      val on = selected == id
+      Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+          Modifier.weight(1f)
+            .fillMaxHeight()
+            .clip(RoundedCornerShape(18.dp))
+            .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
+            .clickable { onSelect(id) },
+      ) {
+        Text(
+          label,
+          fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+          color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun BrowseCard(title: String, color: Color, onClick: () -> Unit) {
+  Box(
+    modifier =
+      Modifier.fillMaxWidth()
+        .height(92.dp)
+        .clip(RoundedCornerShape(14.dp))
+        .background(color)
+        .clickable(onClick = onClick),
+  ) {
+    Text(
+      text = title,
+      color = Color.White,
+      fontWeight = FontWeight.Bold,
+      fontSize = 17.sp,
+      maxLines = 2,
+      modifier = Modifier.padding(14.dp).fillMaxWidth(0.7f),
+    )
+    Box(
+      modifier =
+        Modifier.align(Alignment.BottomEnd)
+          .offset(x = 12.dp, y = 8.dp)
+          .size(58.dp)
+          .rotate(22f)
+          .clip(RoundedCornerShape(8.dp))
+          .background(Color.Black.copy(alpha = 0.28f)),
     )
   }
 }

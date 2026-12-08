@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -119,6 +121,35 @@ fun LibraryMixScreen(
 
   val (ytmSync) = rememberPreference(YtmSyncKey, true)
 
+  val foldersVm: com.aria.music.viewmodels.LibraryFoldersViewModel = hiltViewModel()
+  val allFolders by foldersVm.folders.collectAsState()
+  val folderSources by foldersVm.folderSources.collectAsState()
+  val folderCounts by foldersVm.counts.collectAsState()
+  val hiddenIds by foldersVm.hiddenIds.collectAsState()
+  val tabFolderSource =
+    if (source == LibrarySource.ARIA) com.aria.music.viewmodels.FolderSource.ARIA
+    else com.aria.music.viewmodels.FolderSource.YOUTUBE
+  val tabFolders =
+    allFolders.filter {
+      (folderSources[it.id] ?: com.aria.music.viewmodels.FolderSource.ARIA) == tabFolderSource
+    }
+  var selectionMode by remember { mutableStateOf(false) }
+  val selectedIds = remember { androidx.compose.runtime.mutableStateListOf<String>() }
+  var folderToRename by remember {
+    mutableStateOf<com.aria.music.db.entities.PlaylistFolderEntity?>(null)
+  }
+  var folderToDelete by remember {
+    mutableStateOf<com.aria.music.db.entities.PlaylistFolderEntity?>(null)
+  }
+  fun exitSelection() {
+    selectionMode = false
+    selectedIds.clear()
+  }
+  fun toggleSelected(id: String) {
+    if (id in selectedIds) selectedIds.remove(id) else selectedIds.add(id)
+  }
+  androidx.activity.compose.BackHandler(enabled = selectionMode) { exitSelection() }
+
   val topSize by viewModel.topValue.collectAsState(initial = 50)
   val likedPlaylist =
     Playlist(
@@ -174,13 +205,13 @@ fun LibraryMixScreen(
   val (showDownloadedPref) = rememberPreference(ShowDownloadedPlaylistKey, true)
   val showDownloaded = showDownloadedPref && source == LibrarySource.ARIA
   val (showExportedPref) = rememberPreference(ShowExportedPlaylistKey, true)
-  val showExported = showExportedPref && source == LibrarySource.ARIA
+  val showExported = false
   val (showTopPref) = rememberPreference(ShowTopPlaylistKey, true)
   val showTop = showTopPref && source == LibrarySource.ARIA
   val (showBottomPref) = rememberPreference(ShowBottomPlaylistKey, true)
-  val showBottom = showBottomPref && source == LibrarySource.ARIA
+  val showBottom = false
   val (showCachedPref) = rememberPreference(ShowCachedPlaylistKey, true)
-  val showCached = showCachedPref && source == LibrarySource.ARIA
+  val showCached = false
 
   val albums = viewModel.albums.collectAsState()
   val artist = viewModel.artists.collectAsState()
@@ -233,7 +264,8 @@ fun LibraryMixScreen(
   val sortedPlaylists = sourcePlaylists.sortItems()
   val pinnedPlaylists = sortedPlaylists.filter { it.playlist.isPinned }
   val otherPlaylists = sortedPlaylists.filterNot { it.playlist.isPinned }
-  val allPlaylists = (pinnedPlaylists + otherPlaylists).distinctBy { it.id }
+  val allPlaylists =
+    (pinnedPlaylists + otherPlaylists).distinctBy { it.id }.filter { it.id !in hiddenIds }
   val sortedArtists = if (source == LibrarySource.YOUTUBE) artist.value.sortItems() else emptyList()
   val sortedAlbums = if (source == LibrarySource.YOUTUBE) albums.value.sortItems() else emptyList()
 
@@ -416,12 +448,25 @@ fun LibraryMixScreen(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
-              if (totalPlaylists > 0) {
-                Text(
-                  text = pluralStringResource(R.plurals.n_playlist, totalPlaylists, totalPlaylists),
-                  style = MaterialTheme.typography.titleSmall,
-                  color = MaterialTheme.colorScheme.secondary,
-                )
+              Row(verticalAlignment = Alignment.CenterVertically) {
+                if (totalPlaylists > 0) {
+                  Text(
+                    text = pluralStringResource(R.plurals.n_playlist, totalPlaylists, totalPlaylists),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                  )
+                }
+                androidx.compose.material3.IconButton(
+                  onClick = { if (selectionMode) exitSelection() else selectionMode = true },
+                ) {
+                  androidx.compose.material3.Icon(
+                    painter =
+                      androidx.compose.ui.res.painterResource(
+                        if (selectionMode) R.drawable.close else R.drawable.select_all,
+                      ),
+                    contentDescription = "Select playlists",
+                  )
+                }
               }
             }
           }
@@ -431,6 +476,19 @@ fun LibraryMixScreen(
             contentType = CONTENT_TYPE_HEADER,
           ) {
             headerContent()
+          }
+
+          if (!selectionMode) {
+            items(items = tabFolders, key = { "folder_" + it.id }) { folder ->
+              com.aria.music.ui.component.FolderListItem(
+                folder = folder,
+                playlistCount = folderCounts[folder.id] ?: 0,
+                onClick = { navController.navigate("playlist_folder/${folder.id}") },
+                onRename = { folderToRename = folder },
+                onDelete = { folderToDelete = folder },
+                modifier = Modifier.animateItem(),
+              )
+            }
           }
 
           if (allPlaylists.isEmpty()) {
@@ -451,13 +509,22 @@ fun LibraryMixScreen(
               key = { "playlist_${it.id}" },
               contentType = { CONTENT_TYPE_PLAYLIST },
             ) { playlist ->
-              LibraryPlaylistListItem(
-                navController = navController,
-                menuState = menuState,
-                coroutineScope = coroutineScope,
-                playlist = playlist,
-                modifier = Modifier.animateItem(),
-              )
+              if (selectionMode) {
+                com.aria.music.ui.component.SelectablePlaylistListItem(
+                  playlist = playlist,
+                  selected = playlist.id in selectedIds,
+                  onClick = { toggleSelected(playlist.id) },
+                  modifier = Modifier.animateItem(),
+                )
+              } else {
+                LibraryPlaylistListItem(
+                  navController = navController,
+                  menuState = menuState,
+                  coroutineScope = coroutineScope,
+                  playlist = playlist,
+                  modifier = Modifier.animateItem(),
+                )
+              }
             }
           }
 
@@ -703,12 +770,25 @@ fun LibraryMixScreen(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
-              if (totalPlaylists > 0) {
-                Text(
-                  text = pluralStringResource(R.plurals.n_playlist, totalPlaylists, totalPlaylists),
-                  style = MaterialTheme.typography.titleSmall,
-                  color = MaterialTheme.colorScheme.secondary,
-                )
+              Row(verticalAlignment = Alignment.CenterVertically) {
+                if (totalPlaylists > 0) {
+                  Text(
+                    text = pluralStringResource(R.plurals.n_playlist, totalPlaylists, totalPlaylists),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                  )
+                }
+                androidx.compose.material3.IconButton(
+                  onClick = { if (selectionMode) exitSelection() else selectionMode = true },
+                ) {
+                  androidx.compose.material3.Icon(
+                    painter =
+                      androidx.compose.ui.res.painterResource(
+                        if (selectionMode) R.drawable.close else R.drawable.select_all,
+                      ),
+                    contentDescription = "Select playlists",
+                  )
+                }
               }
             }
           }
@@ -719,6 +799,19 @@ fun LibraryMixScreen(
             contentType = CONTENT_TYPE_HEADER,
           ) {
             headerContent()
+          }
+
+          if (!selectionMode) {
+            items(items = tabFolders, key = { "folder_" + it.id }) { folder ->
+              com.aria.music.ui.component.FolderGridItem(
+                folder = folder,
+                playlistCount = folderCounts[folder.id] ?: 0,
+                onClick = { navController.navigate("playlist_folder/${folder.id}") },
+                onRename = { folderToRename = folder },
+                onDelete = { folderToDelete = folder },
+                modifier = Modifier.animateItem(),
+              )
+            }
           }
 
           if (allPlaylists.isEmpty()) {
@@ -740,13 +833,22 @@ fun LibraryMixScreen(
               key = { "playlist_${it.id}" },
               contentType = { CONTENT_TYPE_PLAYLIST },
             ) { playlist ->
-              LibraryPlaylistGridItem(
-                navController = navController,
-                menuState = menuState,
-                coroutineScope = coroutineScope,
-                playlist = playlist,
-                modifier = Modifier.animateItem(),
-              )
+              if (selectionMode) {
+                com.aria.music.ui.component.SelectablePlaylistGridItem(
+                  playlist = playlist,
+                  selected = playlist.id in selectedIds,
+                  onClick = { toggleSelected(playlist.id) },
+                  modifier = Modifier.animateItem(),
+                )
+              } else {
+                LibraryPlaylistGridItem(
+                  navController = navController,
+                  menuState = menuState,
+                  coroutineScope = coroutineScope,
+                  playlist = playlist,
+                  modifier = Modifier.animateItem(),
+                )
+              }
             }
           }
 
@@ -838,5 +940,70 @@ fun LibraryMixScreen(
           }
         }
     }
+    if (selectionMode) {
+      com.aria.music.ui.component.PlaylistSelectionBar(
+        selectedCount = selectedIds.size,
+        onSelectAll = {
+          val all = allPlaylists.map { it.id }
+          if (selectedIds.containsAll(all)) selectedIds.clear()
+          else {
+            selectedIds.clear()
+            selectedIds.addAll(all)
+          }
+        },
+        onClose = { exitSelection() },
+        actions =
+          listOf(
+            com.aria.music.ui.component.SelectionAction(R.drawable.folder, "Make folder") {
+              foldersVm.createFolder("New folder", selectedIds.toList())
+              exitSelection()
+            },
+          ),
+        modifier =
+          Modifier.align(Alignment.BottomCenter)
+            .windowInsetsPadding(
+              LocalPlayerAwareWindowInsets.current.only(
+                androidx.compose.foundation.layout.WindowInsetsSides.Bottom,
+              ),
+            ),
+      )
+    }
+  }
+  folderToRename?.let { folder ->
+    com.aria.music.ui.component.FolderNameDialog(
+      title = "Rename folder",
+      initialName = folder.name,
+      onDismiss = { folderToRename = null },
+      onDone = { name ->
+        foldersVm.renameFolder(folder.id, name)
+        folderToRename = null
+      },
+    )
+  }
+  folderToDelete?.let { folder ->
+    androidx.compose.material3.AlertDialog(
+      onDismissRequest = { folderToDelete = null },
+      title = { androidx.compose.material3.Text("Delete \"${folder.name}\"?") },
+      text = {
+        androidx.compose.material3.Text(
+          "Only the folder is removed. The playlists inside it go back to your library.",
+        )
+      },
+      confirmButton = {
+        androidx.compose.material3.TextButton(
+          onClick = {
+            foldersVm.deleteFolder(folder.id)
+            folderToDelete = null
+          },
+        ) {
+          androidx.compose.material3.Text(stringResource(R.string.delete))
+        }
+      },
+      dismissButton = {
+        androidx.compose.material3.TextButton(onClick = { folderToDelete = null }) {
+          androidx.compose.material3.Text(stringResource(android.R.string.cancel))
+        }
+      },
+    )
   }
 }

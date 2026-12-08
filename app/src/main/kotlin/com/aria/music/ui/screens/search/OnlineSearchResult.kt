@@ -392,27 +392,18 @@ fun OnlineSearchResult(
           modifier = Modifier.fillMaxWidth(),
         ) {
           if (searchFilter == null) {
-            // Spotify songs that YouTube already returned are left out.
-            val ytKeys =
-              searchSummary
-                ?.summaries
-                ?.flatMap { it.items }
-                ?.filterIsInstance<SongItem>()
-                ?.map { songKey(it.title, it.artists.firstOrNull()?.name.orEmpty()) }
-                ?.toSet()
-                .orEmpty()
+            // Spotify comes first. A YouTube song is only shown when Spotify did not return it.
             val spotifyShown =
               if (searchSource == "youtube") emptyList()
               else
-                viewModel.spotifyTracks
-                  .filter {
-                    searchSource == "spotify" ||
-                      songKey(it.name, it.artists.firstOrNull()?.name.orEmpty()) !in ytKeys
-                  }
-                  .distinctBy { songKey(it.name, it.artists.firstOrNull()?.name.orEmpty()) }
+                viewModel.spotifyTracks.distinctBy {
+                  songKey(it.name, it.artists.firstOrNull()?.name.orEmpty())
+                }
+            val spotifyKeys =
+              spotifyShown.map { songKey(it.name, it.artists.firstOrNull()?.name.orEmpty()) }.toSet()
             val summaries =
               if (searchSource == "spotify") emptyList() else searchSummary?.summaries.orEmpty()
-            if (searchSource == "spotify") {
+            if (searchSource != "youtube") {
               spotifyResultsSection(spotifyShown) { index ->
                 spotifyViewModel.playTracks(
                   title = query.text,
@@ -423,24 +414,21 @@ fun OnlineSearchResult(
                 )
               }
             }
-            summaries.forEachIndexed { sIndex, summary ->
-              item { NavigationTitle(summary.title) }
-
-              itemsIndexed(
-                items = summary.items,
-                key = { index, item -> "${summary.title}/${item.id}/$index" },
-              ) { index, item ->
-                ytItemContent(item, index, summary.items.size)
-              }
-              if (sIndex == minOf(1, summaries.lastIndex)) {
-                spotifyResultsSection(spotifyShown) { index ->
-                  spotifyViewModel.playTracks(
-                    title = query.text,
-                    tracks = spotifyShown,
-                    startIndex = index,
-                    onQueueReady = { playerConnection.playQueue(it) },
-                    onError = {},
-                  )
+            summaries.forEach { summary ->
+              val shownItems =
+                if (searchSource == "all")
+                  summary.items.filterNot {
+                    it is SongItem &&
+                      songKey(it.title, it.artists.firstOrNull()?.name.orEmpty()) in spotifyKeys
+                  }
+                else summary.items
+              if (shownItems.isNotEmpty()) {
+                item { NavigationTitle(summary.title) }
+                itemsIndexed(
+                  items = shownItems,
+                  key = { index, item -> "${summary.title}/${item.id}/$index" },
+                ) { index, item ->
+                  ytItemContent(item, index, shownItems.size)
                 }
               }
             }

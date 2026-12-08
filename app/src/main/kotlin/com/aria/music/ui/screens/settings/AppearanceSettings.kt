@@ -1536,6 +1536,17 @@ fun AppearanceSettings(
             },
             onClick = { onRotatingThumbnailChange(!rotatingThumbnail) },
           ),
+          Material3SettingsItem(
+            icon = painterResource(R.drawable.graphic_eq),
+            title = { Text("Disc artwork") },
+            description = { Text("Show the cover as a spinning record while a song plays") },
+            trailingContent = {
+              val (disc, setDisc) =
+                rememberPreference(com.aria.music.constants.DiscThumbnailKey, defaultValue = false)
+              Switch(checked = disc, onCheckedChange = setDisc)
+            },
+            onClick = {},
+          ),
           // Show comment button hidden
           Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.show_comment_button)),

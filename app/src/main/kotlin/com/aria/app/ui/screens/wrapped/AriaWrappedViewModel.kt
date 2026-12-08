@@ -194,7 +194,7 @@ constructor(
 
     viewModelScope.launch(Dispatchers.IO) {
       try {
-        val playlistName = "Your ${data.yearLabel} Wrapped"
+        val playlistName = "Your ${data.yearLabel} Top 100"
         val playlistEntity =
           PlaylistEntity(
             name = playlistName,
@@ -205,29 +205,30 @@ constructor(
         database.insert(playlistEntity)
         val playlistId = playlistEntity.id
 
-        val songsToInsert =
-          if (data.top5Songs.isNotEmpty()) {
-            database
-              .mostPlayedSongs(
-                fromTimeStamp =
-                  if (data.timeRange == WrappedTimeRange.ALL_TIME) 0L
-                  else {
-                    LocalDateTime.now()
-                      .withDayOfYear(1)
-                      .withHour(0)
-                      .withMinute(0)
-                      .toInstant(ZoneOffset.UTC)
-                      .toEpochMilli()
-                  },
-                limit = 50,
-              )
-              .first()
-              .ifEmpty { data.top5Songs }
-          } else {
-            emptyList()
+        val now = LocalDateTime.now()
+        val from =
+          when (data.timeRange) {
+            WrappedTimeRange.ALL_TIME -> 0L
+            WrappedTimeRange.LAST_YEAR ->
+              now.minusYears(1).withDayOfYear(1).withHour(0).withMinute(0)
+                .toInstant(ZoneOffset.UTC).toEpochMilli()
+            else ->
+              now.withDayOfYear(1).withHour(0).withMinute(0)
+                .toInstant(ZoneOffset.UTC).toEpochMilli()
           }
+        val to =
+          when (data.timeRange) {
+            WrappedTimeRange.LAST_YEAR ->
+              now.minusYears(1).withMonth(12).withDayOfMonth(31).withHour(23).withMinute(59)
+                .toInstant(ZoneOffset.UTC).toEpochMilli()
+            else -> now.toInstant(ZoneOffset.UTC).toEpochMilli()
+          }
+        val songsToInsert =
+          database.mostPlayedSongs(fromTimeStamp = from, limit = 100, toTimeStamp = to)
+            .first()
+            .ifEmpty { data.top5Songs }
 
-        songsToInsert.take(50).forEachIndexed { index, song ->
+        songsToInsert.take(100).forEachIndexed { index, song ->
           database.insert(
             PlaylistSongMap(playlistId = playlistId, songId = song.id, position = index),
           )

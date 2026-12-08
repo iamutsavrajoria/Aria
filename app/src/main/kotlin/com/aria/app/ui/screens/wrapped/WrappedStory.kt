@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -500,19 +501,67 @@ private fun StorySlide(index: Int, data: WrappedData, look: StoryLook) {
         }
       }
       else -> {
-        Spacer(Modifier.weight(1f))
-        Text("That was\n${data.yearLabel}", fontSize = 52.sp, fontWeight = FontWeight.Black, color = Color.White, lineHeight = 56.sp)
-        Spacer(Modifier.weight(1f))
-        StoryCard(Modifier.fillMaxWidth()) {
-          CardLabel("Recap")
-          Text("%,d minutes".format(minutes), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
-          Text(
-            "${data.topArtist?.title ?: "-"}  ·  ${data.topSong?.title ?: "-"}",
-            color = Color.White.copy(alpha = 0.8f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
+        Spacer(Modifier.height(8.dp))
+        Text("Your ${data.yearLabel},\nin one card", fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White, lineHeight = 34.sp)
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+          listOf(
+            "%,d".format(minutes) to "minutes",
+            "%,d".format(data.uniqueSongsCount) to "songs",
+            "%,d".format(data.uniqueArtistsCount) to "artists",
+          ).forEach { (v, l) ->
+            StoryCard(Modifier.weight(1f)) {
+              Text(v, fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White, maxLines = 1)
+              Text(l, fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f))
+            }
+          }
         }
+        Spacer(Modifier.height(10.dp))
+        StoryCard(Modifier.fillMaxWidth()) {
+          CardLabel("Top songs")
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            data.top5Songs.take(5).forEachIndexed { i, song ->
+              Column(Modifier.weight(1f)) {
+                AsyncImage(
+                  model = song.thumbnailUrl,
+                  contentDescription = null,
+                  contentScale = ContentScale.Crop,
+                  modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)),
+                )
+                Text("${i + 1} ${song.title}", fontSize = 11.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+              }
+            }
+          }
+        }
+        Spacer(Modifier.height(10.dp))
+        StoryCard(Modifier.fillMaxWidth()) {
+          CardLabel("Top artists")
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            data.top5Artists.take(5).forEach { artist ->
+              Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                AsyncImage(
+                  model = artist.thumbnailUrl,
+                  contentDescription = null,
+                  contentScale = ContentScale.Crop,
+                  modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape),
+                )
+                Text(artist.title, fontSize = 11.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+              }
+            }
+          }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+          StoryCard(Modifier.weight(1f)) {
+            Text("Your sound", fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f))
+            Text(data.dominantVibe, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+          }
+          StoryCard(Modifier.weight(1f)) {
+            Text("Top album", fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f))
+            Text(data.topAlbum?.title ?: "-", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+          }
+        }
+        Spacer(Modifier.weight(1f))
       }
     }
   }
