@@ -44,7 +44,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
-private const val SLIDE_COUNT = 9
+private const val SLIDE_COUNT = 7
 private const val SLIDE_DURATION_MS = 8500L
 
 private val Song?.artistsText: String
@@ -76,19 +76,19 @@ fun WrappedScreen(
   when (val state = uiState) {
     is WrappedUiState.Loading -> {
       Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF0A0A0E)),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center,
       ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
           CircularProgressIndicator(
-            color = Color(0xFF00F5D4),
+            color = MaterialTheme.colorScheme.primary,
             strokeWidth = 3.dp,
             modifier = Modifier.size(44.dp),
           )
           Spacer(modifier = Modifier.height(20.dp))
           Text(
             "Synthesizing your year in music…",
-            color = Color.White.copy(alpha = 0.85f),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
             style =
               MaterialTheme.typography.bodyLarge.copy(
                 fontWeight = FontWeight.Medium,
@@ -176,100 +176,20 @@ fun WrappedScreen(
         }
       }
 
-      // Authentic Spotify Wrapped Distinct Color Themes per slide
+      // One calm palette taken from the app theme (works with Dark, AMOLED, Light and Glass).
+      // Only the background shifts slightly from slide to slide; one accent colour is used.
+      val cs = MaterialTheme.colorScheme
+      val tintAmount = 0.10f + 0.03f * (currentSlide % 3)
       val currentTheme =
-        when (currentSlide) {
-          0 ->
-            SpotifySlideTheme(
-              background = Color(0xFF5925DC), // Electric Violet (John Mayer vibe)
-              headline = Color(0xFFFFFFFF),
-              label = Color(0xFF00F5D4), // Neon Mint
-              bodyText = Color(0xFFE9D5FF),
-              logoTint = Color(0xFFFFFFFF),
-              cardSurface = Color(0xFF4318B0),
-              progressColor = Color(0xFF00F5D4),
-            )
-          1 ->
-            SpotifySlideTheme(
-              background = Color(0xFFFFC700), // Punchy Sunny Yellow (Anne-Marie)
-              headline = Color(0xFF0A0A0A), // Deep Black
-              label = Color(0xFF1E293B),
-              bodyText = Color(0xFF1E293B),
-              logoTint = Color(0xFF0A0A0A),
-              cardSurface = Color(0xFFE5B300),
-              progressColor = Color(0xFF0A0A0A),
-            )
-          2 ->
-            SpotifySlideTheme(
-              background = Color(0xFF025940), // Forest Emerald Green
-              headline = Color(0xFF34D399), // Electric Mint
-              label = Color(0xFFA7F3D0),
-              bodyText = Color(0xFFE6FFFA),
-              logoTint = Color(0xFFFFFFFF),
-              cardSurface = Color(0xFF034431),
-              progressColor = Color(0xFF34D399),
-            )
-          3 ->
-            SpotifySlideTheme(
-              background = Color(0xFFE02424), // Fire Red / Crimson (Charlie Puth)
-              headline = Color(0xFFFFDF00), // Canary Yellow
-              label = Color(0xFFFFDF00),
-              bodyText = Color(0xFFFFFFFF),
-              logoTint = Color(0xFFFFDF00),
-              cardSurface = Color(0xFFB91C1C),
-              progressColor = Color(0xFFFFDF00),
-            )
-          4 ->
-            SpotifySlideTheme(
-              background = Color(0xFF1E40AF), // Royal Cobalt Blue
-              headline = Color(0xFFFFFFFF),
-              label = Color(0xFF38BDF8), // Sky Blue
-              bodyText = Color(0xFFDBEAFE),
-              logoTint = Color(0xFFFFFFFF),
-              cardSurface = Color(0xFF1E3A8A),
-              progressColor = Color(0xFF38BDF8),
-            )
-          5 ->
-            SpotifySlideTheme(
-              background = Color(0xFF4C1D95), // Deep Violet / Indigo (John Mayer)
-              headline = Color(0xFF00F5D4), // Neon Mint / Cyan
-              label = Color(0xFF00F5D4),
-              bodyText = Color(0xFFF3E8FF),
-              logoTint = Color(0xFF00F5D4),
-              cardSurface = Color(0xFF3B0764),
-              progressColor = Color(0xFF00F5D4),
-            )
-          6 ->
-            SpotifySlideTheme(
-              background = Color(0xFFEA580C), // Warm Sunset Tangerine (Kehlani)
-              headline = Color(0xFFFFFBEB), // Warm Cream
-              label = Color(0xFFFEF3C7),
-              bodyText = Color(0xFFFFEDD5),
-              logoTint = Color(0xFFFFFBEB),
-              cardSurface = Color(0xFFC2410C),
-              progressColor = Color(0xFFFFFBEB),
-            )
-          7 ->
-            SpotifySlideTheme(
-              background = Color(0xFF701A75), // Deep Plum Magenta
-              headline = Color(0xFFA3E635), // Acid Lime
-              label = Color(0xFFA3E635),
-              bodyText = Color(0xFFFDF4FF),
-              logoTint = Color(0xFFA3E635),
-              cardSurface = Color(0xFF4A044E),
-              progressColor = Color(0xFFA3E635),
-            )
-          else ->
-            SpotifySlideTheme(
-              background = selectedPosterTheme.composeBg,
-              headline = selectedPosterTheme.composeHeadline,
-              label = selectedPosterTheme.composeAccent,
-              bodyText = selectedPosterTheme.composeSecondary,
-              logoTint = selectedPosterTheme.composeHeadline,
-              cardSurface = selectedPosterTheme.composeBg,
-              progressColor = selectedPosterTheme.composeAccent,
-            )
-        }
+        SpotifySlideTheme(
+          background = androidx.compose.ui.graphics.lerp(cs.surface, cs.primary, tintAmount),
+          headline = cs.onSurface,
+          label = cs.primary,
+          bodyText = cs.onSurfaceVariant,
+          logoTint = cs.onSurface,
+          cardSurface = cs.surfaceContainerHigh,
+          progressColor = cs.primary,
+        )
 
       val animatedBgColor by
         animateColorAsState(
@@ -493,26 +413,11 @@ fun WrappedScreen(
                     slideProgress = 0f
                   }
                 1 -> MinutesSlideSpotify(data, currentTheme)
-                2 -> ExplorationSlideSpotify(data, currentTheme)
-                3 ->
-                  TopSongSlideSpotify(
-                    song = data.topSong,
-                    data = data,
-                    theme = currentTheme,
-                    isPlaybackPlaying = isPlaybackPlaying,
-                    onTogglePlay = {
-                      if (isPlaybackPlaying) {
-                        playerConnection?.pause()
-                      } else {
-                        playerConnection?.play()
-                      }
-                    },
-                  )
-                4 -> Top5SongsSlideSpotify(data, currentTheme)
-                5 -> TopArtistSlideSpotify(data, currentTheme)
-                6 -> Top5ArtistsSlideSpotify(data, currentTheme)
-                7 -> MusicalPersonaSlideSpotify(data, currentTheme)
-                8 ->
+                2 -> Top5SongsSlideSpotify(data, currentTheme)
+                3 -> Top5ArtistsSlideSpotify(data, currentTheme)
+                4 -> DiscoverySlide(data, currentTheme)
+                5 -> MusicalPersonaSlideSpotify(data, currentTheme)
+                6 ->
                   RecapSlideSpotify(
                     data = data,
                     theme = currentTheme,
@@ -1448,9 +1353,8 @@ private fun MusicalPersonaSlideSpotify(
     // Persona Trait Tags & Radar
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SpotifyTraitTag("✦ Genre Defier", theme)
-        SpotifyTraitTag("✦ Deep Cuts", theme)
-        SpotifyTraitTag("✦ High Replay", theme)
+        SpotifyTraitTag("✦ ${data.uniqueArtistsCount} artists", theme)
+        SpotifyTraitTag("✦ ${data.uniqueSongsCount} songs", theme)
       }
 
       Text(
@@ -1469,14 +1373,20 @@ private fun MusicalPersonaSlideSpotify(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        SpotifyRadarMeter("Exploration", 0.98f, theme)
-        SpotifyRadarMeter("Diversity", 0.92f, theme)
-        SpotifyRadarMeter("Loyalty", 0.85f, theme)
+        val perArtist =
+          if (data.uniqueArtistsCount > 0) data.uniqueSongsCount.toFloat() / data.uniqueArtistsCount
+          else 0f
+        val perDay = data.totalMinutes / 365f
+        BigStat("%.1f".format(perArtist), "songs per artist", theme)
+        if (data.timeRange != WrappedTimeRange.ALL_TIME) {
+          BigStat("%.0f".format(perDay), "minutes a day on average", theme)
+        }
+        BigStat("${data.uniqueAlbumsCount}", "albums explored", theme)
       }
     }
 
     Text(
-      text = "Your listening fingerprint was completely unique.",
+      text = "Based on what you played in Aria in ${data.yearLabel}.",
       style =
         MaterialTheme.typography.bodySmall.copy(
           fontSize = 13.sp,
@@ -1539,8 +1449,8 @@ private fun RecapSlideSpotify(
         modifier =
           Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(Color.White.copy(alpha = 0.10f))
-            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(24.dp))
+            .background(theme.headline.copy(alpha = 0.10f))
+            .border(1.dp, theme.headline.copy(alpha = 0.16f), RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp, vertical = 12.dp),
       ) {
         Column(Modifier.weight(1f)) {
@@ -1566,7 +1476,7 @@ private fun RecapSlideSpotify(
             color = theme.label,
             modifier =
               Modifier.clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.12f))
+                .background(theme.headline.copy(alpha = 0.12f))
                 .padding(horizontal = 10.dp, vertical = 4.dp),
           )
           Spacer(Modifier.height(6.dp))
@@ -1584,8 +1494,8 @@ private fun RecapSlideSpotify(
         modifier =
           Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(Color.White.copy(alpha = 0.10f))
-            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(24.dp))
+            .background(theme.headline.copy(alpha = 0.10f))
+            .border(1.dp, theme.headline.copy(alpha = 0.16f), RoundedCornerShape(24.dp))
             .padding(14.dp),
       ) {
         Text(
@@ -1609,7 +1519,7 @@ private fun RecapSlideSpotify(
               modifier =
                 Modifier.size(38.dp)
                   .clip(RoundedCornerShape(10.dp))
-                  .background(Color.White.copy(alpha = 0.12f)),
+                  .background(theme.headline.copy(alpha = 0.12f)),
             ) {
               if (!song.thumbnailUrl.isNullOrBlank()) {
                 AsyncImage(
@@ -1647,15 +1557,15 @@ private fun RecapSlideSpotify(
         modifier =
           Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(Color.White.copy(alpha = 0.10f))
-            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(24.dp))
+            .background(theme.headline.copy(alpha = 0.10f))
+            .border(1.dp, theme.headline.copy(alpha = 0.16f), RoundedCornerShape(24.dp))
             .padding(vertical = 12.dp, horizontal = 8.dp),
       ) {
         data.top5Artists.take(5).forEach { artist ->
           Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
             Box(
               modifier =
-                Modifier.size(46.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)),
+                Modifier.size(46.dp).clip(CircleShape).background(theme.headline.copy(alpha = 0.12f)),
             ) {
               if (!artist.thumbnailUrl.isNullOrBlank()) {
                 AsyncImage(
@@ -1700,7 +1610,7 @@ private fun RecapSlideSpotify(
               fontSize = 7.5.sp,
               letterSpacing = 1.sp,
             ),
-          color = Color.White.copy(alpha = 0.5f),
+          color = theme.headline.copy(alpha = 0.5f),
           modifier = Modifier.padding(end = 6.dp),
         )
         WrappedPosterTheme.entries.forEach { pTheme ->
@@ -1712,8 +1622,8 @@ private fun RecapSlideSpotify(
                 .clip(CircleShape)
                 .background(pTheme.composeBg)
                 .then(
-                  if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
-                  else Modifier.border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape),
+                  if (isSelected) Modifier.border(2.dp, theme.headline, CircleShape)
+                  else Modifier.border(1.dp, theme.headline.copy(alpha = 0.3f), CircleShape),
                 )
                 .clickable { onSelectPosterTheme(pTheme) },
             contentAlignment = Alignment.Center,
@@ -1754,22 +1664,22 @@ private fun RecapSlideSpotify(
       OutlinedButton(
         onClick = onSavePlaylist,
         shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+        border = BorderStroke(1.dp, theme.headline.copy(alpha = 0.35f)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = theme.headline),
         modifier = Modifier.fillMaxWidth().height(42.dp),
       ) {
         Icon(
           painter = painterResource(if (isSaved) R.drawable.check else R.drawable.playlist_add),
           contentDescription = null,
           modifier = Modifier.size(15.dp),
-          tint = if (isSaved) theme.label else Color.White,
+          tint = if (isSaved) theme.label else theme.headline,
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
           if (isSaving) "Saving Playlist…"
           else if (isSaved) "Saved to Library" else "Save Wrapped Playlist",
           style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-          color = Color.White,
+          color = theme.headline,
         )
       }
 
@@ -1782,13 +1692,13 @@ private fun RecapSlideSpotify(
         Icon(
           painter = painterResource(R.drawable.replay),
           contentDescription = null,
-          tint = Color.White.copy(alpha = 0.7f),
+          tint = theme.headline.copy(alpha = 0.7f),
           modifier = Modifier.size(13.dp),
         )
         Spacer(modifier = Modifier.width(5.dp))
         Text(
           "Replay Experience",
-          color = Color.White.copy(alpha = 0.7f),
+          color = theme.headline.copy(alpha = 0.7f),
           style = MaterialTheme.typography.labelMedium,
         )
       }
@@ -2029,5 +1939,76 @@ private fun InsufficientDataView(
         )
       }
     }
+  }
+}
+
+
+// -------------------------------------------------------------
+// DISCOVERY: real counts from your listening history
+// -------------------------------------------------------------
+@Composable
+private fun DiscoverySlide(
+  data: WrappedData,
+  theme: SpotifySlideTheme,
+) {
+  Column(
+    modifier = Modifier.fillMaxSize(),
+    verticalArrangement = Arrangement.SpaceBetween,
+  ) {
+    Column {
+      Text(
+        text = "DISCOVERY",
+        style =
+          MaterialTheme.typography.labelMedium.copy(
+            fontWeight = FontWeight.Black,
+            letterSpacing = 2.sp,
+            fontSize = 13.sp,
+          ),
+        color = theme.label,
+      )
+      Spacer(modifier = Modifier.height(10.dp))
+      Text(
+        text = "You explored this much",
+        style =
+          MaterialTheme.typography.displaySmall.copy(
+            fontWeight = FontWeight.Black,
+            fontSize = 36.sp,
+            lineHeight = 40.sp,
+          ),
+        color = theme.headline,
+      )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+      BigStat("${data.uniqueSongsCount}", "different songs", theme)
+      BigStat("${data.uniqueArtistsCount}", "different artists", theme)
+      BigStat("${data.uniqueAlbumsCount}", "different albums", theme)
+    }
+    Text(
+      text = "Counted from your own play history.",
+      style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+      color = theme.bodyText,
+    )
+  }
+}
+
+
+@Composable
+private fun BigStat(value: String, label: String, theme: SpotifySlideTheme) {
+  Column {
+    Text(
+      text = value,
+      style =
+        MaterialTheme.typography.displayMedium.copy(
+          fontWeight = FontWeight.Black,
+          fontSize = 52.sp,
+          letterSpacing = (-1.5).sp,
+        ),
+      color = theme.headline,
+    )
+    Text(
+      text = label,
+      style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
+      color = theme.label,
+    )
   }
 }
