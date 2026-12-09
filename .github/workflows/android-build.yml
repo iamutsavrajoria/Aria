@@ -100,18 +100,11 @@ jobs:
         PREV=$(git describe --tags --abbrev=0 2>/dev/null || true)
         if [ -n "$PREV" ]; then RANGE="$PREV..HEAD"; else RANGE="HEAD"; fi
         APK=$(ls dist/*.apk | head -1)
-        SHA=$(sha256sum "$APK" | cut -d' ' -f1)
         {
           echo "## What's new"
           echo
           # Commit bodies hold the user-facing bullet points; fall back to subjects.
           BODY=$(git log --no-merges --pretty='%b' $RANGE 2>/dev/null | grep -E '^\s*- ' | grep -viE 'dependabot|co-authored|claude-session' | sed -E 's/^\s*//' | head -40)
           if [ -n "$BODY" ]; then echo "$BODY"; else git log --no-merges --pretty='- %s' $RANGE | grep -vi dependabot | head -30; fi
-          echo
-          echo "<details><summary>SHA-256</summary>"
-          echo
-          echo "\`$SHA\`"
-          echo
-          echo "</details>"
         } > notes.md
         gh release create "$TAG" dist/*.apk --title "Aria ${ARIA_VERSION}" --notes-file notes.md --latest

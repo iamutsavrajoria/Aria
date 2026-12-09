@@ -40,7 +40,6 @@ import com.aria.music.utils.rememberPreference
 fun HomeLayoutScreen(navController: NavController) {
   val (raw, setRaw) = rememberPreference(HomeLayoutKey, "")
   val entries = HomeLayout.parse(raw)
-  val (source, setSource) = rememberPreference(com.aria.music.constants.HomeSourceKey, "all")
   val save: (List<HomeLayout.Entry>) -> Unit = { setRaw(HomeLayout.encode(it)) }
 
   Scaffold(
@@ -64,17 +63,10 @@ fun HomeLayoutScreen(navController: NavController) {
       item {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(
-            "Home shows only what you switch on, in the order you set. Nothing is shuffled.",
+            "Switch each section on or off, per source. Nothing is shuffled; presets set every source at once.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
-          Text("Show music from", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("all" to "Spotify + YouTube", "spotify" to "Spotify only", "youtube" to "YouTube only")
-              .forEach { (id, label) ->
-                FilterChip(selected = source == id, onClick = { setSource(id) }, label = { Text(label) })
-              }
-          }
           Text("Presets", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HomeLayout.Preset.entries.forEach { p ->
@@ -87,48 +79,57 @@ fun HomeLayoutScreen(navController: NavController) {
           }
         }
       }
-      itemsIndexed(entries, key = { _, e -> e.id }) { index, entry ->
-        val group = HomeLayout.groups.first { it.id == entry.id }
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          modifier =
-            Modifier.fillMaxWidth()
-              .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp))
-              .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-        ) {
-          Column(Modifier.weight(1f)) {
-            Text(group.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            if (group.hint.isNotBlank()) {
-              Text(
-                group.hint,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          }
-          IconButton(
-            enabled = index > 0,
-            onClick = {
-              save(entries.toMutableList().also { it.add(index - 1, it.removeAt(index)) })
-            },
-          ) {
-            Icon(painterResource(R.drawable.expand_less), contentDescription = "Move up")
-          }
-          IconButton(
-            enabled = index < entries.lastIndex,
-            onClick = {
-              save(entries.toMutableList().also { it.add(index + 1, it.removeAt(index)) })
-            },
-          ) {
-            Icon(painterResource(R.drawable.expand_more), contentDescription = "Move down")
-          }
-          Switch(
-            checked = entry.enabled,
-            onCheckedChange = { on ->
-              save(entries.map { if (it.id == entry.id) it.copy(enabled = on) else it })
-            },
+      HomeLayout.sources.forEach { (srcId, srcTitle) ->
+        item(key = "h_$srcId") {
+          Text(
+            srcTitle,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 12.dp),
           )
-          androidx.compose.foundation.layout.Spacer(Modifier.padding(end = 8.dp))
+        }
+        val mine = entries.filter { e -> HomeLayout.groups.first { it.id == e.id }.source == srcId }
+        itemsIndexed(mine, key = { _, e -> e.id }) { index, entry ->
+          val group = HomeLayout.groups.first { it.id == entry.id }
+          fun move(delta: Int) {
+            val target = mine[index + delta]
+            val list = entries.toMutableList()
+            val from = list.indexOfFirst { it.id == entry.id }
+            val to = list.indexOfFirst { it.id == target.id }
+            list.add(to, list.removeAt(from))
+            save(list)
+          }
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+              Modifier.fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp))
+                .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+          ) {
+            Column(Modifier.weight(1f)) {
+              Text(group.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+              if (group.hint.isNotBlank()) {
+                Text(
+                  group.hint,
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
+            IconButton(enabled = index > 0, onClick = { move(-1) }) {
+              Icon(painterResource(R.drawable.expand_less), contentDescription = "Move up")
+            }
+            IconButton(enabled = index < mine.lastIndex, onClick = { move(1) }) {
+              Icon(painterResource(R.drawable.expand_more), contentDescription = "Move down")
+            }
+            Switch(
+              checked = entry.enabled,
+              onCheckedChange = { on ->
+                save(entries.map { if (it.id == entry.id) it.copy(enabled = on) else it })
+              },
+            )
+            androidx.compose.foundation.layout.Spacer(Modifier.padding(end = 8.dp))
+          }
         }
       }
     }

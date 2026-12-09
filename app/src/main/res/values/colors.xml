@@ -27,4 +27,7 @@
     <color name="legacy_pixel_background">#000000</color>
     <color name="new_pixel_background">#fa321e</color>
     <color name="tamil_naidu_background">#faf0dc</color>
+    <color name="widget_glass_top">#E6FFFFFF</color>
+    <color name="widget_glass_bottom">#CCEDEBF4</color>
+    <color name="widget_glass_stroke">#99FFFFFF</color>
 </resources>

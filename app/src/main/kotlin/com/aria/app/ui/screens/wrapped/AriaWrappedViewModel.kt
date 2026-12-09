@@ -8,7 +8,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import com.aria.music.db.MusicDatabase
 import com.aria.music.db.entities.PlaylistEntity
 import com.aria.music.db.entities.PlaylistSongMap
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.YearMonth
 import java.time.ZoneOffset
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -39,68 +41,94 @@ constructor(
   private val _playlistSaved = MutableStateFlow(false)
   val playlistSaved: StateFlow<Boolean> = _playlistSaved.asStateFlow()
 
+  private val prefs by lazy { context.getSharedPreferences("aria_wrapped", Context.MODE_PRIVATE) }
+  private var currentPeriod: WrappedPeriod? = null
+
   init {
-    loadWrappedData(WrappedTimeRange.THIS_YEAR)
+    decide()
   }
 
-  fun setTimeRange(range: WrappedTimeRange) {
-    if (_selectedRange.value == range) return
-    _selectedRange.value = range
-    loadWrappedData(range)
+  private fun ms(d: LocalDateTime) = d.toInstant(ZoneOffset.UTC).toEpochMilli()
+
+  private fun monthPeriod(ym: YearMonth, open: Boolean) =
+    WrappedPeriod(
+      key = "M-$ym",
+      label =
+        "${ym.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)} ${ym.year}",
+      range = WrappedTimeRange.MONTHLY,
+      from = ms(ym.atDay(1).atStartOfDay()),
+      to = ms(ym.atEndOfMonth().atTime(23, 59, 59)),
+      open = open,
+    )
+
+  private fun yearPeriod(y: Int, open: Boolean) =
+    WrappedPeriod(
+      key = "Y-$y",
+      label = y.toString(),
+      range = WrappedTimeRange.YEARLY,
+      from = ms(LocalDate.of(y, 1, 1).atStartOfDay()),
+      to = ms(LocalDate.of(y, 12, 31).atTime(23, 59, 59)),
+      open = open,
+    )
+
+  /**
+   * Monthly Wrapped can be made on days 1-5 of the next month, yearly Wrapped during January.
+   * One that was already made stays viewable after its window closes.
+   */
+  private fun decide() {
+    val today = LocalDate.now()
+    val list = mutableListOf<WrappedPeriod>()
+    if (today.dayOfMonth <= 5) list += monthPeriod(YearMonth.from(today).minusMonths(1), true)
+    if (today.monthValue == 1) list += yearPeriod(today.year - 1, true)
+    val made = prefs.getStringSet("made", emptySet()).orEmpty()
+    made.forEach { k ->
+      if (list.none { it.key == k }) {
+        runCatching {
+          if (k.startsWith("M-")) list += monthPeriod(YearMonth.parse(k.removePrefix("M-")), false)
+          else if (k.startsWith("Y-")) list += yearPeriod(k.removePrefix("Y-").toInt(), false)
+        }
+      }
+    }
+    val sorted = list.sortedByDescending { it.from }
+    when {
+      sorted.isEmpty() -> {
+        val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.ENGLISH)
+        _uiState.value =
+          WrappedUiState.Closed(
+            monthlyOpens = today.withDayOfMonth(1).plusMonths(1).format(fmt),
+            yearlyOpens = LocalDate.of(today.year + 1, 1, 1).format(fmt),
+          )
+      }
+      sorted.size == 1 -> loadPeriod(sorted.first())
+      else -> _uiState.value = WrappedUiState.Choose(sorted)
+    }
   }
 
-  fun loadWrappedData(range: WrappedTimeRange) {
+  fun choose(period: WrappedPeriod) = loadPeriod(period)
+
+  /** Kept for the legacy screen; the period is now decided by the date. */
+  fun setTimeRange(range: WrappedTimeRange) = Unit
+
+  fun loadPeriod(period: WrappedPeriod) {
+    currentPeriod = period
+    if (period.open) {
+      prefs.edit().putStringSet("made", (prefs.getStringSet("made", emptySet()).orEmpty() + period.key)).apply()
+    }
+    loadWrappedData(period.range, period.from, period.to, period.label)
+  }
+
+  fun loadWrappedData(range: WrappedTimeRange) = Unit
+
+  private fun loadWrappedData(range: WrappedTimeRange, fromTimeStamp: Long, toTimeStamp: Long, yearLabel: String) {
     viewModelScope.launch(Dispatchers.IO) {
       _uiState.value = WrappedUiState.Loading
-
-      val now = LocalDateTime.now()
-      val (fromTimeStamp, toTimeStamp, yearLabel) =
-        when (range) {
-          WrappedTimeRange.THIS_YEAR -> {
-            val startOfYear = now.withDayOfYear(1).withHour(0).withMinute(0).withSecond(0)
-            Triple(
-              startOfYear.toInstant(ZoneOffset.UTC).toEpochMilli(),
-              now.toInstant(ZoneOffset.UTC).toEpochMilli(),
-              now.year.toString(),
-            )
-          }
-          WrappedTimeRange.LAST_YEAR -> {
-            val lastYear = now.minusYears(1)
-            val startOfYear = lastYear.withDayOfYear(1).withHour(0).withMinute(0).withSecond(0)
-            val endOfYear =
-              lastYear.withMonth(12).withDayOfMonth(31).withHour(23).withMinute(59).withSecond(59)
-            Triple(
-              startOfYear.toInstant(ZoneOffset.UTC).toEpochMilli(),
-              endOfYear.toInstant(ZoneOffset.UTC).toEpochMilli(),
-              lastYear.year.toString(),
-            )
-          }
-          WrappedTimeRange.ALL_TIME -> {
-            Triple(
-              0L,
-              now.toInstant(ZoneOffset.UTC).toEpochMilli(),
-              "All-Time",
-            )
-          }
-        }
+      _selectedRange.value = range
 
       val uniqueSongsCount = database.getUniqueSongCountInRange(fromTimeStamp, toTimeStamp).first()
 
-      // If user doesn't have enough data for the selected period, check all time as fallback
-      // recommendation
       if (uniqueSongsCount < 3) {
-        val allTimeSongs = database.getUniqueSongCountInRange(0L, Long.MAX_VALUE).first()
-        if (range != WrappedTimeRange.ALL_TIME && allTimeSongs >= 3) {
-          // Auto fallback to All Time if current year has insufficient listens
-          _selectedRange.value = WrappedTimeRange.ALL_TIME
-          loadWrappedData(WrappedTimeRange.ALL_TIME)
-          return@launch
-        }
         _uiState.value =
-          WrappedUiState.InsufficientData(
-            songsPlayed = uniqueSongsCount,
-            minSongsRequired = 3,
-          )
+          WrappedUiState.InsufficientData(songsPlayed = uniqueSongsCount, minSongsRequired = 3)
         return@launch
       }
 
@@ -194,35 +222,22 @@ constructor(
 
     viewModelScope.launch(Dispatchers.IO) {
       try {
-        val playlistName = "Your ${data.yearLabel} Top 100"
+        val playlistName = "Wrapped ${data.yearLabel}"
+        val period = currentPeriod
+        val coverFile = WrappedCover.create(context, data.yearLabel)
         val playlistEntity =
           PlaylistEntity(
             name = playlistName,
             bookmarkedAt = LocalDateTime.now(),
             isLocal = true,
             isEditable = true,
+            thumbnailUrl = coverFile?.let { "file://" + it.absolutePath },
           )
         database.insert(playlistEntity)
         val playlistId = playlistEntity.id
 
-        val now = LocalDateTime.now()
-        val from =
-          when (data.timeRange) {
-            WrappedTimeRange.ALL_TIME -> 0L
-            WrappedTimeRange.LAST_YEAR ->
-              now.minusYears(1).withDayOfYear(1).withHour(0).withMinute(0)
-                .toInstant(ZoneOffset.UTC).toEpochMilli()
-            else ->
-              now.withDayOfYear(1).withHour(0).withMinute(0)
-                .toInstant(ZoneOffset.UTC).toEpochMilli()
-          }
-        val to =
-          when (data.timeRange) {
-            WrappedTimeRange.LAST_YEAR ->
-              now.minusYears(1).withMonth(12).withDayOfMonth(31).withHour(23).withMinute(59)
-                .toInstant(ZoneOffset.UTC).toEpochMilli()
-            else -> now.toInstant(ZoneOffset.UTC).toEpochMilli()
-          }
+        val from = period?.from ?: 0L
+        val to = period?.to ?: Long.MAX_VALUE
         val songsToInsert =
           database.mostPlayedSongs(fromTimeStamp = from, limit = 100, toTimeStamp = to)
             .first()

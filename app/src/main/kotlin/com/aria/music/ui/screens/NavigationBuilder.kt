@@ -255,7 +255,7 @@ fun NavGraphBuilder.navigationBuilder(
   }
 
   composable(
-    route = "genre_mix/{title}?query={query}&yt={yt}&src={src}",
+    route = "genre_mix/{title}?query={query}&yt={yt}&src={src}&cat={cat}",
     arguments =
       listOf(
         navArgument("title") { type = NavType.StringType },
@@ -271,6 +271,10 @@ fun NavGraphBuilder.navigationBuilder(
           type = NavType.StringType
           defaultValue = "both"
         },
+        navArgument("cat") {
+          type = NavType.StringType
+          defaultValue = ""
+        },
       ),
   ) { backStackEntry ->
     val gTitle = backStackEntry.arguments?.getString("title") ?: return@composable
@@ -280,6 +284,7 @@ fun NavGraphBuilder.navigationBuilder(
       query = backStackEntry.arguments?.getString("query").orEmpty().ifBlank { gTitle },
       youtubeRoute = backStackEntry.arguments?.getString("yt").orEmpty(),
       src = backStackEntry.arguments?.getString("src").orEmpty().ifBlank { "both" },
+      category = backStackEntry.arguments?.getString("cat").orEmpty(),
     )
   }
 

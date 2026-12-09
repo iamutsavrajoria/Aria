@@ -75,6 +75,7 @@ private fun LegacyWrappedScreen(
   val playerConnection = LocalPlayerConnection.current
 
   when (val state = uiState) {
+    is WrappedUiState.Closed, is WrappedUiState.Choose -> Unit
     is WrappedUiState.Loading -> {
       Box(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),

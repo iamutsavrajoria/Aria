@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -75,8 +76,8 @@ import kotlinx.coroutines.launch
 
 private enum class LibrarySourceTab {
   IN_APP,
-  YOUTUBE,
   SPOTIFY,
+  YOUTUBE,
 }
 
 @Composable
@@ -187,8 +188,9 @@ fun LibraryScreen(navController: NavController) {
         val (viewTypeSetting, setViewTypeSetting) =
           rememberEnumPreference(AlbumViewTypeKey, LibraryViewType.GRID)
         Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
         LibrarySourceTabs(
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.widthIn(max = 340.dp),
           selectedTab = selectedSourceTab,
           indicatorFraction = pagerState.currentPage + pagerState.currentPageOffsetFraction,
           onSelectTab = { tab ->
@@ -198,7 +200,9 @@ fun LibraryScreen(navController: NavController) {
             }
           },
         )
+        }
         androidx.compose.material3.IconButton(
+          modifier = Modifier.size(40.dp),
           onClick = {
             setViewTypeSetting(
               if (viewTypeSetting == LibraryViewType.GRID) LibraryViewType.LIST
@@ -213,6 +217,7 @@ fun LibraryScreen(navController: NavController) {
                 else R.drawable.grid_view,
               ),
             contentDescription = "Switch between list and grid",
+            modifier = Modifier.size(20.dp),
           )
         }
         }
@@ -578,17 +583,17 @@ private fun LibrarySourceTabs(
             modifier = Modifier.weight(1f).fillMaxHeight(),
           )
           LibrarySourceTabItem(
-            label = "YouTube",
-            icon = painterResource(R.drawable.play),
+            label = stringResource(R.string.filter_spotify),
+            icon = painterResource(R.drawable.ic_spotify),
             selectionFraction = (1f - abs(clampedFraction - 1f)).coerceIn(0f, 1f),
-            onClick = { onSelectTab(LibrarySourceTab.YOUTUBE) },
+            onClick = { onSelectTab(LibrarySourceTab.SPOTIFY) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
           )
           LibrarySourceTabItem(
-            label = stringResource(R.string.filter_spotify),
-            icon = painterResource(R.drawable.ic_spotify),
+            label = "YouTube",
+            icon = painterResource(R.drawable.play),
             selectionFraction = (1f - abs(clampedFraction - 2f)).coerceIn(0f, 1f),
-            onClick = { onSelectTab(LibrarySourceTab.SPOTIFY) },
+            onClick = { onSelectTab(LibrarySourceTab.YOUTUBE) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
           )
         }

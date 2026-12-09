@@ -115,10 +115,27 @@ fun WrappedScreen(
         CircularProgressIndicator(color = storyLooks[0].accent)
       }
     }
+    is WrappedUiState.Closed ->
+      WrappedInfoView(
+        title = "Wrapped isn't open right now",
+        lines =
+          listOf(
+            "Monthly Wrapped opens on ${state.monthlyOpens} and stays open for 5 days.",
+            "Yearly Wrapped opens on ${state.yearlyOpens} and stays open for the whole of January.",
+            "Ones you already made stay here to view and share.",
+          ),
+        onBack = { navController.navigateUp() },
+      )
+    is WrappedUiState.Choose ->
+      WrappedChooseView(
+        options = state.options,
+        onPick = { viewModel.choose(it) },
+        onBack = { navController.navigateUp() },
+      )
     is WrappedUiState.InsufficientData ->
       InsufficientDataView(
         state = state,
-        onTryAllTime = { viewModel.setTimeRange(WrappedTimeRange.ALL_TIME) },
+        onTryAllTime = { navController.navigateUp() },
         onBack = { navController.navigateUp() },
       )
     is WrappedUiState.Ready -> {
@@ -242,11 +259,10 @@ fun WrappedScreen(
             Button(
               onClick = {
                 scope.launch {
-                  WrappedShareHelper.shareWrappedSummary(
-                    context,
-                    data,
-                    posterTheme = WrappedPosterTheme.VIOLET_MINT,
-                  )
+                  runCatching { shareRecapImage(context, data) }
+                    .onFailure {
+                      Toast.makeText(context, "Couldn't create the image", Toast.LENGTH_SHORT).show()
+                    }
                 }
               },
               colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
@@ -268,7 +284,7 @@ fun WrappedScreen(
                   viewModel.createWrappedPlaylist(data) { ok ->
                     Toast.makeText(
                         context,
-                        if (ok) "Saved to your library" else "Couldn't create the playlist",
+                        if (ok) "Saved as Wrapped ${data.yearLabel}. Use its menu > Sync to send it to YouTube Music." else "Couldn't create the playlist",
                         Toast.LENGTH_SHORT,
                       )
                       .show()
@@ -278,7 +294,7 @@ fun WrappedScreen(
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
                 modifier = Modifier.weight(1f).height(52.dp),
               ) {
-                Text(if (saved) "Saved" else "Save playlist", fontWeight = FontWeight.Bold)
+                Text(if (saved) "Saved" else "Save Playlist", fontWeight = FontWeight.Bold)
               }
             }
           }
@@ -500,69 +516,202 @@ private fun StorySlide(index: Int, data: WrappedData, look: StoryLook) {
           Text("Based on what you played in Aria in ${data.yearLabel}.", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
         }
       }
-      else -> {
-        Spacer(Modifier.height(8.dp))
-        Text("Your ${data.yearLabel},\nin one card", fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White, lineHeight = 34.sp)
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-          listOf(
-            "%,d".format(minutes) to "minutes",
-            "%,d".format(data.uniqueSongsCount) to "songs",
-            "%,d".format(data.uniqueArtistsCount) to "artists",
-          ).forEach { (v, l) ->
-            StoryCard(Modifier.weight(1f)) {
-              Text(v, fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White, maxLines = 1)
-              Text(l, fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f))
-            }
+      else -> RecapSlide(data, look)
+    }
+  }
+}
+
+@Composable
+private fun RecapSlide(data: WrappedData, look: StoryLook) {
+  Column(Modifier.fillMaxSize()) {
+    Spacer(Modifier.height(4.dp))
+    Text(
+      "${data.yearLabel}, in one card",
+      fontSize = 26.sp,
+      fontWeight = FontWeight.Black,
+      color = Color.White,
+      lineHeight = 30.sp,
+    )
+    Spacer(Modifier.height(10.dp))
+    StoryCard(Modifier.fillMaxWidth()) {
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        listOf(
+          "%,d".format(data.totalMinutes) to "minutes",
+          "%,d".format(data.uniqueSongsCount) to "songs",
+          "%,d".format(data.uniqueArtistsCount) to "artists",
+          "%,d".format(data.uniqueAlbumsCount) to "albums",
+        ).forEach { (v, l) ->
+          Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(v, fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White, maxLines = 1)
+            Text(l, fontSize = 11.sp, color = Color.White.copy(alpha = 0.8f))
           }
         }
-        Spacer(Modifier.height(10.dp))
-        StoryCard(Modifier.fillMaxWidth()) {
-          CardLabel("Top songs")
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            data.top5Songs.take(5).forEachIndexed { i, song ->
-              Column(Modifier.weight(1f)) {
-                AsyncImage(
-                  model = song.thumbnailUrl,
-                  contentDescription = null,
-                  contentScale = ContentScale.Crop,
-                  modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)),
-                )
-                Text("${i + 1} ${song.title}", fontSize = 11.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-              }
-            }
-          }
-        }
-        Spacer(Modifier.height(10.dp))
-        StoryCard(Modifier.fillMaxWidth()) {
-          CardLabel("Top artists")
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            data.top5Artists.take(5).forEach { artist ->
-              Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                AsyncImage(
-                  model = artist.thumbnailUrl,
-                  contentDescription = null,
-                  contentScale = ContentScale.Crop,
-                  modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape),
-                )
-                Text(artist.title, fontSize = 11.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-              }
-            }
-          }
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-          StoryCard(Modifier.weight(1f)) {
-            Text("Your sound", fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f))
-            Text(data.dominantVibe, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-          }
-          StoryCard(Modifier.weight(1f)) {
-            Text("Top album", fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f))
-            Text(data.topAlbum?.title ?: "-", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-          }
-        }
-        Spacer(Modifier.weight(1f))
       }
     }
+    Spacer(Modifier.height(8.dp))
+    StoryCard(Modifier.fillMaxWidth()) {
+      CardLabel("Top songs")
+      data.top5Songs.take(5).forEachIndexed { i, song ->
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+          Text("${i + 1}", fontSize = 14.sp, fontWeight = FontWeight.Black, color = look.accent, modifier = Modifier.width(20.dp))
+          AsyncImage(
+            model = song.thumbnailUrl,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(34.dp).clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.1f)),
+          )
+          Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            Text(song.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(song.artists.joinToString(", ") { it.name }, fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+          }
+        }
+      }
+    }
+    Spacer(Modifier.height(8.dp))
+    StoryCard(Modifier.fillMaxWidth()) {
+      CardLabel("Top artists")
+      data.top5Artists.take(5).forEachIndexed { i, artist ->
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+          Text("${i + 1}", fontSize = 14.sp, fontWeight = FontWeight.Black, color = look.accent, modifier = Modifier.width(20.dp))
+          AsyncImage(
+            model = artist.thumbnailUrl,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)),
+          )
+          Text(artist.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 10.dp))
+        }
+      }
+    }
+    Spacer(Modifier.height(8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+      StoryCard(Modifier.weight(1f)) {
+        Text("Your sound", fontSize = 11.sp, color = Color.White.copy(alpha = 0.8f))
+        Text(data.dominantVibe, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2)
+      }
+      StoryCard(Modifier.weight(1f)) {
+        Text("Top album", fontSize = 11.sp, color = Color.White.copy(alpha = 0.8f))
+        Text(data.topAlbum?.title ?: "-", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+      }
+    }
+  }
+}
+
+@Composable
+private fun WrappedInfoView(title: String, lines: List<String>, onBack: () -> Unit) {
+  val look = storyLooks[1]
+  Box(
+    Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(look.top, look.mid, look.bottom))).systemBarsPadding().padding(24.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      Text("ARIA WRAPPED", color = Color.White, fontWeight = FontWeight.SemiBold, letterSpacing = 3.sp)
+      Text(title, fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White, lineHeight = 34.sp)
+      StoryCard(Modifier.fillMaxWidth()) {
+        lines.forEach { Text(it, color = Color.White, modifier = Modifier.padding(vertical = 4.dp)) }
+      }
+      OutlinedButton(
+        onClick = onBack,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+      ) { Text("Back", fontWeight = FontWeight.Bold) }
+    }
+  }
+}
+
+@Composable
+private fun WrappedChooseView(options: List<WrappedPeriod>, onPick: (WrappedPeriod) -> Unit, onBack: () -> Unit) {
+  val look = storyLooks[1]
+  Box(
+    Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(look.top, look.mid, look.bottom))).systemBarsPadding().padding(24.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      Text("Pick your Wrapped", fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
+      options.forEach { p ->
+        StoryCard(Modifier.fillMaxWidth().clickable { onPick(p) }) {
+          Text(
+            if (p.range == WrappedTimeRange.YEARLY) "Yearly" else "Monthly",
+            fontSize = 12.sp,
+            color = Color.White.copy(alpha = 0.75f),
+          )
+          Text(p.label, fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White)
+        }
+      }
+      OutlinedButton(
+        onClick = onBack,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+      ) { Text("Back", fontWeight = FontWeight.Bold) }
+    }
+  }
+}
+
+private tailrec fun android.content.Context.findActivity(): android.app.Activity? =
+  when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
+  }
+
+/** Renders the same recap card as an image (9:16, story-shaped) and opens the share sheet. */
+private suspend fun shareRecapImage(context: android.content.Context, data: WrappedData) {
+  val activity = context.findActivity() ?: error("no activity")
+  val content = activity.findViewById<android.view.ViewGroup>(android.R.id.content)
+  val d = context.resources.displayMetrics.density
+  val wPx = (360 * d).toInt()
+  val hPx = (640 * d).toInt()
+  val look = storyLooks[6]
+  val view =
+    androidx.compose.ui.platform.ComposeView(activity).apply {
+      setContent {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(look.top, look.mid, look.bottom)))) {
+          Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 26.dp)) {
+            Text(
+              "ARIA WRAPPED",
+              style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 3.sp),
+              fontWeight = FontWeight.SemiBold,
+              color = Color.White,
+            )
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.weight(1f)) { RecapSlide(data, look) }
+            Text("made with Aria", fontSize = 11.sp, color = Color.White.copy(alpha = 0.6f))
+          }
+        }
+      }
+      layoutParams = android.widget.FrameLayout.LayoutParams(wPx, hPx)
+      translationX = -3f * wPx
+    }
+  content.addView(view)
+  try {
+    delay(1800) // let the artwork load
+    val bmp = android.graphics.Bitmap.createBitmap(1080, 1920, android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bmp)
+    canvas.scale(1080f / wPx, 1920f / hPx)
+    view.measure(
+      android.view.View.MeasureSpec.makeMeasureSpec(wPx, android.view.View.MeasureSpec.EXACTLY),
+      android.view.View.MeasureSpec.makeMeasureSpec(hPx, android.view.View.MeasureSpec.EXACTLY),
+    )
+    view.layout(0, 0, wPx, hPx)
+    view.draw(canvas)
+    val uri =
+      com.aria.music.utils.ComposeToImage.saveBitmapAsFile(
+        context = context,
+        bitmap = bmp,
+        fileName = "Aria_Wrapped_${data.yearLabel.replace(' ', '_')}_${System.currentTimeMillis()}",
+      )
+    val intent =
+      android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+        type = "image/png"
+        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+        putExtra(android.content.Intent.EXTRA_TEXT, "My ${data.yearLabel} on Aria")
+        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      }
+    context.startActivity(
+      android.content.Intent.createChooser(intent, "Share Aria Wrapped")
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+  } finally {
+    content.removeView(view)
   }
 }

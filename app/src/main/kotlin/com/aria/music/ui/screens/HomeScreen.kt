@@ -795,7 +795,7 @@ fun HomeScreen(
         if (topLocalSongs.size >= 3) list.add(HomeSection.TopTracks)
         if (mergedTopArtists.isNotEmpty()) list.add(HomeSection.TopArtists)
         if (musicVideos.isNotEmpty()) list.add(HomeSection.MusicVideos)
-        // Forgotten favorites is not shown (removed by choice).
+        if (forgottenFavorites?.isNotEmpty() == true) list.add(HomeSection.ForgottenFavorites)
         if (spotifyActive) {
           spotifyRows.forEachIndexed { i, row ->
             val merged =
@@ -965,7 +965,13 @@ fun HomeScreen(
             HomeSection.FromTheCommunity -> "community"
             HomeSection.MoodAndGenres -> "mood"
             is HomeSection.SimilarRecommendation -> "similar"
-            is HomeSection.SpotifyRow -> "spotify"
+            HomeSection.ForgottenFavorites -> "forgotten"
+            is HomeSection.SpotifyRow ->
+              when (spotifyRows.getOrNull(section.index)?.kind) {
+                SpotifyHomeRow.Kind.PLAYLISTS -> "sp_playlists"
+                SpotifyHomeRow.Kind.NEW_RELEASES -> "sp_releases"
+                else -> "sp_feed"
+              }
             is HomeSection.HomePageSection ->
               if (
                 section == leadYouTubeSection ||
@@ -976,17 +982,10 @@ fun HomeScreen(
                 youtubeGroupFor(homePage?.sections?.getOrNull(section.index)?.title.orEmpty())
             else -> null // Connect-Spotify prompt and anything unknown always show
           }
-        var spotifyShown = 0
         sortedSections
           .filter { section ->
             val g = groupOf(section) ?: return@filter true
             if (g !in enabled) return@filter false
-            if (homeSource == "spotify" && g in youtubeOnly) return@filter false
-            if (homeSource == "youtube" && g == "spotify") return@filter false
-            if (g == "spotify" && !everything) {
-              spotifyShown++
-              return@filter spotifyShown <= HomeLayout.SPOTIFY_ROW_CAP
-            }
             true
           }
           .sortedBy { section -> groupOf(section)?.let { order[it] } ?: -1 }

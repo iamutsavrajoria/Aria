@@ -977,6 +977,8 @@ fun saveUpdatePopupHidden(context: Context, hidden: Boolean) {
 fun stripInstallSection(body: String): String =
   body
     .replace(Regex("(?s)#+\\s*Install.*?(?=<details>|\\n#+\\s|\\z)"), "")
+    .replace(Regex("(?is)<details>.*?</details>"), "")
+    .replace(Regex("(?i)^.*sha-?256.*$", RegexOption.MULTILINE), "")
     .lines()
     .filterNot { it.trimStart().startsWith(">") && it.contains("older than", ignoreCase = true) }
     .joinToString("\n")

@@ -9,6 +9,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.sync.withPermit
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -357,6 +359,19 @@ fun SearchScreen(
       }
     }
 
+  val focusSearchTick by
+    (navController.currentBackStackEntry?.savedStateHandle?.getStateFlow("focusSearch", 0L)
+        ?: kotlinx.coroutines.flow.MutableStateFlow(0L))
+      .collectAsState()
+  LaunchedEffect(focusSearchTick) {
+    if (focusSearchTick != 0L) {
+      searchActive = true
+      delay(120)
+      runCatching { focusRequester.requestFocus() }
+      keyboardController?.show()
+    }
+  }
+
   LaunchedEffect(searchActive) {
     if (searchActive) {
       delay(80)
@@ -406,6 +421,17 @@ fun SearchScreen(
 
   val (spotifySpDcForGenre) = rememberPreference(com.aria.music.constants.SpotifySpDcKey, "")
   val spotifyConnected = spotifySpDcForGenre.isNotBlank()
+  val spBrowse by
+    produceState(
+      initialValue = SPOTIFY_BROWSE.map { BrowseCat(it.first, it.first, it.second) },
+      key1 = spotifyConnected,
+    ) {
+      if (spotifyConnected) {
+        val real =
+          com.aria.music.spotify.Spotify.browseCategories(50).getOrNull().orEmpty()
+        if (real.isNotEmpty()) value = real.map { BrowseCat(it.id, it.name, browseColorFor(it.name)) }
+      }
+    }
   val (genreSourceRaw, setGenreSource) =
     rememberPreference(com.aria.music.constants.GenreSourceKey, "")
   val genreSource =
@@ -716,11 +742,17 @@ fun SearchScreen(
             item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
               Text("Browse all", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
-            items(items = SPOTIFY_BROWSE, key = { "sp_" + it.first }) { (title, color) ->
-              BrowseCard(title = title, color = color) {
+            items(items = spBrowse, key = { "sp_" + it.id }) { cat ->
+              BrowseCard(
+                title = cat.title,
+                color = cat.color,
+                coverKey = "sp_" + cat.title,
+                loadCover = { spotifyCoverFor(cat.title) },
+              ) {
                 navController.navigate(
-                  "genre_mix/${URLEncoder.encode(title, "UTF-8")}" +
-                    "?query=${URLEncoder.encode(title, "UTF-8")}&src=spotify",
+                  "genre_mix/${URLEncoder.encode(cat.title, "UTF-8")}" +
+                    "?query=${URLEncoder.encode(cat.title, "UTF-8")}&src=spotify" +
+                    "&cat=${URLEncoder.encode(cat.id, "UTF-8")}",
                 )
               }
             }
@@ -728,7 +760,12 @@ fun SearchScreen(
             val sections = moodAndGenresList.orEmpty()
             if (sections.isEmpty()) {
               items(items = APPLE_MUSIC_CATEGORIES, key = { it.title }) { category ->
-                BrowseCard(title = category.title, color = browseColorFor(category.title)) {
+                BrowseCard(
+                  title = category.title,
+                  color = browseColorFor(category.title),
+                  coverKey = "yt_" + category.title,
+                  loadCover = { youtubeCoverFor(category.title) },
+                ) {
                   navController.navigate("search/${URLEncoder.encode(category.searchQuery, "UTF-8")}")
                 }
               }
@@ -744,7 +781,12 @@ fun SearchScreen(
                   items = section.items,
                   key = { "yt_${si}_${it.title}_${it.endpoint.params}" },
                 ) { item ->
-                  BrowseCard(title = item.title, color = browseColorFor(item.title)) {
+                  BrowseCard(
+                    title = item.title,
+                    color = browseColorFor(item.title),
+                    coverKey = "yt_" + item.title,
+                    loadCover = { youtubeCoverFor(item.title) },
+                  ) {
                     navController.navigate(
                       "youtube_browse/${item.endpoint.browseId}?params=${item.endpoint.params}",
                     )
@@ -840,6 +882,8 @@ fun AppleMusicCategoryCard(
   }
 }
 
+private class BrowseCat(val id: String, val title: String, val color: Color)
+
 private val SPOTIFY_BROWSE =
   listOf(
     "Pop" to Color(0xFFE8115B),
@@ -905,32 +949,101 @@ private fun BrowseSourceSwitch(selected: String, onSelect: (String) -> Unit) {
   }
 }
 
+private val browseCoverCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+private val browseCoverGate = kotlinx.coroutines.sync.Semaphore(4)
+
+/** A real playlist cover for a browse card. Picked at random once per app run, so it changes. */
 @Composable
-private fun BrowseCard(title: String, color: Color, onClick: () -> Unit) {
+private fun rememberBrowseCover(key: String, load: suspend () -> String?): String? {
+  var url by androidx.compose.runtime.remember(key) {
+    androidx.compose.runtime.mutableStateOf(browseCoverCache[key])
+  }
+  LaunchedEffect(key) {
+    if (url == null) {
+      val found =
+        try {
+          browseCoverGate.withPermit { load() }
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+          throw e
+        } catch (_: Exception) {
+          null
+        }
+      if (found != null) {
+        browseCoverCache[key] = found
+        url = found
+      }
+    }
+  }
+  return url
+}
+
+private suspend fun spotifyCoverFor(title: String): String? =
+  com.aria.music.spotify.Spotify
+    .search(title, types = listOf("playlist"), limit = 10, offset = (0..6).random())
+    .getOrNull()
+    ?.playlists
+    ?.items
+    .orEmpty()
+    .mapNotNull { it.images.firstOrNull()?.url }
+    .randomOrNull()
+
+private suspend fun youtubeCoverFor(title: String): String? =
+  com.music.innertube.YouTube
+    .search("$title music", com.music.innertube.YouTube.SearchFilter.FILTER_FEATURED_PLAYLIST)
+    .getOrNull()
+    ?.items
+    .orEmpty()
+    .filterIsInstance<com.music.innertube.models.PlaylistItem>()
+    .mapNotNull { it.thumbnail }
+    .randomOrNull()
+
+@Composable
+private fun BrowseCard(
+  title: String,
+  color: Color,
+  coverKey: String,
+  loadCover: suspend () -> String?,
+  onClick: () -> Unit,
+) {
+  val cover = rememberBrowseCover(coverKey, loadCover)
+  val glass = com.aria.music.ui.component.useGlassSurfaces()
+  val shape = RoundedCornerShape(14.dp)
   Box(
     modifier =
       Modifier.fillMaxWidth()
         .height(92.dp)
-        .clip(RoundedCornerShape(14.dp))
-        .background(color)
+        .then(
+          if (glass) Modifier.glassCard(shape, color.copy(alpha = 0.25f))
+          else Modifier.clip(shape).border(2.dp, color, shape),
+        )
+        .clip(shape)
         .clickable(onClick = onClick),
   ) {
     Text(
       text = title,
-      color = Color.White,
+      color = if (glass) MaterialTheme.colorScheme.onSurface else color,
       fontWeight = FontWeight.Bold,
       fontSize = 17.sp,
       maxLines = 2,
-      modifier = Modifier.padding(14.dp).fillMaxWidth(0.7f),
+      modifier = Modifier.padding(14.dp).fillMaxWidth(0.62f),
     )
     Box(
       modifier =
         Modifier.align(Alignment.BottomEnd)
-          .offset(x = 12.dp, y = 8.dp)
-          .size(58.dp)
-          .rotate(22f)
+          .offset(x = 10.dp, y = 8.dp)
+          .size(62.dp)
+          .rotate(20f)
           .clip(RoundedCornerShape(8.dp))
-          .background(Color.Black.copy(alpha = 0.28f)),
-    )
+          .background(color.copy(alpha = 0.35f)),
+    ) {
+      if (cover != null) {
+        coil3.compose.AsyncImage(
+          model = cover,
+          contentDescription = null,
+          contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+          modifier = Modifier.fillMaxSize(),
+        )
+      }
+    }
   }
 }

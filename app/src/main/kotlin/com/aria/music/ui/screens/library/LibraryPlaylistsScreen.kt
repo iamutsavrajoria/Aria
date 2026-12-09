@@ -124,8 +124,8 @@ fun LibraryPlaylistsScreen(
   val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
 
   val playlists by viewModel.allPlaylists.collectAsState()
-  val visiblePlaylists by viewModel.topLevelPlaylists.collectAsState()
-  val folders by viewModel.folders.collectAsState()
+  val visiblePlaylists = playlists
+  val folders = emptyList<PlaylistFolderEntity>()
   val folderCounts by viewModel.folderPlaylistCounts.collectAsState()
 
   // Multi-select + folder dialogs
@@ -161,22 +161,6 @@ fun LibraryPlaylistsScreen(
           fontWeight = FontWeight.Bold,
           modifier = Modifier.weight(1f),
         )
-        androidx.compose.material3.IconButton(
-          onClick = {
-            newFolderForSelection = false
-            showNewFolderDialog = true
-          },
-        ) {
-          Icon(painter = painterResource(R.drawable.folder), contentDescription = "New folder")
-        }
-        androidx.compose.material3.IconButton(
-          onClick = { if (selectionMode) exitSelection() else selectionMode = true },
-        ) {
-          Icon(
-            painter = painterResource(if (selectionMode) R.drawable.close else R.drawable.select_all),
-            contentDescription = "Select playlists",
-          )
-        }
       }
     }
 

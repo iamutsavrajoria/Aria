@@ -7,10 +7,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -96,7 +92,6 @@ private enum class SpotifyPlaylistSortType {
   SONG_COUNT,
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LibrarySpotifyScreen(
   navController: NavController,
@@ -116,25 +111,8 @@ fun LibrarySpotifyScreen(
   val collator = remember {
     Collator.getInstance(Locale.getDefault()).apply { strength = Collator.PRIMARY }
   }
-  val foldersVm: com.aria.music.viewmodels.LibraryFoldersViewModel = hiltViewModel()
-  val allFolders by foldersVm.folders.collectAsState()
-  val folderSources by foldersVm.folderSources.collectAsState()
-  val folderCounts by foldersVm.counts.collectAsState()
-  val hiddenIds by foldersVm.hiddenIds.collectAsState()
-  val spotifyFolders =
-    allFolders.filter { folderSources[it.id] == com.aria.music.viewmodels.FolderSource.SPOTIFY }
-  var selectionMode by remember { mutableStateOf(false) }
-  val selectedIds = remember { androidx.compose.runtime.mutableStateListOf<String>() }
-  var folderToDelete by remember {
-    mutableStateOf<com.aria.music.db.entities.PlaylistFolderEntity?>(null)
-  }
-  fun exitSelection() {
-    selectionMode = false
-    selectedIds.clear()
-  }
-  androidx.activity.compose.BackHandler(enabled = selectionMode) { exitSelection() }
   val sortedPlaylists =
-    remember(uiState.playlists, spotifySortType, spotifySortDescending, collator, hiddenIds) {
+    remember(uiState.playlists, spotifySortType, spotifySortDescending, collator) {
       val base =
         when (spotifySortType) {
           SpotifyPlaylistSortType.DEFAULT -> uiState.playlists
@@ -142,7 +120,7 @@ fun LibrarySpotifyScreen(
             uiState.playlists.sortedWith(compareBy(collator) { it.name })
           SpotifyPlaylistSortType.SONG_COUNT -> uiState.playlists.sortedBy { it.tracks?.total ?: 0 }
         }
-      base.reversed(spotifySortDescending).filter { "spotify:" + it.id !in hiddenIds }
+      base.reversed(spotifySortDescending)
     }
   val backStackEntry by navController.currentBackStackEntryAsState()
   val scrollToTop =
@@ -341,15 +319,6 @@ fun LibrarySpotifyScreen(
                 }
               },
             )
-            Spacer(Modifier.weight(1f))
-            androidx.compose.material3.IconButton(
-              onClick = { if (selectionMode) exitSelection() else selectionMode = true },
-            ) {
-              Icon(
-                painter = painterResource(if (selectionMode) R.drawable.close else R.drawable.select_all),
-                contentDescription = "Select playlists",
-              )
-            }
           }
         }
 
@@ -424,54 +393,6 @@ fun LibrarySpotifyScreen(
           )
         }
 
-        if (!selectionMode && spotifyFolders.isNotEmpty()) {
-          items(items = spotifyFolders, key = { "afolder_" + it.id }) { folder ->
-            LibItem(
-              isList = isList,
-              title = {
-                Text(
-                  text = folder.name,
-                  style = MaterialTheme.typography.bodyMedium,
-                  fontWeight = FontWeight.SemiBold,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-              },
-              subtitle = {
-                val n = folderCounts[folder.id] ?: 0
-                Text(
-                  text = if (n == 1) "1 playlist" else "$n playlists",
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              },
-              thumbnailContent = {
-                Box(
-                  contentAlignment = Alignment.Center,
-                  modifier =
-                    Modifier.fillMaxSize()
-                      .clip(RoundedCornerShape(ThumbnailCornerRadius))
-                      .background(MaterialTheme.colorScheme.secondaryContainer),
-                ) {
-                  Icon(
-                    painter = painterResource(R.drawable.folder),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(32.dp),
-                  )
-                }
-              },
-              fillMaxWidth = true,
-              modifier =
-                Modifier.fillMaxWidth()
-                  .combinedClickable(
-                    onClick = { navController.navigate("playlist_folder/${folder.id}") },
-                    onLongClick = { folderToDelete = folder },
-                  ),
-            )
-          }
-        }
-
         if (sortedPlaylists.isNotEmpty()) {
           items(
             items = sortedPlaylists,
@@ -513,29 +434,14 @@ fun LibrarySpotifyScreen(
                       .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 )
               },
-              badges = {
-                if ("spotify:" + playlist.id in selectedIds) {
-                  Icon(
-                    painter = painterResource(R.drawable.check),
-                    contentDescription = "Selected",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(22.dp),
-                  )
-                }
-              },
               fillMaxWidth = true,
               modifier =
                 Modifier.fillMaxWidth().clickable {
-                  val key = "spotify:" + playlist.id
-                  if (selectionMode) {
-                    if (key in selectedIds) selectedIds.remove(key) else selectedIds.add(key)
-                  } else {
-                    val titleEnc = Uri.encode(playlist.name)
-                    val coverEnc = Uri.encode(coverUrl.orEmpty())
-                    navController.navigate(
-                      "spotify_playlist/${playlist.id}?title=$titleEnc&cover=$coverEnc",
-                    )
-                  }
+                  val titleEnc = Uri.encode(playlist.name)
+                  val coverEnc = Uri.encode(coverUrl.orEmpty())
+                  navController.navigate(
+                    "spotify_playlist/${playlist.id}?title=$titleEnc&cover=$coverEnc",
+                  )
                 },
             )
           }
@@ -713,56 +619,6 @@ fun LibrarySpotifyScreen(
         }
       }
     }
-    if (selectionMode) {
-      com.aria.music.ui.component.PlaylistSelectionBar(
-        selectedCount = selectedIds.size,
-        onSelectAll = {
-          val all = sortedPlaylists.map { "spotify:" + it.id }
-          if (selectedIds.containsAll(all)) selectedIds.clear()
-          else {
-            selectedIds.clear()
-            selectedIds.addAll(all)
-          }
-        },
-        onClose = { exitSelection() },
-        actions =
-          listOf(
-            com.aria.music.ui.component.SelectionAction(R.drawable.folder, "Make folder") {
-              foldersVm.createFolder("New folder", selectedIds.toList())
-              exitSelection()
-            },
-          ),
-        modifier =
-          Modifier.align(Alignment.BottomCenter)
-            .windowInsetsPadding(
-              LocalPlayerAwareWindowInsets.current.only(
-                androidx.compose.foundation.layout.WindowInsetsSides.Bottom,
-              ),
-            ),
-      )
-    }
-  }
-  folderToDelete?.let { folder ->
-    androidx.compose.material3.AlertDialog(
-      onDismissRequest = { folderToDelete = null },
-      title = { Text("Delete \"${folder.name}\"?") },
-      text = { Text("Only the folder is removed. Its playlists go back to your library.") },
-      confirmButton = {
-        androidx.compose.material3.TextButton(
-          onClick = {
-            foldersVm.deleteFolder(folder.id)
-            folderToDelete = null
-          },
-        ) {
-          Text(stringResource(R.string.delete))
-        }
-      },
-      dismissButton = {
-        androidx.compose.material3.TextButton(onClick = { folderToDelete = null }) {
-          Text(stringResource(android.R.string.cancel))
-        }
-      },
-    )
   }
 }
 

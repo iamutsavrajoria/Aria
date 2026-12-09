@@ -79,6 +79,7 @@ fun GenreMixScreen(
   query: String,
   youtubeRoute: String,
   src: String = "both",
+  category: String = "",
   spotifyViewModel: SpotifyHomeViewModel = hiltViewModel(),
 ) {
   val playerConnection = LocalPlayerConnection.current ?: return
@@ -104,7 +105,7 @@ fun GenreMixScreen(
         .getOrNull()?.items.orEmpty().filterIsInstance<PlaylistItem>()
     val ytOnGenre = featured.filter { matches(it.title) }.ifEmpty { featured }
     val pool = mutableListOf<SongItem>()
-    for (p in ytOnGenre.shuffled().take(3)) {
+    for (p in ytOnGenre.shuffled().take(4)) {
       YouTube.playlist(p.id).getOrNull()?.songs?.let { pool.addAll(it) }
     }
     if (pool.size < 15) {
@@ -112,7 +113,7 @@ fun GenreMixScreen(
       YouTube.search("$extra $title songs", YouTube.SearchFilter.FILTER_SONG)
         .getOrNull()?.items.orEmpty().filterIsInstance<SongItem>().let { pool.addAll(it) }
     }
-    ytSongs = pool.distinctBy { it.id }.shuffled().take(40)
+    ytSongs = pool.distinctBy { it.id }.shuffled().take(50)
     ytLists =
       ytOnGenre.shuffled().take(6).map { GenrePlaylist(it.id, it.title, it.thumbnail, false) }
     playlists = ytLists.distinctBy { it.id }
@@ -122,14 +123,20 @@ fun GenreMixScreen(
     val r =
       Spotify.search(query, types = listOf("playlist"), limit = 20, offset = (0..20).random())
         .getOrNull()
+    // Trial: the official category playlists, as the Spotify app shows them. Falls back to search.
+    val catLists =
+      if (category.isNotBlank()) Spotify.categoryPlaylists(category, 30).getOrNull().orEmpty()
+      else emptyList()
     val spLists =
-      r?.playlists?.items.orEmpty()
-        .filter { it.id.isNotBlank() && matches(it.name) }
-        .let { f ->
-          if (src == "spotify")
-            f.ifEmpty { r?.playlists?.items.orEmpty().filter { it.id.isNotBlank() } }
-          else f
-        }
+      (if (catLists.isNotEmpty()) catLists
+        else
+          r?.playlists?.items.orEmpty()
+            .filter { it.id.isNotBlank() && matches(it.name) }
+            .let { f ->
+              if (src == "spotify")
+                f.ifEmpty { r?.playlists?.items.orEmpty().filter { it.id.isNotBlank() } }
+              else f
+            })
         .shuffled()
         .take(if (src == "spotify") 12 else 6)
     playlists =
@@ -141,7 +148,7 @@ fun GenreMixScreen(
           (0 until maxOf(a.size, b.size)).flatMap { listOfNotNull(a.getOrNull(it), b.getOrNull(it)) }.distinctBy { (if (it.spotify) "s" else "y") + it.id }
         }
     loading = false
-    spLists.take(if (src == "spotify") 2 else 1).forEach { p ->
+    spLists.take(if (src == "spotify") 3 else 1).forEach { p ->
       val total = p.tracks?.total ?: 0
       val off = if (total > 40) (0..(total - 30)).random() else 0
       spSongs =
@@ -150,7 +157,7 @@ fun GenreMixScreen(
               .mapNotNull { it.track?.takeIf { t -> t.id.isNotBlank() && !t.isLocal } })
           .distinctBy { it.id }
           .shuffled()
-          .take(if (src == "spotify") 30 else 15)
+          .take(if (src == "spotify") 50 else 15)
     }
    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
     throw e
@@ -168,7 +175,7 @@ fun GenreMixScreen(
   val rows: List<Pair<Boolean, Int>> =
     (if (showYt) ytSongs.indices.map { false to it } else emptyList()) +
       (if (showSp) spSongs.indices.map { true to it } else emptyList())
-  val visibleRows = if (showAll) rows else rows.take(10)
+  val visibleRows = if (showAll) rows.take(50) else rows.take(10)
 
   fun playYt(index: Int, shuffle: Boolean) {
     val list = if (shuffle) ytSongs.shuffled() else ytSongs
@@ -232,19 +239,21 @@ fun GenreMixScreen(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
       ) {
-        Button(
-          onClick = { playAll(false) },
-          enabled = rows.isNotEmpty(),
-          modifier = Modifier.weight(1f).height(52.dp),
-        ) {
-          Text("Play", fontWeight = FontWeight.Bold)
-        }
-        OutlinedButton(
-          onClick = { playAll(true) },
-          enabled = rows.isNotEmpty(),
-          modifier = Modifier.weight(1f).height(52.dp),
-        ) {
-          Text("Shuffle", fontWeight = FontWeight.Bold)
+        listOf("Play" to false, "Shuffle" to true).forEach { (label, shuf) ->
+          Box(
+            contentAlignment = Alignment.Center,
+            modifier =
+              Modifier.weight(1f)
+                .height(52.dp)
+                .glassCard(RoundedCornerShape(26.dp), MaterialTheme.colorScheme.surfaceContainerHigh)
+                .clickable(enabled = rows.isNotEmpty()) { playAll(shuf) },
+          ) {
+            Text(
+              label,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (rows.isNotEmpty()) 1f else 0.4f),
+            )
+          }
         }
       }
     }
@@ -252,6 +261,70 @@ fun GenreMixScreen(
       item {
         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
           com.aria.music.ui.component.AriaSpinner()
+        }
+      }
+    }
+    if (rows.isNotEmpty()) {
+      item {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 20.dp, bottom = 4.dp),
+        ) {
+          Text(
+            "Songs",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f),
+          )
+          if (rows.size > 10) {
+            TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Show less" else "See all ${minOf(rows.size, 50)}") }
+          }
+        }
+      }
+    }
+    itemsIndexed(visibleRows) { _, (isSpotify, i) ->
+      val title2: String
+      val artist: String
+      val thumb: String?
+      if (isSpotify) {
+        val t = spSongs[i]
+        title2 = t.name
+        artist = t.artists.joinToString { it.name }
+        thumb = t.album?.images?.firstOrNull()?.url
+      } else {
+        val t = ytSongs[i]
+        title2 = t.title
+        artist = t.artists.joinToString { it.name }
+        thumb = t.thumbnail
+      }
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+          Modifier.fillMaxWidth()
+            .clickable { if (isSpotify) playSp(i, false) else playYt(i, false) }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+      ) {
+        AsyncImage(
+          model = thumb,
+          contentDescription = null,
+          contentScale = ContentScale.Crop,
+          modifier =
+            Modifier.size(56.dp)
+              .clip(RoundedCornerShape(12.dp))
+              .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        )
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+          Text(title2, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+              artist,
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier,
+            )
+          }
         }
       }
     }
@@ -347,70 +420,6 @@ fun GenreMixScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
-          }
-        }
-      }
-    }
-    if (rows.isNotEmpty()) {
-      item {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 20.dp, bottom = 4.dp),
-        ) {
-          Text(
-            "Songs",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1f),
-          )
-          if (rows.size > 10) {
-            TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Show less" else "See all") }
-          }
-        }
-      }
-    }
-    itemsIndexed(visibleRows) { _, (isSpotify, i) ->
-      val title2: String
-      val artist: String
-      val thumb: String?
-      if (isSpotify) {
-        val t = spSongs[i]
-        title2 = t.name
-        artist = t.artists.joinToString { it.name }
-        thumb = t.album?.images?.firstOrNull()?.url
-      } else {
-        val t = ytSongs[i]
-        title2 = t.title
-        artist = t.artists.joinToString { it.name }
-        thumb = t.thumbnail
-      }
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-          Modifier.fillMaxWidth()
-            .clickable { if (isSpotify) playSp(i, false) else playYt(i, false) }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-      ) {
-        AsyncImage(
-          model = thumb,
-          contentDescription = null,
-          contentScale = ContentScale.Crop,
-          modifier =
-            Modifier.size(56.dp)
-              .clip(RoundedCornerShape(12.dp))
-              .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        )
-        Column(Modifier.weight(1f).padding(start = 14.dp)) {
-          Text(title2, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-              artist,
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-              modifier = Modifier,
-            )
           }
         }
       }

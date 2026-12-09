@@ -5,39 +5,47 @@ package com.aria.music.ui.screens
  * Anything not listed falls back to its default, so new sections never break an old setting.
  */
 object HomeLayout {
-  class Group(val id: String, val title: String, val hint: String)
+  class Group(val id: String, val title: String, val hint: String, val source: String)
+
+  val sources = listOf("aria" to "Aria", "spotify" to "Spotify", "youtube" to "YouTube Music")
 
   val groups =
     listOf(
-      Group("disc", "Disc carousel", "The spinning records at the top"),
-      Group("shortcuts", "Shortcuts", "Quick access tiles"),
-      Group("quick_picks", "Quick picks", "A short list to start playing"),
-      Group("recommended", "Recommended for you", "A mix of YouTube Music and Spotify"),
-      Group("top_tracks", "Your top tracks", "From what you play in Aria"),
-      Group("top_artists", "Your top artists", "From what you play in Aria"),
-      Group("playlists", "Your playlists", "YouTube Music playlists"),
-      Group("spotify", "Spotify rows", "Your Spotify playlists, releases and feed"),
-      Group("music_videos", "Music videos", ""),
-      Group("mood", "Moods and genres", ""),
-      Group("similar", "More like what you play", ""),
-      Group("community", "From the community", ""),
-      Group("listen_again", "Listen again", "YouTube Music: what you played recently"),
-      Group("albums_for_you", "Albums for you", "YouTube Music"),
-      Group("mixes", "Mixes and radios", "YouTube Music"),
-      Group("new_releases", "New releases", "YouTube Music"),
-      Group("charts", "Charts and trending", "YouTube Music"),
-      Group("related_artists", "Artists you may like", "YouTube Music"),
-      Group("youtube", "More from YouTube Music", "Everything else YouTube sends"),
+      Group("disc", "Disc carousel", "The spinning records at the top", "aria"),
+      Group("shortcuts", "Shortcuts", "Quick access tiles", "aria"),
+      Group("recommended", "Made for you", "Picks built from what you play", "aria"),
+      Group("top_tracks", "Top songs", "From what you play in Aria", "aria"),
+      Group("top_artists", "Top artists", "From what you play in Aria", "aria"),
+      Group("forgotten", "Forgotten favourites", "Songs you loved and stopped playing", "aria"),
+      Group("sp_feed", "Jump back in, Daily Mixes and more", "Spotify's own home rows", "spotify"),
+      Group("sp_playlists", "Your playlists", "Your Spotify playlists", "spotify"),
+      Group("sp_releases", "New releases", "From artists you follow", "spotify"),
+      Group("quick_picks", "Quick picks", "A short list to start playing", "youtube"),
+      Group("playlists", "Your playlists", "YouTube Music playlists", "youtube"),
+      Group("music_videos", "Music videos", "", "youtube"),
+      Group("mood", "Moods and genres", "", "youtube"),
+      Group("similar", "More like what you play", "", "youtube"),
+      Group("community", "From the community", "", "youtube"),
+      Group("listen_again", "Listen again", "What you played recently", "youtube"),
+      Group("albums_for_you", "Albums for you", "", "youtube"),
+      Group("mixes", "Mixes and radios", "", "youtube"),
+      Group("new_releases", "New releases", "", "youtube"),
+      Group("charts", "Charts and trending", "", "youtube"),
+      Group("related_artists", "Artists you may like", "", "youtube"),
+      Group("youtube", "More from YouTube Music", "Everything else YouTube sends", "youtube"),
     )
 
   private val balancedOn =
-    setOf("disc", "quick_picks", "recommended", "top_tracks", "top_artists", "playlists", "spotify", "mood", "listen_again", "mixes")
-  private val minimalOn = setOf("disc", "quick_picks", "recommended", "top_tracks", "playlists")
+    setOf(
+      "disc", "quick_picks", "recommended", "top_tracks", "top_artists", "playlists", "mood",
+      "listen_again", "mixes", "sp_feed", "sp_playlists",
+    )
+  private val minimalOn = setOf("disc", "quick_picks", "recommended", "top_tracks", "sp_feed")
 
   data class Entry(val id: String, val enabled: Boolean)
 
   enum class Preset(val title: String) {
-    MINIMAL("Minimal"),
+    MINIMAL("Minimalist"),
     BALANCED("Balanced"),
     EVERYTHING("Everything"),
   }
@@ -66,7 +74,4 @@ object HomeLayout {
 
   fun encode(entries: List<Entry>): String =
     entries.joinToString(",") { "${it.id}:${if (it.enabled) 1 else 0}" }
-
-  /** Spotify rows are capped unless "Everything" is on, so the page stays short. */
-  const val SPOTIFY_ROW_CAP = 4
 }

@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
@@ -288,7 +289,7 @@ fun OnlineSearchResult(
       onValueChange = { newQuery -> query = newQuery },
       placeholder = {
         Text(
-          text = stringResource(R.string.search_yt_music),
+          text = "Search Aria",
           style = MaterialTheme.typography.bodyLarge,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -372,16 +373,44 @@ fun OnlineSearchResult(
 
         if (searchFilter == null) {
           androidx.compose.foundation.layout.Row(
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement =
+              androidx.compose.foundation.layout.Arrangement.spacedBy(
+                8.dp,
+                Alignment.CenterHorizontally,
+              ),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
           ) {
+            val glass = com.aria.music.ui.component.useGlassSurfaces()
             listOf("all" to "All", "spotify" to "Spotify", "youtube" to "YouTube").forEach {
               (id, label) ->
-              androidx.compose.material3.FilterChip(
-                selected = searchSource == id,
-                onClick = { setSearchSource(id) },
-                label = { Text(label) },
-              )
+              val selected = searchSource == id
+              val shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+              Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                  Modifier.clip(shape)
+                    .then(
+                      if (glass)
+                        Modifier.glassCard(shape).background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f) else Color.Transparent)
+                      else
+                        Modifier.background(
+                          if (selected) MaterialTheme.colorScheme.secondaryContainer
+                          else MaterialTheme.colorScheme.surfaceContainer,
+                          shape,
+                        )
+                    )
+                    .clickable { setSearchSource(id) }
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+              ) {
+                Text(
+                  label,
+                  style = MaterialTheme.typography.labelLarge,
+                  fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                  color =
+                    if (selected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurface,
+                )
+              }
             }
           }
         }

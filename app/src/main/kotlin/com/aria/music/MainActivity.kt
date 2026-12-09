@@ -1387,6 +1387,11 @@ class MainActivity : ComponentActivity() {
                       navController.currentBackStackEntry
                         ?.savedStateHandle
                         ?.set("scrollToTop", true)
+                      if (screen == Screens.Search) {
+                        navController.currentBackStackEntry
+                          ?.savedStateHandle
+                          ?.set("focusSearch", System.nanoTime())
+                      }
                       coroutineScope.launch { topAppBarScrollBehavior.state.resetHeightOffset() }
                     } else {
                       val popped = navController.popBackStack(screen.route, inclusive = false)
@@ -1639,6 +1644,11 @@ class MainActivity : ComponentActivity() {
                       navController.currentBackStackEntry
                         ?.savedStateHandle
                         ?.set("scrollToTop", true)
+                      if (screen == Screens.Search) {
+                        navController.currentBackStackEntry
+                          ?.savedStateHandle
+                          ?.set("focusSearch", System.nanoTime())
+                      }
                       coroutineScope.launch { topAppBarScrollBehavior.state.resetHeightOffset() }
                     } else {
                       val popped = navController.popBackStack(screen.route, inclusive = false)

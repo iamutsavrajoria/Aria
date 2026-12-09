@@ -18,4 +18,7 @@
     <color name="widget_vinyl_glass_bg_color">#D9161618</color>
     <color name="widget_progress_track_color">#2C2C30</color>
 
+    <color name="widget_glass_top">#D9363042</color>
+    <color name="widget_glass_bottom">#D9181420</color>
+    <color name="widget_glass_stroke">#40FFFFFF</color>
 </resources>

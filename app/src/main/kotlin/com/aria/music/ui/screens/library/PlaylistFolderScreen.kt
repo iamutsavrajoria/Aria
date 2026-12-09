@@ -2,17 +2,12 @@ package com.aria.music.ui.screens.library
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -63,7 +58,7 @@ import com.aria.music.utils.rememberEnumPreference
 import com.aria.music.viewmodels.LibraryPlaylistsViewModel
 
 /** Shows the playlists inside one user-created playlist folder. */
-@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistFolderScreen(
   navController: NavController,
@@ -79,56 +74,6 @@ fun PlaylistFolderScreen(
   val playlists by
     remember(folderId) { viewModel.playlistsInFolder(folderId) }
       .collectAsState(initial = emptyList())
-
-  val foldersVm: com.aria.music.viewmodels.LibraryFoldersViewModel = hiltViewModel()
-  val folderMaps by foldersVm.maps.collectAsState()
-  val spotifyIds =
-    folderMaps
-      .filter { it.folderId == folderId && it.playlistId.startsWith("spotify:") }
-      .map { it.playlistId.removePrefix("spotify:") }
-  var spotifyMembers by remember {
-    mutableStateOf<List<com.aria.music.spotify.models.SpotifyPlaylist>>(emptyList())
-  }
-  androidx.compose.runtime.LaunchedEffect(spotifyIds) {
-    spotifyMembers =
-      if (spotifyIds.isEmpty()) emptyList()
-      else
-        com.aria.music.spotify.Spotify.myPlaylists(limit = 50).getOrNull()?.items.orEmpty()
-          .filter { it.id in spotifyIds }
-  }
-  val spotifyRow: @Composable (com.aria.music.spotify.models.SpotifyPlaylist) -> Unit = { p ->
-    val cover = com.aria.music.spotify.SpotifyMapper.getPlaylistThumbnail(p)
-    androidx.compose.foundation.layout.Row(
-      verticalAlignment = Alignment.CenterVertically,
-      modifier =
-        Modifier.fillMaxWidth()
-          .combinedClickable(
-            onClick = {
-              navController.navigate(
-                "spotify_playlist/${p.id}?title=${android.net.Uri.encode(p.name)}&cover=${android.net.Uri.encode(cover.orEmpty())}",
-              )
-            },
-            onLongClick = { foldersVm.removeFromFolder(listOf("spotify:" + p.id)) },
-          )
-          .padding(horizontal = 16.dp, vertical = 6.dp),
-    ) {
-      coil3.compose.AsyncImage(
-        model = cover,
-        contentDescription = null,
-        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)),
-      )
-      androidx.compose.foundation.layout.Spacer(Modifier.size(14.dp))
-      Column {
-        Text(p.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(
-          "Spotify  ·  hold to remove from folder",
-          style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-          color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-    }
-  }
 
   val viewType by rememberEnumPreference(PlaylistViewTypeKey, LibraryViewType.GRID)
   val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
@@ -152,7 +97,7 @@ fun PlaylistFolderScreen(
   Box(modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
     val contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues()
 
-    if (playlists.isEmpty() && spotifyMembers.isEmpty()) {
+    if (playlists.isEmpty()) {
       Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.fillMaxSize().padding(contentPadding),
@@ -166,7 +111,6 @@ fun PlaylistFolderScreen(
       when (viewType) {
         LibraryViewType.LIST ->
           LazyColumn(contentPadding = contentPadding) {
-            items(spotifyMembers, key = { "sp_" + it.id }) { spotifyRow(it) }
             items(playlists, key = { it.id }) { playlist ->
               if (selectionMode) {
                 SelectablePlaylistListItem(
@@ -195,11 +139,6 @@ fun PlaylistFolderScreen(
               ),
             contentPadding = contentPadding,
           ) {
-            items(
-              spotifyMembers,
-              key = { "sp_" + it.id },
-              span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) },
-            ) { spotifyRow(it) }
             items(playlists, key = { it.id }) { playlist ->
               if (selectionMode) {
                 SelectablePlaylistGridItem(

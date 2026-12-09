@@ -1087,6 +1087,37 @@ object Spotify {
     log("D", "removeFromLibrary: removed ${uris.size} items")
   }
 
+  // ── Browse categories (REST, trial: Spotify may refuse this for some accounts) ──────────
+
+  class BrowseCategory(val id: String, val name: String, val icon: String?)
+
+  suspend fun browseCategories(limit: Int = 50): Result<List<BrowseCategory>> = runCatching {
+    val root: JsonObject = authenticatedGet("browse/categories") { parameter("limit", limit) }
+    root.obj("categories")?.arr("items").orEmpty().mapNotNull { el ->
+      val o = el.jsonObject
+      val id = o.str("id") ?: return@mapNotNull null
+      val name = o.str("name") ?: return@mapNotNull null
+      BrowseCategory(id, name, o.arr("icons")?.firstOrNull()?.jsonObject?.str("url"))
+    }
+  }
+
+  suspend fun categoryPlaylists(categoryId: String, limit: Int = 20): Result<List<SpotifyPlaylist>> =
+    runCatching {
+      val root: JsonObject =
+        authenticatedGet("browse/categories/$categoryId/playlists") { parameter("limit", limit) }
+      root.obj("playlists")?.arr("items").orEmpty().mapNotNull { el ->
+        val o = (el as? JsonObject) ?: return@mapNotNull null
+        val id = o.str("id") ?: return@mapNotNull null
+        SpotifyPlaylist(
+          id = id,
+          name = o.str("name").orEmpty(),
+          images =
+            o.arr("images")?.mapNotNull { i -> i.jsonObject.str("url")?.let { SpotifyImage(url = it) } }
+              ?: emptyList(),
+        )
+      }
+    }
+
   // ── Top Tracks (REST fallback — no GQL equivalent) ──────────────────
 
   suspend fun topTracks(
