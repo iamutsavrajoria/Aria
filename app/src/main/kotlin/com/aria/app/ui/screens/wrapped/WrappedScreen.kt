@@ -299,6 +299,7 @@ private fun LegacyWrappedScreen(
                           WrappedTimeRange.THIS_YEAR -> WrappedTimeRange.LAST_YEAR
                           WrappedTimeRange.LAST_YEAR -> WrappedTimeRange.ALL_TIME
                           WrappedTimeRange.ALL_TIME -> WrappedTimeRange.THIS_YEAR
+                          else -> WrappedTimeRange.THIS_YEAR
                         }
                       viewModel.setTimeRange(nextRange)
                       currentSlide = 0
