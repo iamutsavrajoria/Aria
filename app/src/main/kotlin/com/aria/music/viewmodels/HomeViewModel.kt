@@ -192,7 +192,7 @@ constructor(
   /** Songs you actually play most in Aria over the last 90 days (by listening time). */
   val topLocalSongs: StateFlow<List<com.aria.music.db.entities.Song>> =
     database
-      .mostPlayedSongs(System.currentTimeMillis() - 86400000L * 90, limit = 30)
+      .mostPlayedSongs(System.currentTimeMillis() - 86400000L * 30, limit = 50)
       .flowOn(Dispatchers.IO)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -202,17 +202,21 @@ constructor(
         carouselLibrary,
         carouselRecommendations,
         carouselFilters,
-      ) { recent, library, recommendations, filters ->
+        dailyDiscover,
+      ) { recent, library, recommendations, filters, discover ->
         val (preferences, hidden) = filters
         val disliked =
           preferences[DislikedSongsKey].orEmpty().map { it.substringBefore("||") }.toSet()
         selectHeroCarouselSongs(
           recentlyPlayed = recent.map { it.toCarouselSong() },
-          library = library.first,
-          account = library.second,
+          // The discs come from Keep Listening (your recent plays) and Recommended For You.
+          library = emptyList(),
+          account = emptyList(),
           excludedSongIds = hidden + disliked,
           blockedArtists = preferences[BlockedArtistsKey] ?: emptySet(),
-          recommendations = recommendations,
+          recommendations =
+            discover.orEmpty().map { it.recommendation }.filterIsInstance<SongItem>() +
+              recommendations,
           hideExplicit = preferences[HideExplicitKey] ?: false,
           hideVideoSongs = preferences[HideVideoSongsKey] ?: false,
         )

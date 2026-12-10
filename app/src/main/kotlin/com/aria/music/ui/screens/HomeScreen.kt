@@ -933,53 +933,59 @@ fun HomeScreen(
         sortedSections
       } else {
         val cfg = HomeLayout.parse(homeLayoutRaw)
-        val everything = cfg.all { it.enabled }
         val order = cfg.mapIndexed { i, e -> e.id to i }.toMap()
         val enabled = cfg.filter { it.enabled }.map { it.id }.toSet()
-        val youtubeOnly =
-          setOf(
-            "quick_picks", "playlists", "music_videos", "mood", "similar", "community", "youtube",
-            "listen_again", "albums_for_you", "mixes", "new_releases", "charts", "related_artists",
-          )
-        fun youtubeGroupFor(title: String): String {
-          val t = title.lowercase()
-          return when {
-            "listen again" in t || "keep listening" in t || "recently" in t -> "listen_again"
-            "album" in t -> "albums_for_you"
-            "mix" in t || "radio" in t || "station" in t -> "mixes"
-            "new release" in t || "new this" in t || "just in" in t -> "new_releases"
-            "chart" in t || "trending" in t || "top " in t || "popular" in t -> "charts"
-            "similar" in t || "fans" in t || "artist" in t -> "related_artists"
-            else -> "youtube"
-          }
+        // YouTube Music's own sections: name each one's Home row. Sections that fit no row become
+        // "Recommended For You (Playlists)" (the first two) or "More from YouTube Music".
+        val ytGroups = HashMap<Int, String>()
+        var recPlaylistCount = 0
+        homePage?.sections?.forEachIndexed { i, sec ->
+          val t = sec.title.lowercase()
+          ytGroups[i] =
+            when {
+              "listen again" in t || "keep listening" in t || "quick picks" in t -> "keep_listening"
+              "mix" in t || "radio" in t || "station" in t -> "mfy_youtube"
+              "new release" in t || "new this" in t || "just in" in t || "new album" in t ->
+                "new_releases"
+              "video" in t -> "music_videos"
+              "artist" in t || "fans" in t || "similar" in t -> "discover_artists"
+              "community" in t -> "community"
+              "chart" in t || "trending" in t || "top " in t || "popular" in t -> "more_youtube"
+              recPlaylistCount++ < 2 -> "rec_playlists"
+              else -> "more_youtube"
+            }
         }
         fun groupOf(section: HomeSection): String? =
           when (section) {
             HomeSection.HeroCarousel -> "disc"
             HomeSection.Shortcuts -> "shortcuts"
-            HomeSection.MadeForYou -> "recommended"
+            HomeSection.MadeForYou -> "rec_songs"
             HomeSection.TopTracks -> "top_tracks"
             HomeSection.TopArtists -> "top_artists"
             HomeSection.MusicVideos -> "music_videos"
-            HomeSection.AccountPlaylists -> "playlists"
+            HomeSection.AccountPlaylists -> "your_playlists"
             HomeSection.FromTheCommunity -> "community"
             HomeSection.MoodAndGenres -> "mood"
-            is HomeSection.SimilarRecommendation -> "similar"
+            is HomeSection.SimilarRecommendation -> "discover_songs"
             HomeSection.ForgottenFavorites -> "forgotten"
-            is HomeSection.SpotifyRow ->
-              when (spotifyRows.getOrNull(section.index)?.kind) {
-                SpotifyHomeRow.Kind.PLAYLISTS -> "sp_playlists"
-                SpotifyHomeRow.Kind.NEW_RELEASES -> "sp_releases"
-                else -> "sp_feed"
+            is HomeSection.SpotifyRow -> {
+              val row = spotifyRows.getOrNull(section.index)
+              val t = row?.title.orEmpty().lowercase()
+              when {
+                row?.kind == SpotifyHomeRow.Kind.PLAYLISTS -> "your_playlists"
+                row?.kind == SpotifyHomeRow.Kind.NEW_RELEASES -> "new_releases"
+                "mix" in t || "made for" in t || "daily" in t || "discover" in t ||
+                  "radar" in t || "weekly" in t -> "mfy_spotify"
+                else -> "more_spotify"
               }
+            }
             is HomeSection.HomePageSection ->
               if (
                 section == leadYouTubeSection ||
                   (!spotifyActive && section.index < HomeLeadingYouTubeSections)
               )
-                "quick_picks"
-              else
-                youtubeGroupFor(homePage?.sections?.getOrNull(section.index)?.title.orEmpty())
+                "keep_listening"
+              else ytGroups[section.index] ?: "more_youtube"
             else -> null // Connect-Spotify prompt and anything unknown always show
           }
         sortedSections
@@ -1167,7 +1173,7 @@ fun HomeScreen(
                 else dailyDiscover.orEmpty().map { it.recommendation }.distinctBy { it.id }
               val discoverSongs = discoverItems.filterIsInstance<SongItem>()
               val tastePlaylist = aiRecommendedPlaylist?.takeIf { it.second.isNotEmpty() }?.first
-              val recommendedTitle = "Recommended for you"
+              val recommendedTitle = "Recommended For You"
               val playSpotifyAt: (Int) -> Unit = { index ->
                 spotifyViewModel.playTracks(
                   title = recommendedTitle,
@@ -1268,11 +1274,11 @@ fun HomeScreen(
             HomeSection.TopTracks -> {
               item(key = "top_tracks_title") {
                 NavigationTitle(
-                  title = "Your top tracks",
+                  title = "Top Tracks",
                   onPlayAllClick = {
                     playerConnection.playQueue(
                       ListQueue(
-                        title = "Your top tracks",
+                        title = "Top Tracks",
                         items = topLocalSongs.map { it.toMediaMetadata().toMediaItem() },
                       ),
                     )
@@ -1286,7 +1292,7 @@ fun HomeScreen(
                     WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues(),
                   modifier = Modifier.animateItem(),
                 ) {
-                  itemsIndexed(topLocalSongs, key = { _, song -> "tt_" + song.id }) { index, song ->
+                  itemsIndexed(topLocalSongs.take(25), key = { _, song -> "tt_" + song.id }) { index, song ->
                     SongGridItem(
                       song = song,
                       isActive = song.id == mediaMetadata?.id,
@@ -1299,7 +1305,7 @@ fun HomeScreen(
                             } else {
                               playerConnection.playQueue(
                                 ListQueue(
-                                  title = "Your top tracks",
+                                  title = "Top Tracks",
                                   items = topLocalSongs.map { it.toMediaMetadata().toMediaItem() },
                                   startIndex = index,
                                 ),
@@ -1314,7 +1320,7 @@ fun HomeScreen(
             }
             HomeSection.TopArtists -> {
               item(key = "top_artists_title") {
-                NavigationTitle(title = "Your top artists", modifier = Modifier.animateItem())
+                NavigationTitle(title = "Top Artists", modifier = Modifier.animateItem())
               }
               item(key = "top_artists_list") {
                 com.aria.music.ui.component.SnapLazyRow(
@@ -1348,11 +1354,11 @@ fun HomeScreen(
             HomeSection.MusicVideos -> {
               item(key = "music_videos_title") {
                 NavigationTitle(
-                  title = "Music videos for you",
+                  title = "Music Videos",
                   onPlayAllClick = {
                     playerConnection.playQueue(
                       ListQueue(
-                        title = "Music videos for you",
+                        title = "Music Videos",
                         items = musicVideos.map { it.toMediaMetadata().toMediaItem() },
                       ),
                     )
@@ -1678,7 +1684,14 @@ fun HomeScreen(
                         (it is PlaylistItem && it.isPodcast)
                     }
                   } else {
-                    sectionData.items
+                    // Liked Music and "Episodes for later" are not mixes: left out of Home.
+                    sectionData.items.filterNot {
+                      it is PlaylistItem &&
+                        (it.id == "LM" ||
+                          it.id == "SE" ||
+                          it.title.equals("Liked Music", ignoreCase = true) ||
+                          it.title.contains("Episodes for later", ignoreCase = true))
+                    }
                   }
                 if (rawItems.isEmpty()) return@let
 

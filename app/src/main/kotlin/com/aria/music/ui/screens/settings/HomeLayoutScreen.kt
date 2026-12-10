@@ -63,7 +63,7 @@ fun HomeLayoutScreen(navController: NavController) {
       item {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(
-            "Switch each section on or off, per source. Nothing is shuffled; presets set every source at once.",
+            "Switch each row on or off and move it up or down. Presets change all rows at once.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

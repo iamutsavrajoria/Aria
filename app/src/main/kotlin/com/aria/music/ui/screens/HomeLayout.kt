@@ -7,40 +7,39 @@ package com.aria.music.ui.screens
 object HomeLayout {
   class Group(val id: String, val title: String, val hint: String, val source: String)
 
-  val sources = listOf("aria" to "Aria", "spotify" to "Spotify", "youtube" to "YouTube Music")
+  val sources = listOf("main" to "Home rows", "extra" to "More rows")
 
+  /** The 14 Home rows in their default order, then the extra rows that start switched off. */
   val groups =
     listOf(
-      Group("disc", "Disc carousel", "The spinning records at the top", "aria"),
-      Group("shortcuts", "Shortcuts", "Quick access tiles", "aria"),
-      Group("recommended", "Made for you", "Picks built from what you play", "aria"),
-      Group("top_tracks", "Top songs", "From what you play in Aria", "aria"),
-      Group("top_artists", "Top artists", "From what you play in Aria", "aria"),
-      Group("forgotten", "Forgotten favourites", "Songs you loved and stopped playing", "aria"),
-      Group("sp_feed", "Jump back in, Daily Mixes and more", "Spotify's own home rows", "spotify"),
-      Group("sp_playlists", "Your playlists", "Your Spotify playlists", "spotify"),
-      Group("sp_releases", "New releases", "From artists you follow", "spotify"),
-      Group("quick_picks", "Quick picks", "A short list to start playing", "youtube"),
-      Group("playlists", "Your playlists", "YouTube Music playlists", "youtube"),
-      Group("music_videos", "Music videos", "", "youtube"),
-      Group("mood", "Moods and genres", "", "youtube"),
-      Group("similar", "More like what you play", "", "youtube"),
-      Group("community", "From the community", "", "youtube"),
-      Group("listen_again", "Listen again", "What you played recently", "youtube"),
-      Group("albums_for_you", "Albums for you", "", "youtube"),
-      Group("mixes", "Mixes and radios", "", "youtube"),
-      Group("new_releases", "New releases", "", "youtube"),
-      Group("charts", "Charts and trending", "", "youtube"),
-      Group("related_artists", "Artists you may like", "", "youtube"),
-      Group("youtube", "More from YouTube Music", "Everything else YouTube sends", "youtube"),
+      Group("disc", "Disc Carousel", "The spinning records at the top", "main"),
+      Group("keep_listening", "Keep Listening", "Pick up where you left off", "main"),
+      Group("top_tracks", "Top Tracks", "The songs you play most", "main"),
+      Group("top_artists", "Top Artists", "The artists you play most", "main"),
+      Group("your_playlists", "Your Playlists", "Playlists you made", "main"),
+      Group("mfy_spotify", "Made For You (Spotify)", "Spotify's mixes for you", "main"),
+      Group("mfy_youtube", "Made For You (YouTube Music)", "YouTube Music's mixes for you", "main"),
+      Group("rec_songs", "Recommended For You (Songs)", "Songs close to your taste", "main"),
+      Group("rec_playlists", "Recommended For You (Playlists)", "Playlists for your taste", "main"),
+      Group("discover_songs", "Discover New Songs", "Songs you have not played", "main"),
+      Group("discover_artists", "Discover New Artists", "Artists you have not played", "main"),
+      Group("new_releases", "New Releases", "Fresh songs and albums", "main"),
+      Group("community", "Community Playlists", "Playlists made by other people", "main"),
+      Group("music_videos", "Music Videos", "Videos from your artists", "main"),
+      Group("shortcuts", "Shortcuts", "Quick access tiles", "extra"),
+      Group("forgotten", "Forgotten Favourites", "Songs you loved and stopped playing", "extra"),
+      Group("mood", "Moods and Genres", "", "extra"),
+      Group("more_spotify", "More from Spotify", "Other Spotify home rows", "extra"),
+      Group("more_youtube", "More from YouTube Music", "Everything else YouTube sends", "extra"),
     )
 
+  private val mainIds = groups.filter { it.source == "main" }.map { it.id }.toSet()
   private val balancedOn =
     setOf(
-      "disc", "quick_picks", "recommended", "top_tracks", "top_artists", "playlists", "mood",
-      "listen_again", "mixes", "sp_feed", "sp_playlists",
+      "disc", "keep_listening", "top_tracks", "top_artists", "your_playlists", "mfy_spotify",
+      "mfy_youtube", "rec_songs", "new_releases",
     )
-  private val minimalOn = setOf("disc", "quick_picks", "recommended", "top_tracks", "sp_feed")
+  private val minimalOn = setOf("disc", "keep_listening", "top_tracks", "mfy_spotify", "mfy_youtube")
 
   data class Entry(val id: String, val enabled: Boolean)
 
@@ -60,18 +59,23 @@ object HomeLayout {
     return groups.map { Entry(it.id, it.id in on) }
   }
 
+  /** A fresh install shows the 14 Home rows; the extra rows start switched off. */
+  fun defaults(): List<Entry> = groups.map { Entry(it.id, it.id in mainIds) }
+
+  private const val VERSION = "v3;"
+
   fun parse(raw: String): List<Entry> {
-    if (raw.isBlank()) return preset(Preset.BALANCED)
+    // Settings saved by older versions used other row names: start from the new defaults.
+    if (!raw.startsWith(VERSION)) return defaults()
     val seen = LinkedHashMap<String, Boolean>()
-    raw.split(",").forEach { part ->
+    raw.removePrefix(VERSION).split(",").forEach { part ->
       val bits = part.split(":")
       if (bits.size == 2 && groups.any { it.id == bits[0] }) seen[bits[0]] = bits[1] == "1"
     }
-    // Groups added in later versions go at the end, switched off.
-    groups.forEach { if (it.id !in seen) seen[it.id] = false }
+    groups.forEach { if (it.id !in seen) seen[it.id] = it.id in mainIds }
     return seen.map { Entry(it.key, it.value) }
   }
 
   fun encode(entries: List<Entry>): String =
-    entries.joinToString(",") { "${it.id}:${if (it.enabled) 1 else 0}" }
+    VERSION + entries.joinToString(",") { "${it.id}:${if (it.enabled) 1 else 0}" }
 }

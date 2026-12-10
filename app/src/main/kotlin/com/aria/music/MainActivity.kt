@@ -1334,18 +1334,36 @@ class MainActivity : ComponentActivity() {
                       }
                     },
                     navigationIcon = {
-                      FloatingHeaderButton(
-                        iconRes = R.drawable.music_history,
-                        contentDescription = stringResource(R.string.history),
-                        onClick = { navController.navigate("history") },
-                      )
+                      if (currentRoute == "home") {
+                        // Home: Listen Together on the left (history lives in the profile).
+                        FloatingHeaderButton(
+                          iconRes = R.drawable.group_outlined,
+                          contentDescription = stringResource(R.string.together),
+                          onClick = { navController.navigate("listen_together_from_topbar") },
+                        )
+                      } else {
+                        FloatingHeaderButton(
+                          iconRes = R.drawable.music_history,
+                          contentDescription = stringResource(R.string.history),
+                          onClick = { navController.navigate("history") },
+                        )
+                      }
                     },
                     actions = {
-                      FloatingHeaderButton(
-                        iconRes = R.drawable.group_outlined,
-                        contentDescription = stringResource(R.string.together),
-                        onClick = { navController.navigate("listen_together_from_topbar") },
-                      )
+                      if (currentRoute == "home") {
+                        // Home: the Podcast tab on the right.
+                        FloatingHeaderButton(
+                          iconRes = R.drawable.radio,
+                          contentDescription = stringResource(R.string.podcast),
+                          onClick = { navController.navigate(Screens.Podcast.route) },
+                        )
+                      } else {
+                        FloatingHeaderButton(
+                          iconRes = R.drawable.group_outlined,
+                          contentDescription = stringResource(R.string.together),
+                          onClick = { navController.navigate("listen_together_from_topbar") },
+                        )
+                      }
                     },
                     scrollBehavior = topAppBarScrollBehavior,
                     colors =
