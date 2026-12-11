@@ -7,9 +7,9 @@ package com.aria.music.ui.screens
 object HomeLayout {
   class Group(val id: String, val title: String, val hint: String, val source: String)
 
-  val sources = listOf("main" to "Home rows", "extra" to "More rows")
+  val sources = listOf("main" to "Home rows")
 
-  /** The 14 Home rows in their default order, then the extra rows that start switched off. */
+  /** The 14 Home rows in their default order. */
   val groups =
     listOf(
       Group("disc", "Disc Carousel", "The spinning records at the top", "main"),
@@ -26,11 +26,6 @@ object HomeLayout {
       Group("new_releases", "New Releases", "Fresh songs and albums", "main"),
       Group("community", "Community Playlists", "Playlists made by other people", "main"),
       Group("music_videos", "Music Videos", "Videos from your artists", "main"),
-      Group("shortcuts", "Shortcuts", "Quick access tiles", "extra"),
-      Group("forgotten", "Forgotten Favourites", "Songs you loved and stopped playing", "extra"),
-      Group("mood", "Moods and Genres", "", "extra"),
-      Group("more_spotify", "More from Spotify", "Other Spotify home rows", "extra"),
-      Group("more_youtube", "More from YouTube Music", "Everything else YouTube sends", "extra"),
     )
 
   private val mainIds = groups.filter { it.source == "main" }.map { it.id }.toSet()
@@ -59,7 +54,7 @@ object HomeLayout {
     return groups.map { Entry(it.id, it.id in on) }
   }
 
-  /** A fresh install shows the 14 Home rows; the extra rows start switched off. */
+  /** A fresh install shows all 14 Home rows. */
   fun defaults(): List<Entry> = groups.map { Entry(it.id, it.id in mainIds) }
 
   private const val VERSION = "v3;"

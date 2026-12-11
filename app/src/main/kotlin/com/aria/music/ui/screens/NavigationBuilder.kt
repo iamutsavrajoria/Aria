@@ -511,6 +511,15 @@ fun NavGraphBuilder.navigationBuilder(
     AppIconSettingsScreen(navController, activity, snackbarHostState)
   }
 
+  composable(
+    route = "home_row/{rowId}",
+    arguments = listOf(navArgument("rowId") { type = NavType.StringType }),
+  ) { backStackEntry ->
+    com.aria.music.ui.screens.HomeRowScreen(
+      navController = navController,
+      rowId = backStackEntry.arguments?.getString("rowId").orEmpty(),
+    )
+  }
   composable("settings/appearance/home_layout") {
     com.aria.music.ui.screens.settings.HomeLayoutScreen(navController)
   }

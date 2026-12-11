@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.aria.app.spotify.LoadSpotifyRecommendationsUseCase
 import com.music.innertube.YouTube
 import com.music.innertube.models.AlbumItem
+import com.music.innertube.models.ArtistItem
 import com.music.innertube.models.Artist
 import com.music.innertube.models.BrowseEndpoint
 import com.music.innertube.models.PlaylistItem
@@ -222,6 +223,85 @@ constructor(
         )
       }
       .flowOn(Dispatchers.IO)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+  /**
+   * Which day of its first 7 Aria is on, learning your taste (1..7), or 8 once it has learned. 1
+   * when nothing has been played yet.
+   */
+  val learningDay: StateFlow<Int> =
+    database
+      .firstEvent()
+      .map { e ->
+        val first = e?.event?.timestamp?.toLocalDate() ?: return@map 1
+        (java.time.temporal.ChronoUnit.DAYS.between(first, java.time.LocalDate.now()).toInt() + 1)
+          .coerceIn(1, 8)
+      }
+      .flowOn(Dispatchers.IO)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1)
+
+  /** Playlists you made in Aria, newest first (for the "Your Playlists" row). */
+  val localUserPlaylists: StateFlow<List<com.aria.music.db.entities.Playlist>> =
+    database
+      .playlistsByCreateDateAsc()
+      .map { lists ->
+        lists
+          .filter { it.playlist.isLocal && it.playlist.name != "From your taste by Aria" }
+          .reversed()
+      }
+      .flowOn(Dispatchers.IO)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+  /** Ids of songs and artists you have already played in Aria: "Discover" never shows them. */
+  private val playedSongIds: StateFlow<Set<String>> =
+    database
+      .mostPlayedSongs(0L, limit = 5000)
+      .map { songs -> songs.map { it.id }.toSet() }
+      .flowOn(Dispatchers.IO)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
+  private val playedArtistIds: StateFlow<Set<String>> =
+    database
+      .mostPlayedArtists(0L, limit = 1000)
+      .map { artists -> artists.map { it.id }.toSet() }
+      .flowOn(Dispatchers.IO)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
+  /** Discover New Songs: songs related to what you play, that you have never played. */
+  val discoverSongs: StateFlow<List<SongItem>> =
+    combine(similarRecommendations, playedSongIds) { recs, played ->
+        recs.orEmpty()
+          .flatMap { it.items }
+          .filterIsInstance<SongItem>()
+          .distinctBy { it.id }
+          .filter { it.id !in played }
+          .take(20)
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+  /** Discover New Artists: artists related to your top artists, that you have never played. */
+  val discoverArtists: StateFlow<List<ArtistItem>> =
+    combine(similarRecommendations, playedArtistIds) { recs, played ->
+        recs.orEmpty()
+          .flatMap { it.items }
+          .filterIsInstance<ArtistItem>()
+          .distinctBy { it.id }
+          .filter { it.id !in played }
+          .take(15)
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+  /** Recommended For You (Playlists): playlists related to what you play, not already yours. */
+  val recommendedPlaylists: StateFlow<List<PlaylistItem>> =
+    combine(similarRecommendations, accountPlaylists) { recs, own ->
+        val ownIds = own.orEmpty().map { it.id }.toSet()
+        recs.orEmpty()
+          .flatMap { it.items }
+          .filterIsInstance<PlaylistItem>()
+          .distinctBy { it.id }
+          .filter { it.id !in ownIds && it.id != "LM" && it.id != "SE" }
+          .take(15)
+      }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
   val aiRecommendedPlaylist =
