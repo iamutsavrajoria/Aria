@@ -484,6 +484,7 @@ constructor(
   val recShows = MutableStateFlow<List<PlaylistItem>>(emptyList())
   val loadFailed = MutableStateFlow(false)
   private var suggestionsFor = ""
+  private var sectionsArePodcast = false
 
   private fun showKey(id: String?) = id?.removePrefix("VL")?.removePrefix("MPSP").orEmpty()
 
@@ -532,12 +533,12 @@ constructor(
    * Episodes are the latest ones of those shows. Music is never mixed in.
    */
   private suspend fun deriveSuggestions() = suggestMutex.withLock {
-    val sections = exploreSections.value
+    val sections = if (sectionsArePodcast) exploreSections.value else emptyList()
     val mine = followed.first()
     val followedKeys = mine.mapNotNull { showKey(it.playlist.browseId) }.toSet()
     val progressShows =
       PodcastProgress.entries.value.values.mapNotNull { it.showBrowseId }.map { showKey(it) }.toSet()
-    val key = sections.size.toString() + followedKeys.sorted().joinToString()
+    val key = sections.isNotEmpty().toString() + followedKeys.sorted().joinToString()
     if (key == suggestionsFor) return@withLock
     suggestionsFor = key
 
@@ -546,7 +547,6 @@ constructor(
     val shelfShows =
       sections
         .flatMap { sec -> sec.items.filterIsInstance<PlaylistItem>().map { sec.title to it } }
-        .filter { (_, it) -> it.isPodcast || it.id.removePrefix("VL").startsWith("MPSP") }
     val shelfTop = shelfShows.filter { (t, _) -> isTop(t) }.map { it.second }.ifEmpty { shelfShows.map { it.second } }
 
     // Charts: YouTube's shelves, topped up by searching, plus Spotify's top podcasts.
@@ -556,6 +556,8 @@ constructor(
         .awaitAll()
         .flatten()
     }
+    topShows.value =
+      (shelfTop + searched).distinctBy { it.id }.filter { showKey(it.id) !in followedKeys }
     val spTop = spotifyShows("top podcasts", 12)
     topShows.value =
       (shelfTop + searched + spTop).distinctBy { it.id }.filter { showKey(it.id) !in followedKeys }
@@ -621,6 +623,7 @@ constructor(
         val chip = homeRes?.chips?.firstOrNull { it.title.contains("podcast", ignoreCase = true) }
         val browseId = chip?.endpoint?.browseId ?: "FEmusic_home"
         val params = chip?.endpoint?.params
+        sectionsArePodcast = chip != null
         val sectionsRes = YouTube.home(browseId = browseId, params = params).getOrNull()
         continuation = sectionsRes?.continuation
         val sections =
@@ -697,6 +700,7 @@ constructor(
         val chip = homeRes?.chips?.firstOrNull { it.title.contains("podcast", ignoreCase = true) }
         val browseId = chip?.endpoint?.browseId ?: "FEmusic_home"
         val params = chip?.endpoint?.params
+        sectionsArePodcast = chip != null
         val sectionsRes = YouTube.home(browseId = browseId, params = params).getOrNull()
         continuation = sectionsRes?.continuation
         val sections =

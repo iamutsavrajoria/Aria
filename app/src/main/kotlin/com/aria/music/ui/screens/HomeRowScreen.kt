@@ -64,8 +64,7 @@ import com.aria.music.LocalPlayerAwareWindowInsets
 import com.aria.music.LocalPlayerConnection
 import com.aria.music.R
 import com.aria.music.ui.component.glassCard
-import com.aria.music.ui.component.floatingChip
-import com.aria.music.ui.component.floatingChipContentColor
+import com.aria.music.ui.component.glassCardContentColor
 import com.aria.music.viewmodels.HomeViewModel
 import com.aria.music.viewmodels.SpotifyHomeViewModel
 
@@ -268,9 +267,10 @@ fun HomeRowScreen(navController: NavController, rowId: String) {
 private fun CircleButton(icon: Int, description: String, onClick: () -> Unit) {
   IconButton(
     onClick = onClick,
-    modifier = Modifier.size(44.dp).floatingChip(CircleShape),
+    // A frosted look, not the live backdrop glass: this page is its own backdrop.
+    modifier = Modifier.size(44.dp).glassCard(CircleShape),
   ) {
-    Icon(painterResource(icon), contentDescription = description, tint = floatingChipContentColor())
+    Icon(painterResource(icon), contentDescription = description, tint = glassCardContentColor())
   }
 }
 
