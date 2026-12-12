@@ -63,6 +63,7 @@ fun SpotifyAlbumScreen(
     failed = result.isFailure
   }
   val tracks = album?.tracks?.items.orEmpty()
+  val context = androidx.compose.ui.platform.LocalContext.current
   val play: (Int, Boolean) -> Unit = { index, shuffle ->
     val list = if (shuffle) tracks.shuffled() else tracks
     spotifyViewModel.playTracks(
@@ -70,7 +71,14 @@ fun SpotifyAlbumScreen(
       tracks = list,
       startIndex = if (shuffle) 0 else index,
       onQueueReady = { playerConnection.playQueue(it) },
-      onError = {},
+      onError = {
+        android.widget.Toast.makeText(
+            context,
+            "Couldn't find a playable version of this song",
+            android.widget.Toast.LENGTH_SHORT,
+          )
+          .show()
+      },
     )
   }
 

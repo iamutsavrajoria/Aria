@@ -1,5 +1,10 @@
 package com.aria.music.ui.screens.playlist
 
+import com.aria.music.ui.component.glassIfOn
+import com.aria.music.ui.component.glassPrimaryButtonColors
+import com.aria.music.ui.component.glassSecondaryButtonColors
+import com.aria.music.ui.component.glassPrimaryContentColor
+import com.aria.music.ui.component.glassSecondaryContentColor
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -683,13 +688,9 @@ private fun SpotifyPlaylistHeader(
         Button(
           onClick = onPlayClick,
           shape = ButtonDefaults.shape,
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.primary,
-              contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
+          colors = glassPrimaryButtonColors(),
           contentPadding = PaddingValues(vertical = 12.dp),
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).glassIfOn(androidx.compose.foundation.shape.RoundedCornerShape(50)),
         ) {
           Row(
             horizontalArrangement = Arrangement.Center,
@@ -702,7 +703,7 @@ private fun SpotifyPlaylistHeader(
                 ),
               contentDescription = null,
               modifier = Modifier.size(20.dp),
-              tint = MaterialTheme.colorScheme.onPrimary,
+              tint = glassPrimaryContentColor(),
             )
             Spacer(Modifier.width(8.dp))
             Text(
@@ -719,13 +720,9 @@ private fun SpotifyPlaylistHeader(
         Button(
           onClick = onShuffle,
           shape = ButtonDefaults.shape,
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.surfaceVariant,
-              contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
+          colors = glassSecondaryButtonColors(),
           contentPadding = PaddingValues(vertical = 12.dp),
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).glassIfOn(androidx.compose.foundation.shape.RoundedCornerShape(50)),
         ) {
           Row(
             horizontalArrangement = Arrangement.Center,
@@ -735,7 +732,7 @@ private fun SpotifyPlaylistHeader(
               painter = painterResource(R.drawable.shuffle),
               contentDescription = null,
               modifier = Modifier.size(20.dp),
-              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              tint = glassSecondaryContentColor(),
             )
             Spacer(Modifier.width(8.dp))
             Text(

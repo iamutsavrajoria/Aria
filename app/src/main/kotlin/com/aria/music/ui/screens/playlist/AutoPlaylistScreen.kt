@@ -1,5 +1,10 @@
 package com.aria.music.ui.screens.playlist
 
+import com.aria.music.ui.component.glassIfOn
+import com.aria.music.ui.component.glassPrimaryButtonColors
+import com.aria.music.ui.component.glassSecondaryButtonColors
+import com.aria.music.ui.component.glassPrimaryContentColor
+import com.aria.music.ui.component.glassSecondaryContentColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -663,13 +668,9 @@ private fun AutoPlaylistHeader(
             )
           },
           shape = androidx.compose.material3.ButtonDefaults.shape,
-          colors =
-            androidx.compose.material3.ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.surfaceVariant,
-              contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
+          colors = glassSecondaryButtonColors(),
           contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).glassIfOn(androidx.compose.foundation.shape.RoundedCornerShape(50)),
         ) {
           Row(
             horizontalArrangement = Arrangement.Center,
@@ -679,7 +680,7 @@ private fun AutoPlaylistHeader(
               painter = painterResource(R.drawable.shuffle),
               contentDescription = null,
               modifier = Modifier.size(20.dp),
-              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              tint = glassSecondaryContentColor(),
             )
             Spacer(Modifier.width(8.dp))
             Text(
@@ -701,13 +702,9 @@ private fun AutoPlaylistHeader(
             )
           },
           shape = androidx.compose.material3.ButtonDefaults.shape,
-          colors =
-            androidx.compose.material3.ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.primary,
-              contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
+          colors = glassPrimaryButtonColors(),
           contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).glassIfOn(androidx.compose.foundation.shape.RoundedCornerShape(50)),
         ) {
           Row(
             horizontalArrangement = Arrangement.Center,
@@ -717,7 +714,7 @@ private fun AutoPlaylistHeader(
               painter = painterResource(R.drawable.play),
               contentDescription = null,
               modifier = Modifier.size(20.dp),
-              tint = MaterialTheme.colorScheme.onPrimary,
+              tint = glassPrimaryContentColor(),
             )
             Spacer(Modifier.width(8.dp))
             Text(text = stringResource(R.string.play), style = MaterialTheme.typography.labelLarge)

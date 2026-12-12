@@ -36,8 +36,19 @@ Developed by [@iamutsavrajoria](https://github.com/iamutsavrajoria).
 <br>
 
 - **Spotify recommendations.** Connect a free Spotify account and Home fills with Spotify's picks for you: your top tracks and artists, your playlists and new releases from artists you follow.
-- **Mixed with YouTube Music.** Quick picks, Keep listening and Daily discover sit between the Spotify rows.
+- **Mixed with YouTube Music.** Keep Listening, Recommended, Discover, New Releases and Made for You rows draw on both sources, ranked by your own listening. The ranking runs on your phone; nothing about your listening is uploaded.
+- **See more pages** for every row, with a Show on Home switch, and a Customise Home screen to reorder rows.
 - **Plays everywhere.** Every Spotify track is matched to YouTube Music and plays instantly.
+
+</details>
+
+<details>
+<summary><b>Podcasts, kept apart from music</b></summary>
+<br>
+
+- **A tab of its own:** Keep Listening, your shows, latest and recommended episodes, top podcasts and genres.
+- **Separate from music:** episodes never appear in the Disc carousel, Top Tracks, Keep Listening or your music recommendations.
+- **Plays from YouTube Music.**
 
 </details>
 

@@ -1,5 +1,10 @@
 package com.aria.music.ui.screens.playlist
 
+import com.aria.music.ui.component.glassIfOn
+import com.aria.music.ui.component.glassTextColors
+import com.aria.music.ui.component.glassPrimaryButtonColors
+import com.aria.music.ui.component.glassSecondaryButtonColors
+import com.aria.music.ui.component.glassPrimaryContentColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -531,13 +536,9 @@ private fun CachePlaylistHeader(
             ),
           )
         },
-        modifier = Modifier.weight(1f).height(48.dp),
+        modifier = Modifier.weight(1f).height(48.dp).glassIfOn(androidx.compose.foundation.shape.CircleShape),
         shape = androidx.compose.foundation.shape.CircleShape,
-        colors =
-          androidx.compose.material3.ButtonDefaults.textButtonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-          ),
+        colors = glassTextColors(true),
       ) {
         Icon(
           painter = painterResource(R.drawable.play),
@@ -561,13 +562,9 @@ private fun CachePlaylistHeader(
             ),
           )
         },
-        modifier = Modifier.weight(1f).height(48.dp),
+        modifier = Modifier.weight(1f).height(48.dp).glassIfOn(androidx.compose.foundation.shape.CircleShape),
         shape = androidx.compose.foundation.shape.CircleShape,
-        colors =
-          androidx.compose.material3.ButtonDefaults.textButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-          ),
+        colors = glassTextColors(false),
       ) {
         Icon(
           painter = painterResource(R.drawable.shuffle),

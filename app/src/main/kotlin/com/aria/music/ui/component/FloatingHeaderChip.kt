@@ -159,3 +159,41 @@ fun glassToggleColors(): androidx.compose.material3.ToggleButtonColors =
       contentColor = floatingChipContentColor(),
     )
   else androidx.compose.material3.ToggleButtonDefaults.toggleButtonColors()
+
+/** Text-button colours for the Play (primary) and Shuffle (secondary) pills; see-through when glass is on. */
+@Composable
+fun glassTextColors(primary: Boolean): androidx.compose.material3.ButtonColors =
+  if (useGlassSurfaces())
+    androidx.compose.material3.ButtonDefaults.textButtonColors(
+      containerColor = Color.Transparent,
+      contentColor = floatingChipContentColor(),
+    )
+  else if (primary)
+    androidx.compose.material3.ButtonDefaults.textButtonColors(
+      containerColor = MaterialTheme.colorScheme.primary,
+      contentColor = MaterialTheme.colorScheme.onPrimary,
+    )
+  else
+    androidx.compose.material3.ButtonDefaults.textButtonColors(
+      containerColor = MaterialTheme.colorScheme.surfaceVariant,
+      contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+/** Secondary (Shuffle) button colours for filled Buttons. */
+@Composable
+fun glassSecondaryButtonColors(): androidx.compose.material3.ButtonColors =
+  if (useGlassSurfaces())
+    androidx.compose.material3.ButtonDefaults.buttonColors(
+      containerColor = Color.Transparent,
+      contentColor = floatingChipContentColor(),
+    )
+  else
+    androidx.compose.material3.ButtonDefaults.buttonColors(
+      containerColor = MaterialTheme.colorScheme.surfaceVariant,
+      contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+/** Content colour inside a [glassSecondaryButtonColors] button. */
+@Composable
+fun glassSecondaryContentColor(): Color =
+  if (useGlassSurfaces()) floatingChipContentColor() else MaterialTheme.colorScheme.onSurfaceVariant
