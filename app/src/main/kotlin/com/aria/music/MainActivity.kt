@@ -1173,7 +1173,7 @@ class MainActivity : ComponentActivity() {
             Screens.Search.route -> stringResource(R.string.search)
             Screens.Library.route -> stringResource(R.string.filter_library)
             Screens.ListenTogether.route -> stringResource(R.string.together)
-            Screens.Podcast.route -> stringResource(R.string.podcast)
+            Screens.Podcast.route -> "Podcasts"
             else -> ""
           }
 
@@ -1334,8 +1334,8 @@ class MainActivity : ComponentActivity() {
                       }
                     },
                     navigationIcon = {
-                      if (currentRoute == "home") {
-                        // Home: Listen Together on the left (history lives in the profile).
+                      if (currentRoute == "home" || currentRoute == Screens.Podcast.route) {
+                        // Home and Podcasts: Listen Together on the left (history lives in the profile).
                         FloatingHeaderButton(
                           iconRes = R.drawable.group_outlined,
                           contentDescription = stringResource(R.string.together),
@@ -1356,6 +1356,13 @@ class MainActivity : ComponentActivity() {
                           iconRes = R.drawable.radio,
                           contentDescription = stringResource(R.string.podcast),
                           onClick = { navController.navigate(Screens.Podcast.route) },
+                        )
+                      } else if (currentRoute == Screens.Podcast.route) {
+                        // Podcasts: back to the music Home.
+                        FloatingHeaderButton(
+                          iconRes = R.drawable.music_note,
+                          contentDescription = "Music",
+                          onClick = { navController.navigate("home") { popUpTo("home") { inclusive = false } } },
                         )
                       } else {
                         FloatingHeaderButton(

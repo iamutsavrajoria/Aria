@@ -9,6 +9,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.music.innertube.YouTube
+import com.aria.music.utils.PodcastProgress
 import com.music.innertube.models.PlaylistItem
 import com.music.innertube.models.SongItem
 import com.music.innertube.pages.HomePage
@@ -473,6 +474,115 @@ constructor(
   val podcasts = followed.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
   val exploreSections = MutableStateFlow<List<HomePage.Section>>(emptyList())
+
+  /** Chart-like shows and episodes from YouTube's podcast shelves, not yet followed. */
+  val topShows = MutableStateFlow<List<PlaylistItem>>(emptyList())
+  val topEpisodes = MutableStateFlow<List<SongItem>>(emptyList())
+  val recEpisodes = MutableStateFlow<List<SongItem>>(emptyList())
+  val recShows = MutableStateFlow<List<PlaylistItem>>(emptyList())
+  val loadFailed = MutableStateFlow(false)
+  private var suggestionsFor = ""
+
+  private fun showKey(id: String?) = id?.removePrefix("VL")?.removePrefix("MPSP").orEmpty()
+
+  /**
+   * Builds the Podcasts tab's own suggestions: the charts come from YouTube's shelves, and the
+   * recommendations from shows you follow and play (searched on YouTube Music). Music is never mixed
+   * in.
+   */
+  private suspend fun deriveSuggestions() {
+    val sections = exploreSections.value
+    val mine = followed.first()
+    val followedKeys = mine.mapNotNull { showKey(it.playlist.browseId) }.toSet()
+    val progressShows =
+      PodcastProgress.entries.value.values.mapNotNull { it.showBrowseId }.map { showKey(it) }.toSet()
+    val key = sections.size.toString() + followedKeys.sorted().joinToString()
+    if (key == suggestionsFor) return
+    suggestionsFor = key
+
+    fun isTop(title: String) =
+      title.lowercase().let { "top" in it || "popular" in it || "trending" in it || "chart" in it }
+    val shows =
+      sections
+        .flatMap { sec -> sec.items.filterIsInstance<PlaylistItem>().map { sec.title to it } }
+        .filter { (_, it) -> it.isPodcast || it.id.removePrefix("VL").startsWith("MPSP") }
+    val episodes =
+      sections
+        .flatMap { sec -> sec.items.filterIsInstance<SongItem>().map { sec.title to it } }
+        .filter { (_, it) -> it.isPodcastEpisode }
+
+    val topS = shows.filter { (t, _) -> isTop(t) }.map { it.second }.ifEmpty { shows.map { it.second } }
+    topShows.value = topS.distinctBy { it.id }.filter { showKey(it.id) !in followedKeys }
+    val topE = episodes.filter { (t, _) -> isTop(t) }.map { it.second }.ifEmpty { episodes.map { it.second } }
+    topEpisodes.value = topE.distinctBy { it.id }
+    fun showOf(e: SongItem) =
+      showKey(e.artists.firstOrNull { it.id?.startsWith("MPSP") == true }?.id)
+    recEpisodes.value =
+      episodes
+        .map { it.second }
+        .distinctBy { it.id }
+        .filter { showOf(it) !in followedKeys && it.id !in topEpisodes.value.take(10).map { t -> t.id } }
+        .sortedByDescending { if (showOf(it) in progressShows) 1 else 0 }
+
+    // Shows like the ones you follow or play: searched on YouTube Music, one query per show.
+    val names =
+      (mine.map { it.playlist.name } +
+          PodcastProgress.entries.value.values.mapNotNull { it.show })
+        .distinct()
+        .shuffled()
+        .take(5)
+    val found =
+      names
+        .map { name ->
+          viewModelScope.async(Dispatchers.IO) {
+            runCatching {
+              YouTube.search(name, YouTube.SearchFilter.FILTER_PODCAST).getOrNull()
+                ?.items?.filterIsInstance<PlaylistItem>().orEmpty().take(6)
+            }.getOrDefault(emptyList())
+          }
+        }
+        .awaitAll()
+    // Spotify's own podcast suggestions (by search), matched to YouTube Music shows to play them.
+    val spotifyNames =
+      runCatching {
+          (listOf("top podcasts") + names.take(2) + listOf("podcast trending india"))
+            .map { q -> viewModelScope.async(Dispatchers.IO) { com.aria.music.spotify.Spotify.searchShows(q, 12) } }
+            .awaitAll()
+            .flatten()
+            .distinctBy { it.first.lowercase() }
+            .take(14)
+        }
+        .getOrDefault(emptyList())
+    val fromSpotify =
+      spotifyNames
+        .map { (name, publisher) ->
+          viewModelScope.async(Dispatchers.IO) {
+            runCatching {
+              YouTube.search("$name ${publisher.orEmpty()}".trim(), YouTube.SearchFilter.FILTER_PODCAST)
+                .getOrNull()
+                ?.items?.filterIsInstance<PlaylistItem>()
+                ?.firstOrNull { it.title.lowercase().contains(name.lowercase().take(12)) }
+            }.getOrNull()
+          }
+        }
+        .awaitAll()
+        .filterNotNull()
+    val ytRec = found.flatMap { it }.distinctBy { it.id }
+    // YouTube and Spotify suggestions, alternating.
+    val rec =
+      buildList {
+          for (i in 0 until maxOf(ytRec.size, fromSpotify.size)) {
+            ytRec.getOrNull(i)?.let { add(it) }
+            fromSpotify.getOrNull(i)?.let { add(it) }
+          }
+        }
+        .distinctBy { it.id }
+        .filter { showKey(it.id) !in followedKeys }
+    recShows.value =
+      (rec + topShows.value.drop(10)).distinctBy { it.id }
+        .filter { r -> topShows.value.take(10).none { it.id == r.id } }
+  }
+
   val isLoading = MutableStateFlow(false)
   val isRefreshing = MutableStateFlow(false)
   val isLoadingMore = MutableStateFlow(false)
@@ -501,6 +611,8 @@ constructor(
             filtered.takeIf { it.isNotEmpty() }?.let { section.copy(items = it) }
           } ?: emptyList()
         exploreSections.value = sections
+        loadFailed.value = sections.isEmpty()
+        runCatching { deriveSuggestions() }
       } catch (e: Exception) {
         reportException(e)
       } finally {
@@ -537,6 +649,7 @@ constructor(
               val existingTitles = current.map { it.title }.toSet()
               current + newSections.filter { it.title !in existingTitles }
             }
+            runCatching { deriveSuggestions() }
           }
         }
         if (currentContinuation == null) {
@@ -574,6 +687,8 @@ constructor(
             filtered.takeIf { it.isNotEmpty() }?.let { section.copy(items = it) }
           } ?: emptyList()
         exploreSections.value = sections
+        loadFailed.value = sections.isEmpty()
+        runCatching { deriveSuggestions() }
       } catch (e: Exception) {
         reportException(e)
       } finally {

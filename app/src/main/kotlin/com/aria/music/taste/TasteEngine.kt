@@ -3,6 +3,7 @@ package com.aria.music.taste
 import android.content.Context
 import com.aria.music.db.MusicDatabase
 import com.aria.music.db.entities.Song
+import com.aria.music.utils.isPodcastEpisode
 import com.music.innertube.YouTube
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.ArtistItem
@@ -126,7 +127,7 @@ constructor(
   suspend fun buildProfile(externalArtistNames: List<String> = emptyList()): Profile =
     withContext(Dispatchers.IO) {
         val now = nowMs()
-      val events = database.events().first().take(8000)
+      val events = database.events().first().filterNot { it.song.isPodcastEpisode() }.take(8000)
       val songScore = HashMap<String, Double>()
       val songs = HashMap<String, Song>()
       val plays = HashMap<String, Int>()
@@ -162,7 +163,7 @@ constructor(
       }
 
       // Likes count even without plays.
-      database.likedSongsByCreateDateAsc().first().forEach { s ->
+      database.likedSongsByCreateDateAsc().first().filterNot { it.isPodcastEpisode() }.forEach { s ->
         songs[s.id] = s
         songScore.merge(s.id, 0.8, Double::plus)
         s.artists.forEach { a ->

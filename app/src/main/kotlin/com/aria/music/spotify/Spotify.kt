@@ -1164,6 +1164,34 @@ object Spotify {
 
   // ── Search (GQL: searchDesktop) ─────────────────────────────────────
 
+  /**
+   * Show names Spotify's search returns for [query] (name to publisher). Used only as suggestions:
+   * Aria plays podcasts from YouTube Music, so each name is matched there. Parsed defensively; an
+   * unexpected response gives an empty list.
+   */
+  suspend fun searchShows(query: String, limit: Int = 20): List<Pair<String, String?>> =
+    runCatching {
+        val vars = buildJsonObject {
+          put("searchTerm", query)
+          put("offset", 0)
+          put("limit", limit)
+          put("numberOfTopResults", 5)
+          put("includeAudiobooks", false)
+          put("includeArtistHasConcertsField", false)
+          put("includePreReleases", false)
+          put("includeLocalConcertsField", false)
+          put("includeAuthors", false)
+        }
+        val response = graphqlPost(operationName = "searchDesktop", variables = vars)
+        val searchData = response.obj("data")?.obj("searchV2") ?: return@runCatching emptyList()
+        searchData.obj("podcasts")?.arr("items")?.mapNotNull { elem ->
+          val data = elem.jsonObject.obj("data") ?: return@mapNotNull null
+          val name = data.str("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+          name to data.obj("publisher")?.str("name")
+        } ?: emptyList()
+      }
+      .getOrDefault(emptyList())
+
   suspend fun search(
     query: String,
     types: List<String> = listOf("track"),

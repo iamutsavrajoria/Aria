@@ -51,6 +51,8 @@ import com.aria.music.utils.get
 import com.aria.music.utils.reportException
 import com.aria.music.utils.selectHeroCarouselSongs
 import com.aria.music.utils.toCarouselSong
+import com.aria.music.utils.isPodcastEpisode
+import com.aria.music.utils.isPodcastShow
 import javax.inject.Inject
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
@@ -128,7 +130,7 @@ constructor(
       local,
       account,
       seed ->
-      local.map { it.toCarouselSong() }.shuffled(Random(seed)) to account.shuffled(Random(seed))
+      local.filterNot { it.isPodcastEpisode() }.map { it.toCarouselSong() }.shuffled(Random(seed)) to account.shuffled(Random(seed))
     }
   private val carouselFilters =
     combine(context.dataStore.data, database.hiddenFromQuickPicksSongIds()) { preferences, hidden ->
@@ -166,14 +168,16 @@ constructor(
   /** Artists you play most in Aria over the last 90 days. */
   val topLocalArtists: StateFlow<List<com.aria.music.db.entities.Artist>> =
     database
-      .mostPlayedArtists(System.currentTimeMillis() - 86400000L * 90, limit = 20)
+      .mostPlayedArtists(System.currentTimeMillis() - 86400000L * 90, limit = 30)
+      .map { list -> list.filterNot { it.isPodcastShow() }.take(20) }
       .flowOn(Dispatchers.IO)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
   /** Songs you actually play most in Aria over the last 90 days (by listening time). */
   val topLocalSongs: StateFlow<List<com.aria.music.db.entities.Song>> =
     database
-      .mostPlayedSongs(System.currentTimeMillis() - 86400000L * 30, limit = 50)
+      .mostPlayedSongs(System.currentTimeMillis() - 86400000L * 30, limit = 80)
+      .map { list -> list.filterNot { it.isPodcastEpisode() }.take(50) }
       .flowOn(Dispatchers.IO)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -189,7 +193,7 @@ constructor(
         val disliked =
           preferences[DislikedSongsKey].orEmpty().map { it.substringBefore("||") }.toSet()
         selectHeroCarouselSongs(
-          recentlyPlayed = recent.map { it.toCarouselSong() },
+          recentlyPlayed = recent.filterNot { it.isPodcastEpisode() }.map { it.toCarouselSong() },
           // The discs come from Keep Listening (your recent plays) and Recommended For You.
           library = emptyList(),
           account = emptyList(),
@@ -294,9 +298,9 @@ constructor(
         recent,
         liked,
         seed ->
-        val last = recent.distinctBy { it.id }.take(10)
+        val last = recent.filterNot { it.isPodcastEpisode() }.distinctBy { it.id }.take(10)
         val lastIds = last.map { it.id }.toSet()
-        last + liked.filter { it.id !in lastIds }.shuffled(Random(seed)).take(10)
+        last + liked.filter { it.id !in lastIds && !it.isPodcastEpisode() }.shuffled(Random(seed)).take(10)
       }
       .flowOn(Dispatchers.IO)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

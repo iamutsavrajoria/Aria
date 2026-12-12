@@ -63,6 +63,8 @@ import com.aria.music.LocalPlayerAwareWindowInsets
 import com.aria.music.LocalPlayerConnection
 import com.aria.music.R
 import com.aria.music.ui.component.glassCard
+import com.aria.music.ui.component.floatingChip
+import com.aria.music.ui.component.floatingChipContentColor
 import com.aria.music.viewmodels.HomeViewModel
 import com.aria.music.viewmodels.SpotifyHomeViewModel
 
@@ -81,6 +83,13 @@ private val pageSubtitles =
     "new_releases" to "New songs and albums",
     "community" to "Public playlists from YouTube and Spotify",
     "music_videos" to "Related to what you play",
+    "pod_keep" to "Episodes you started",
+    "pod_shows" to "Shows you follow",
+    "pod_latest" to "From shows you follow",
+    "pod_top_eps" to "Popular on YouTube Music",
+    "pod_rec_eps" to "From shows you don't follow yet",
+    "pod_rec_shows" to "Picked from what you follow and play",
+    "pod_top_shows" to "Popular right now",
   )
 
 /** The page behind a Home row's arrow, in the look of the Home details mockups. */
@@ -97,7 +106,15 @@ fun HomeRowScreen(navController: NavController, rowId: String) {
     if (homeEntry != null) hiltViewModel(homeEntry) else hiltViewModel()
   val snackbarHostState = remember { SnackbarHostState() }
   val playerConnection = LocalPlayerConnection.current
-  val rows = rememberHomeRows(navController, snackbarHostState, viewModel, spotifyViewModel)
+  val isPod = rowId.startsWith("pod_")
+  val podEntry = remember(navController.currentBackStackEntry) {
+    runCatching { navController.getBackStackEntry(Screens.Podcast.route) }.getOrNull()
+  }
+  val podViewModel: com.aria.music.viewmodels.PodcastsViewModel =
+    if (podEntry != null) hiltViewModel(podEntry) else hiltViewModel()
+  val rows =
+    if (isPod) rememberPodcastRows(navController, snackbarHostState, podViewModel, false)
+    else rememberHomeRows(navController, snackbarHostState, viewModel, spotifyViewModel)
   val row = rows.firstOrNull { it.id == rowId }
   val entries = row?.entries.orEmpty()
   val bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
@@ -105,7 +122,9 @@ fun HomeRowScreen(navController: NavController, rowId: String) {
   // The 3-dot menu: the same On/Off switch as Customise Home.
   val (layoutRaw, setLayoutRaw) = rememberPreference(HomeLayoutKey, "")
   val layout = remember(layoutRaw) { HomeLayout.parse(layoutRaw) }
-  val onHome = layout.firstOrNull { it.id == rowId }?.enabled ?: true
+  val (podOffRaw, setPodOffRaw) = rememberPreference(com.aria.music.constants.PodcastRowsOffKey, "")
+  val podOff = remember(podOffRaw) { podOffRaw.split(',').filter { it.isNotBlank() }.toSet() }
+  val onHome = if (isPod) rowId !in podOff else layout.firstOrNull { it.id == rowId }?.enabled ?: true
   var menuOpen by remember { mutableStateOf(false) }
 
   Scaffold(
@@ -217,11 +236,12 @@ fun HomeRowScreen(navController: NavController, rowId: String) {
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .padding(start = 20.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
           ) {
-            Text("Show on Home", fontWeight = FontWeight.Medium)
+            Text(if (isPod) "Show on Podcasts" else "Show on Home", fontWeight = FontWeight.Medium)
             Switch(
               checked = onHome,
               onCheckedChange = {
-                setLayoutRaw(HomeLayout.encode(layout.map { l -> if (l.id == rowId) l.copy(enabled = it) else l }))
+                if (isPod) setPodOffRaw((if (it) podOff - rowId else podOff + rowId).joinToString(","))
+                else setLayoutRaw(HomeLayout.encode(layout.map { l -> if (l.id == rowId) l.copy(enabled = it) else l }))
               },
             )
           }
@@ -235,9 +255,9 @@ fun HomeRowScreen(navController: NavController, rowId: String) {
 private fun CircleButton(icon: Int, description: String, onClick: () -> Unit) {
   IconButton(
     onClick = onClick,
-    modifier = Modifier.size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)),
+    modifier = Modifier.size(44.dp).floatingChip(CircleShape),
   ) {
-    Icon(painterResource(icon), contentDescription = description, tint = Color.White)
+    Icon(painterResource(icon), contentDescription = description, tint = floatingChipContentColor())
   }
 }
 
