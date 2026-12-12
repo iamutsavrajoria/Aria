@@ -242,7 +242,7 @@ constructor(
         val seedSongs = sampleWeighted(profile.songs.take(40), { it.score }, 6)
         val seedArtists =
           sampleWeighted(profile.artists.filter { it.id.startsWith("UC") }.take(25), { it.score }, 5)
-        val jobs = ArrayList<kotlinx.coroutines.Deferred<Unit>>()
+        val jobs = ArrayList<kotlinx.coroutines.Deferred<Any?>>()
         seedSongs.forEach { seed ->
           jobs += async {
             val w = (seed.score / maxSong).coerceIn(0.2, 1.0)
