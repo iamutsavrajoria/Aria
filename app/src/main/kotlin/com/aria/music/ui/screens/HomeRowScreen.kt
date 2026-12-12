@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,9 +114,12 @@ fun HomeRowScreen(navController: NavController, rowId: String) {
   val podViewModel: com.aria.music.viewmodels.PodcastsViewModel =
     if (podEntry != null) hiltViewModel(podEntry) else hiltViewModel()
   val rows =
-    if (isPod) rememberPodcastRows(navController, snackbarHostState, podViewModel, false)
+    if (isPod) rememberPodcastRows(navController, snackbarHostState, podViewModel, false, rowId)
     else rememberHomeRows(navController, snackbarHostState, viewModel, spotifyViewModel)
   val row = rows.firstOrNull { it.id == rowId }
+  LaunchedEffect(rowId) {
+    PodcastGenres.firstOrNull { "pod_genre_${it.first}" == rowId }?.let { podViewModel.loadGenre(it.second) }
+  }
   val entries = row?.entries.orEmpty()
   val bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
@@ -164,6 +168,15 @@ fun HomeRowScreen(navController: NavController, rowId: String) {
                 playerConnection?.player?.shuffleModeEnabled = true
               }
             }
+          }
+        }
+        if (entries.isEmpty()) {
+          item(key = "empty") {
+            Text(
+              "Loading…",
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.fillMaxWidth().padding(32.dp),
+            )
           }
         }
         sections.forEach { (group, list) ->

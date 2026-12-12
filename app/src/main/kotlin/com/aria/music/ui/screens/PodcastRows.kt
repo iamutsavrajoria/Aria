@@ -22,6 +22,17 @@ import com.aria.music.viewmodels.PodcastsViewModel
 val PodcastRowIds =
   listOf("pod_keep", "pod_shows", "pod_latest", "pod_top_eps", "pod_rec_eps", "pod_rec_shows", "pod_top_shows")
 
+/** Podcast genres: id used in the page route, name shown, and the tile colour. */
+val PodcastGenres =
+  listOf(
+    Triple("business", "Business", 0xFFB8862B), Triple("comedy", "Comedy", 0xFF8A8A2E),
+    Triple("true_crime", "True Crime", 0xFF9A3F44), Triple("health", "Health", 0xFF2E7D4F),
+    Triple("technology", "Technology", 0xFF2B6F8F), Triple("education", "Education", 0xFF2A7C86),
+    Triple("news", "News", 0xFF5C4DB8), Triple("sports", "Sports", 0xFFB5532B),
+    Triple("stories", "Stories", 0xFF6B3A8F), Triple("music", "Music", 0xFF3F3F9A),
+    Triple("society", "Society", 0xFF8A5A2B), Triple("film_tv", "Film and TV", 0xFF7A2B5A),
+  )
+
 private fun fmtDuration(seconds: Int?): String? =
   seconds?.takeIf { it > 0 }?.let {
     val h = it / 3600
@@ -50,6 +61,7 @@ fun rememberPodcastRows(
   snackbarHostState: SnackbarHostState,
   viewModel: PodcastsViewModel,
   unplayedOnly: Boolean,
+  genreRowId: String? = null,
 ): List<HomeRowData> {
   val playerConnection = LocalPlayerConnection.current
   val followed by viewModel.podcasts.collectAsState()
@@ -58,6 +70,7 @@ fun rememberPodcastRows(
   val recEpisodes by viewModel.recEpisodes.collectAsState()
   val recShows by viewModel.recShows.collectAsState()
   val topShows by viewModel.topShows.collectAsState()
+  val genreShows by viewModel.genreShows.collectAsState()
   val progress by PodcastProgress.entries.collectAsState()
   val inProgress = remember(progress) { PodcastProgress.inProgress(progress).take(20) }
 
@@ -87,7 +100,7 @@ fun rememberPodcastRows(
       onClick = { navController.navigate("online_playlist/${p.id}") },
     )
 
-  return remember(followed, newEpisodes, topEpisodes, recEpisodes, recShows, topShows, inProgress, unplayedOnly) {
+  return remember(followed, newEpisodes, topEpisodes, recEpisodes, recShows, topShows, inProgress, unplayedOnly, genreShows, genreRowId) {
     val keepEntries =
       inProgress.map { ep: EpisodeProgress ->
         val song = ep.toSongItem()
@@ -125,7 +138,14 @@ fun rememberPodcastRows(
     val latest = episodeEntries(newEpisodes, "Latest Episodes", group = true)
     val topEps = episodeEntries(topEpisodes, "Top Episodes")
     val recEps = episodeEntries(recEpisodes, "Recommended Episodes")
-    listOf(
+    val genreRows =
+      PodcastGenres.filter { "pod_genre_${it.first}" == genreRowId }.map { (id, name, _) ->
+        HomeRowData(
+          "pod_genre_$id", name, "Podcasts about ${name.lowercase()}", HomeRowStyle.Cover,
+          genreShows[name].orEmpty().map { showEntry(it) },
+        )
+      }
+    genreRows + listOf(
       HomeRowData("pod_keep", "Keep Listening", "Episodes you started", HomeRowStyle.Compact2, keepEntries),
       HomeRowData("pod_shows", "Your Podcasts", "${followed.size} shows you follow", HomeRowStyle.Cover, followedEntries, homeLimit = 12),
       HomeRowData(

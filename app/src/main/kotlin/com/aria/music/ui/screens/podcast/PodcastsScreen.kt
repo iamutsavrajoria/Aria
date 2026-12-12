@@ -69,13 +69,6 @@ import com.aria.music.ui.screens.rememberPodcastRows
 import com.aria.music.utils.rememberPreference
 import com.aria.music.viewmodels.PodcastsViewModel
 
-private val genres =
-  listOf(
-    "Business" to Color(0xFFB8862B), "Comedy" to Color(0xFF8A8A2E), "True Crime" to Color(0xFF9A3F44),
-    "Health" to Color(0xFF2E7D4F), "Technology" to Color(0xFF2B6F8F), "Education" to Color(0xFF2A7C86),
-    "News" to Color(0xFF5C4DB8), "Sports" to Color(0xFFB5532B), "Stories" to Color(0xFF6B3A8F),
-    "Music" to Color(0xFF3F3F9A), "Society" to Color(0xFF8A5A2B), "Film and TV" to Color(0xFF7A2B5A),
-  )
 
 @Composable
 fun PodcastsScreen(
@@ -199,8 +192,9 @@ fun PodcastsScreen(
           contentPadding = PaddingValues(horizontal = 16.dp),
           horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-          items(genres.size) { i ->
-            val (name, color) = genres[i]
+          items(com.aria.music.ui.screens.PodcastGenres.size) { i ->
+            val (gid, name, argb) = com.aria.music.ui.screens.PodcastGenres[i]
+            val color = Color(argb)
             Box(
               contentAlignment = Alignment.BottomStart,
               modifier =
@@ -208,7 +202,7 @@ fun PodcastsScreen(
                   .height(76.dp)
                   .clip(RoundedCornerShape(14.dp))
                   .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.55f))))
-                  .clickable { navController.navigate("search/${android.net.Uri.encode("$name podcasts")}") }
+                  .clickable { navController.navigate("home_row/pod_genre_$gid") }
                   .padding(12.dp),
             ) {
               Text(name, color = Color.White, fontWeight = FontWeight.Bold)
