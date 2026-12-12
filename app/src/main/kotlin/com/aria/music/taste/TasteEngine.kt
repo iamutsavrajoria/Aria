@@ -239,9 +239,9 @@ constructor(
     withContext(Dispatchers.IO) {
       coroutineScope {
         val maxSong = profile.songs.firstOrNull()?.score ?: 1.0
-        val seedSongs = sampleWeighted(profile.songs.take(40), { it.score }, 6)
+        val seedSongs = sampleWeighted(profile.songs.take(40), { it.score }, 8)
         val seedArtists =
-          sampleWeighted(profile.artists.filter { it.id.startsWith("UC") }.take(25), { it.score }, 5)
+          sampleWeighted(profile.artists.filter { it.id.startsWith("UC") }.take(30), { it.score }, 10)
         val jobs = ArrayList<kotlinx.coroutines.Deferred<Any?>>()
         seedSongs.forEach { seed ->
           jobs += async {
@@ -259,7 +259,7 @@ constructor(
         }
         // With little history, use the artists from your Spotify top list as seeds too.
         val extra =
-          if (seedArtists.size < 3) profile.externalArtistNames.take(3) else emptyList()
+          sampleWeighted(profile.externalArtistNames, { 1.0 }, if (seedArtists.size < 3) 5 else 3)
         extra.forEach { name ->
           jobs += async {
             val artist =
@@ -348,6 +348,7 @@ constructor(
 
   /** Discover New Songs: never played in Aria, from artists near your taste. */
   fun discoverSongs(pool: Pool, p: Profile, exclude: Set<String>, limit: Int): List<SongItem> {
+    val perArtist = 3
     val rnd = Random(System.nanoTime())
     val maxW = pool.songs.values.maxOfOrNull { it.second }?.coerceAtLeast(0.0001) ?: 1.0
     return pick(
@@ -358,9 +359,10 @@ constructor(
         .map { (s, w) ->
           // Prefer artists you haven't played: that is what "discover" means.
           val known = s.artists.any { it.name.lowercase() in p.playedArtistNames }
-          s to (songScore(s, w, maxW, p, rnd) - (if (known) 0.15 else 0.0))
+          s to (songScore(s, w, maxW, p, rnd) - (if (known) 0.05 else 0.0))
         },
       limit,
+      perArtist,
     )
   }
 
@@ -404,7 +406,7 @@ constructor(
   suspend fun recommendedPlaylists(pool: Pool, p: Profile, limit: Int): List<PlaylistItem> {
     val fromPool = pool.playlists.values.filter { isSourceMade(it.first) }.map { it.first to it.second }
     val searched = coroutineScope {
-      topNames(p, 4).map { name ->
+      topNames(p, 6).map { name ->
         async {
           YouTube.search(name, YouTube.SearchFilter.FILTER_FEATURED_PLAYLIST).getOrNull()?.items
             ?.filterIsInstance<PlaylistItem>()?.filter { isSourceMade(it) }.orEmpty()
@@ -422,7 +424,7 @@ constructor(
   suspend fun communityPlaylists(pool: Pool, p: Profile, limit: Int): List<PlaylistItem> {
     val fromPool = pool.playlists.values.filter { isUserMade(it.first) }.map { it.first to it.second }
     val searched = coroutineScope {
-      topNames(p, 4).map { name ->
+      topNames(p, 6).map { name ->
         async {
           YouTube.search(name, YouTube.SearchFilter.FILTER_COMMUNITY_PLAYLIST).getOrNull()?.items
             ?.filterIsInstance<PlaylistItem>()?.filter { isUserMade(it) }.orEmpty().take(4)
@@ -450,7 +452,11 @@ constructor(
     val scored =
       (fromSearch.map { it to 0.8 } +
           pool.songs.values.filter { it.first.isVideoSong }.map { it.first to it.second })
-        .filter { (s, _) -> songUsable(s, p) && s.isVideoSong && (s.duration ?: 0) in 1..720 }
+        .filter { (s, _) ->
+          val t = s.title.lowercase()
+          songUsable(s, p) && s.isVideoSong && (s.duration ?: 0) in 1..720 &&
+            listOf("lyric", "cover", "live", "reaction", "karaoke", "slowed", "reverb", "remix", "8d").none { it in t }
+        }
         .distinctBy { it.first.id }
         .map { (s, w) ->
           val aff = s.artists.maxOfOrNull { p.affinity(it.id, it.name) } ?: 0.0
@@ -466,12 +472,26 @@ constructor(
       albums.sortedByDescending { a ->
         (a.artists.orEmpty().maxOfOrNull { p.affinity(it.id, it.name) } ?: 0.0) + Random.nextDouble() * 0.1
       }.filterNot { a -> a.artists.orEmpty().any { it.name.lowercase() in p.blockedArtistNames } }
-    val songs = coroutineScope {
-      ranked.take(14).map { album ->
-        async { YouTube.album(album.browseId).getOrNull()?.songs.orEmpty().take(3) }
+    val fromAlbums = coroutineScope {
+      ranked.take(20).map { album ->
+        async { runCatching { YouTube.album(album.browseId).getOrNull()?.songs.orEmpty().take(3) }.getOrDefault(emptyList()) }
       }.flatMap { it.await() }
     }
-    return songs.distinctBy { it.id }.filter { !it.isPodcastEpisode }.take(30) to ranked.take(15)
+    // If the albums gave too few tracks, fill with the newest songs of your artists.
+    val extra =
+      if (fromAlbums.size >= 20) emptyList()
+      else coroutineScope {
+        topNames(p, 5).map { name ->
+          async {
+            runCatching {
+              YouTube.search("$name new song", YouTube.SearchFilter.FILTER_SONG).getOrNull()
+                ?.items?.filterIsInstance<SongItem>().orEmpty().take(4)
+            }.getOrDefault(emptyList())
+          }
+        }.flatMap { it.await() }
+      }
+    val songs = (fromAlbums + extra).distinctBy { it.id }.filter { !it.isPodcastEpisode && it.id !in p.skippedSongIds }
+    return songs.take(30) to ranked.take(15)
   }
 
   /**

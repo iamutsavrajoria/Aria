@@ -172,6 +172,19 @@ fun HomeScreen(
         .map { it.title }
     if (names.isNotEmpty()) viewModel.setExternalArtists(names)
   }
+  val topLocalForSearch by viewModel.topLocalArtists.collectAsState()
+  LaunchedEffect(spotifyRowsState, topLocalForSearch) {
+    val names =
+      (topLocalForSearch.take(6).map { it.title } +
+          spotifyRowsState
+            .filter { it.kind == com.aria.music.viewmodels.SpotifyHomeRow.Kind.TOP_ARTISTS }
+            .flatMap { it.tiles }
+            .take(6)
+            .map { it.title })
+        .distinct()
+        .take(8)
+    if (names.isNotEmpty() && spotifyRowsState.isNotEmpty()) spotifyViewModel.searchPlaylists(names)
+  }
   // Customise Home: which rows show and in what order. The Disc Carousel is row "disc".
   val layout = remember(homeLayoutRaw) { HomeLayout.parse(homeLayoutRaw) }
   val enabled = remember(layout) { layout.filter { it.enabled }.map { it.id }.toSet() }

@@ -211,6 +211,7 @@ fun rememberHomeRows(
   val newReleaseAlbums by viewModel.newReleaseAlbums.collectAsState()
   val learningDay by viewModel.learningDay.collectAsState()
   val spotifyRows by spotifyViewModel.rows.collectAsState()
+  val spotifySearched by spotifyViewModel.searchedPlaylists.collectAsState()
   // Changes each time the app opens, so the random picks differ.
   val seed = remember { Random.nextLong() }
 
@@ -234,6 +235,7 @@ fun rememberHomeRows(
     newReleaseAlbums,
     learningDay,
     spotifyRows,
+    spotifySearched,
     playerConnection,
   ) {
     val pc = playerConnection
@@ -551,7 +553,8 @@ fun rememberHomeRows(
       )
     val ytRecPl = recommendedPlaylists.map { ytPlaylistEntry(it, "YouTube Music") }
     val spRecPl =
-      spotifyFeedPlaylists
+      (spotifyFeedPlaylists + spotifySearched)
+        .distinctBy { it.id }
         .filter { isSpotifyMade(it.id) && !isSpotifyPersonal(it.id, it.title) }
         .map { spotifyTileEntry(it, emptyList(), "Recommended Playlists").copy(subtitle = "Spotify") }
     val recPlaylists = buildList {
@@ -596,24 +599,25 @@ fun rememberHomeRows(
           onLongClick = { ytMenu(a) },
         )
       }
-    val spAlbums =
-      spotifyKind(SpotifyHomeRow.Kind.NEW_RELEASES).filterIsInstance<SpotifyHomeTile.Album>().map {
-        spotifyTileEntry(it, emptyList(), "New Releases", "Albums").copy(subtitle = "Album • ${it.artistName}")
-      }
-    val nrAlbums = buildList {
-      for (i in 0 until maxOf(ytAlbums.size, spAlbums.size)) {
-        ytAlbums.getOrNull(i)?.let { add(it) }
-        spAlbums.getOrNull(i)?.let { add(it) }
-      }
-    }.take(15)
+    val nrAlbums = ytAlbums.take(15)
     val newReleases = nrSongs + nrAlbums
     val newReleasesHome = nrSongs.take(10) + nrAlbums.take(5)
 
     // 13. Community Playlists: made by people.
-    val community =
+    val ytCommunity =
       communityPlaylists.map { p ->
         ytPlaylistEntry(p, listOfNotNull(p.author?.name?.let { "by $it" }, p.songCountText).joinToString(" • "))
       }
+    val spCommunity =
+      spotifySearched
+        .filter { !isSpotifyMade(it.id) }
+        .map { spotifyTileEntry(it, emptyList(), "Community Playlists").copy(subtitle = it.subtitle?.let { o -> "by $o" }) }
+    val community = buildList {
+      for (i in 0 until maxOf(ytCommunity.size, spCommunity.size)) {
+        ytCommunity.getOrNull(i)?.let { add(it) }
+        spCommunity.getOrNull(i)?.let { add(it) }
+      }
+    }
 
     // 14. Music Videos: tapping one plays the video itself (the player's video screen).
     val videos =
@@ -670,7 +674,7 @@ fun rememberHomeRows(
         playAll = ytPlayAll("New Releases", newReleaseSongs.take(30)),
         homeEntries = newReleasesHome, homeLimit = 15, groupOrder = listOf("Songs", "Albums"), isSongList = true),
       HomeRowData("community", "Community Playlists", null, HomeRowStyle.Compact3, community, homeLimit = 6),
-      HomeRowData("music_videos", "Music Videos", null, HomeRowStyle.Video, videos, homeLimit = 10),
+      HomeRowData("music_videos", "Music Videos for You", null, HomeRowStyle.Video, videos, homeLimit = 10),
     )
   }
 }
@@ -897,24 +901,18 @@ fun HomeVideoTile(entry: HomeEntry, modifier: Modifier = Modifier) {
   }
 }
 
-/** Loops: after the last item comes the first again, so a swipe past the end carries on from the start. */
-private const val LOOP_START = Int.MAX_VALUE / 2
-
-private fun loopIndex(n: Int) = (LOOP_START / n) * n
-
 /** The scrolling body of one row, in the look [HomeRowData.style] asks for. */
 @Composable
 fun HomeRowBody(row: HomeRowData, entries: List<HomeEntry>, modifier: Modifier = Modifier) {
   val pad = WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues()
   val n = entries.size
   if (n == 0) return
-  val loop = n > 4
   key(n, row.id) {
     when (row.style) {
       HomeRowStyle.Compact2, HomeRowStyle.Compact3 -> {
         val rows = if (row.style == HomeRowStyle.Compact2) 2 else 3
         val width = if (row.style == HomeRowStyle.Compact2) 260.dp else 300.dp
-        val state = rememberLazyGridState(initialFirstVisibleItemIndex = if (loop) loopIndex(n) else 0)
+        val state = rememberLazyGridState()
         LazyHorizontalGrid(
           state = state,
           rows = GridCells.Fixed(rows),
@@ -923,20 +921,19 @@ fun HomeRowBody(row: HomeRowData, entries: List<HomeEntry>, modifier: Modifier =
           verticalArrangement = Arrangement.spacedBy(8.dp),
           modifier = modifier.fillMaxWidth().height((56 * rows + 8 * (rows - 1)).dp),
         ) {
-          if (loop) items(Int.MAX_VALUE) { HomeCompactItem(entries[it % n], width) }
-          else items(n) { HomeCompactItem(entries[it], width) }
+          items(n) { HomeCompactItem(entries[it], width) }
         }
       }
       else -> {
-        val state = rememberLazyListState(initialFirstVisibleItemIndex = if (loop) loopIndex(n) else 0)
+        val state = rememberLazyListState()
         LazyRow(
           state = state,
           contentPadding = pad,
           flingBehavior = rememberSnapFlingBehavior(state),
           modifier = modifier,
         ) {
-          items(if (loop) Int.MAX_VALUE else n) { i ->
-            val e = entries[i % n]
+          items(n) { i ->
+            val e = entries[i]
             when (row.style) {
               HomeRowStyle.Video -> HomeVideoTile(e)
               HomeRowStyle.Circle -> HomeTile(e, 112.dp, circle = true)

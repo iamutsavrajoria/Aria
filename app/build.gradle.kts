@@ -30,7 +30,7 @@ android {
     // and is published as release v<versionName>.<build>.
     val ciBuild = System.getenv("ARIA_VERSION_CODE")?.toIntOrNull()
     versionCode = ciBuild ?: 1
-    versionName = "2.5" + (ciBuild?.let { ".$it" } ?: ".0")
+    versionName = "2.6" + (ciBuild?.let { ".$it" } ?: ".0")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true

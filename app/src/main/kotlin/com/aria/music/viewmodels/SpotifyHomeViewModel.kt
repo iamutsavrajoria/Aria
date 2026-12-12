@@ -122,6 +122,33 @@ constructor(
 
   private val loadMutex = Mutex()
 
+  /** Playlists found by searching Spotify for your artists: Spotify's own and other people's. */
+  private val _searchedPlaylists = MutableStateFlow<List<SpotifyHomeTile.Playlist>>(emptyList())
+  val searchedPlaylists: StateFlow<List<SpotifyHomeTile.Playlist>> = _searchedPlaylists.asStateFlow()
+  private var searchedFor: List<String> = emptyList()
+
+  fun searchPlaylists(names: List<String>) {
+    if (names.isEmpty() || names == searchedFor) return
+    searchedFor = names
+    viewModelScope.launch(Dispatchers.IO) {
+      val found =
+        coroutineScope {
+          names.map { name ->
+            async {
+              runCatching {
+                Spotify.search(name, listOf("playlist"), limit = 12).getOrNull()?.playlists?.items.orEmpty()
+              }.getOrDefault(emptyList())
+            }
+          }.flatMap { it.await() }
+        }
+      _searchedPlaylists.value =
+        found
+          .filter { it.id.isNotBlank() && it.name.isNotBlank() }
+          .distinctBy { it.id }
+          .map { SpotifyHomeTile.Playlist(it.id, it.name, it.owner?.displayName, it.images.firstOrNull()?.url) }
+    }
+  }
+
   init {
     load(force = false)
   }

@@ -261,19 +261,21 @@ constructor(
         try {
           val profile = tasteEngine.buildProfile(externalArtists.value)
           val pool = tasteEngine.gather(profile, force)
-          val rec = tasteEngine.recommendedSongs(pool, profile, emptySet(), 30)
+          val rec = tasteEngine.recommendedSongs(pool, profile, emptySet(), 40)
           recommendedSongs.value = rec
           val taken = rec.map { it.id }.toSet()
-          discoverSongs.value = tasteEngine.discoverSongs(pool, profile, taken, 20)
-          discoverArtists.value = tasteEngine.discoverArtists(pool, profile, 15)
+          discoverSongs.value = tasteEngine.discoverSongs(pool, profile, taken, 40)
+          discoverArtists.value = tasteEngine.discoverArtists(pool, profile, 20)
           coroutineScope {
-            launch { recommendedPlaylists.value = tasteEngine.recommendedPlaylists(pool, profile, 15) }
-            launch { communityPlaylists.value = tasteEngine.communityPlaylists(pool, profile, 15) }
-            launch { musicVideos.value = tasteEngine.musicVideos(pool, profile, 20) }
+            launch { runCatching { recommendedPlaylists.value = tasteEngine.recommendedPlaylists(pool, profile, 20) } }
+            launch { runCatching { communityPlaylists.value = tasteEngine.communityPlaylists(pool, profile, 20) } }
+            launch { runCatching { musicVideos.value = tasteEngine.musicVideos(pool, profile, 24) } }
             launch {
-              val (songs, albums) = tasteEngine.newReleases(profile)
-              newReleaseSongs.value = songs
-              newReleaseAlbums.value = albums
+              runCatching {
+                val (songs, albums) = tasteEngine.newReleases(profile)
+                newReleaseSongs.value = songs
+                newReleaseAlbums.value = albums
+              }
             }
           }
         } catch (e: Exception) {
@@ -587,7 +589,7 @@ constructor(
               )
           }
           .onFailure { reportException(it) }
-        loadMoreHomePages(3)
+        loadMoreHomePages(5)
       }
       launch(Dispatchers.IO) {
         YouTube.explore()
