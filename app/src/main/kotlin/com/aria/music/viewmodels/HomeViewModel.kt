@@ -265,11 +265,14 @@ constructor(
         try {
           val profile = tasteEngine.buildProfile(externalArtists.value)
           val pool = tasteEngine.gather(profile, force)
+          // The pool-based rows are published together, so Home rebuilds once for them.
           val rec = tasteEngine.recommendedSongs(pool, profile, emptySet(), 40)
-          recommendedSongs.value = rec
           val taken = rec.map { it.id }.toSet()
-          discoverSongs.value = tasteEngine.discoverSongs(pool, profile, taken, 40)
-          discoverArtists.value = tasteEngine.discoverArtists(pool, profile, 20)
+          val disc = tasteEngine.discoverSongs(pool, profile, taken, 40)
+          val discArt = tasteEngine.discoverArtists(pool, profile, 20)
+          recommendedSongs.value = rec
+          discoverSongs.value = disc
+          discoverArtists.value = discArt
           coroutineScope {
             launch { runCatching { recommendedPlaylists.value = tasteEngine.recommendedPlaylists(pool, profile, 20) } }
             launch { runCatching { communityPlaylists.value = tasteEngine.communityPlaylists(pool, profile, 20) } }
@@ -628,9 +631,13 @@ constructor(
     val hideExplicit = context.dataStore.get(HideExplicitKey, false)
     val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
     val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
+    // Pages are collected first and published once, so Home rebuilds its rows once, not per page.
+    var base = homePage.value ?: return
+    val added = ArrayList<com.music.innertube.pages.HomePage.Section>()
+    var lastContinuation = base.continuation
     repeat(pages) {
-      val continuation = homePage.value?.continuation ?: return
-      val next = YouTube.home(continuation).getOrNull() ?: return
+      val continuation = lastContinuation ?: return@repeat
+      val next = YouTube.home(continuation).getOrNull() ?: run { lastContinuation = null; return@repeat }
       val newSections =
         next.sections
           .filterNot { it.isStationListenTogether || isListenAgain(it) }
@@ -643,12 +650,13 @@ constructor(
                 .filterYoutubeShorts(hideYoutubeShorts)
             if (filteredItems.isEmpty()) null else section.copy(items = filteredItems)
           }
+      added += newSections
+      lastContinuation = next.continuation
+    }
+    if (added.isNotEmpty()) {
+      val current = homePage.value ?: base
       homePage.value =
-        next.copy(
-          chips = homePage.value?.chips,
-          continuation = next.continuation,
-          sections = homePage.value?.sections.orEmpty() + newSections,
-        )
+        current.copy(continuation = lastContinuation, sections = current.sections + added)
     }
   }
 

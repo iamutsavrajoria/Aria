@@ -654,7 +654,9 @@ constructor(
       isLoadingMore.value = true
       try {
         var currentContinuation: String? = cont
-        while (currentContinuation != null) {
+        var pagesLoaded = 0
+        // Three pages are plenty for suggestions; loading the whole feed made the tab lag.
+        while (currentContinuation != null && pagesLoaded++ < 3) {
           val nextHome = YouTube.home(currentContinuation).getOrNull() ?: break
           currentContinuation = nextHome.continuation
           continuation = currentContinuation
@@ -678,9 +680,7 @@ constructor(
             viewModelScope.launch(Dispatchers.IO) { runCatching { deriveSuggestions() } }
           }
         }
-        if (currentContinuation == null) {
-          hasLoadedAll = true
-        }
+        hasLoadedAll = true
       } catch (e: Exception) {
         reportException(e)
       } finally {

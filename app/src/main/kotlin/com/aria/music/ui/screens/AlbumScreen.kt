@@ -1,5 +1,9 @@
 package com.aria.music.ui.screens
 
+import com.aria.music.ui.component.glassIfOn
+import com.aria.music.ui.component.glassPrimaryButtonColors
+import com.aria.music.ui.component.glassPrimaryContentColor
+import com.aria.music.ui.component.glassToggleColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -458,17 +462,13 @@ fun AlbumScreen(
                     }
                   },
                   shape = CircleShape,
-                  colors =
-                    androidx.compose.material3.ButtonDefaults.buttonColors(
-                      containerColor = MaterialTheme.colorScheme.primary,
-                      contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
+                  colors = glassPrimaryButtonColors(),
                   contentPadding =
                     androidx.compose.foundation.layout.PaddingValues(
                       vertical = 12.dp,
                       horizontal = 16.dp,
                     ),
-                  modifier = Modifier.height(48.dp).weight(1.5f),
+                  modifier = Modifier.height(48.dp).weight(1.5f).glassIfOn(CircleShape),
                 ) {
                   Row(
                     horizontalArrangement = Arrangement.Center,
@@ -483,7 +483,7 @@ fun AlbumScreen(
                         ),
                       contentDescription = null,
                       modifier = Modifier.size(20.dp),
-                      tint = MaterialTheme.colorScheme.onPrimary,
+                      tint = glassPrimaryContentColor(),
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
@@ -507,8 +507,8 @@ fun AlbumScreen(
                     )
                   },
                   shape = CircleShape,
-                  color = MaterialTheme.colorScheme.surfaceVariant,
-                  modifier = Modifier.size(48.dp),
+                  color = if (com.aria.music.ui.component.useGlassSurfaces()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceVariant,
+                  modifier = Modifier.size(48.dp).glassIfOn(CircleShape),
                 ) {
                   Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                     Icon(

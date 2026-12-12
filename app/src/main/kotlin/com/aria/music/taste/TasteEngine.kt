@@ -276,7 +276,9 @@ constructor(
             YouTube.artist(seed.id).onSuccess { page -> addArtistPage(fresh, page.sections, w) }
           }
         }
-        jobs.forEach { runCatching { it.await() } }
+        // Use whatever arrived within 9 seconds instead of waiting for the slowest request.
+        kotlinx.coroutines.withTimeoutOrNull(9_000L) { jobs.forEach { runCatching { it.await() } } }
+        jobs.forEach { it.cancel() }
       }
     }
     pool = fresh

@@ -149,7 +149,7 @@ private fun songMeta(s: Song) = s.toMediaMetadata()
 
 private fun artistLine(item: SongItem) = item.artists.joinToString { it.name }
 
-private val spotifyDaily = listOf("daily mix", "release radar", "discover weekly", "on repeat", "repeat rewind", "time capsule", "daylist")
+private val spotifyDaily = listOf("daily mix", "release radar", "discover weekly", "on repeat", "repeat rewind", "time capsule", "daylist", "your top songs", "rewind", "blend")
 private val spotifyMoods = listOf("chill", "happy", "sad", "energy", "focus", "workout", "party", "mood", "relax", "sleep", "romance", "love", "feel good", "gym", "calm", "dance")
 private val spotifyGenres = listOf("pop", "rock", "hip hop", "hip-hop", "rap", "bollywood", "indie", "electronic", "jazz", "classical", "metal", "country", "r&b", "punk", "latin", "k-pop", "lofi", "lo-fi", "soul", "folk", "edm", "house", "blues", "reggae", "punjabi", "tamil", "telugu", "desi", "alternative", "acoustic")
 
@@ -163,20 +163,22 @@ private fun isSpotifyPersonal(id: String, title: String): Boolean {
 }
 
 /** Which shelf of Spotify's Made for You page a playlist belongs on. */
-private fun spotifyMixGroup(title: String, artistNames: Set<String>): String {
+/** Null for playlists that are not on Spotify's Made for You page (the "niche" leftovers are dropped). */
+private fun spotifyMixGroup(title: String, artistNames: Set<String>): String? {
   val t = title.lowercase().trim()
   return when {
     spotifyDaily.any { it in t } -> "Your Daily Mixes"
     Regex("(^|\\W)('?\\d0s|(19|20)\\d0s)(\\W|$)").containsMatchIn(t) -> "Your Decade Mixes"
     spotifyMoods.any { it in t } -> "Your Mood Mixes"
     spotifyGenres.any { Regex("(^|\\W)" + Regex.escape(it) + "(\\W|$)").containsMatchIn(t) } -> "Your Genre Mixes"
-    t.removeSuffix(" mix").trim() in artistNames -> "Your Artist Mixes"
-    else -> "Your Niche Mixes"
+    // Spotify's artist mixes are named "<Artist> Mix".
+    t.endsWith(" mix") || t.removeSuffix(" mix").trim() in artistNames -> "Your Artist Mixes"
+    else -> null
   }
 }
 
 private val mfyOrder =
-  listOf("Your Genre Mixes", "Your Artist Mixes", "Your Decade Mixes", "Your Mood Mixes", "Your Niche Mixes", "Your Daily Mixes")
+  listOf("Your Genre Mixes", "Your Artist Mixes", "Your Decade Mixes", "Your Mood Mixes", "Your Daily Mixes")
 
 /** Builds all 14 Home rows (full lists, empty ones included) from the view models. */
 @Composable
@@ -497,7 +499,10 @@ fun rememberHomeRows(
     val spotifyMfy =
       spotifyFeedPlaylists
         .filter { isSpotifyPersonal(it.id, it.title) }
-        .map { t -> spotifyTileEntry(t, emptyList(), t.title, spotifyMixGroup(t.title, artistNames)) }
+        .mapNotNull { t ->
+          val g = spotifyMixGroup(t.title, artistNames) ?: return@mapNotNull null
+          spotifyTileEntry(t, emptyList(), t.title, g)
+        }
     val spotifyMfyPage =
       spotifyMfy.sortedBy { mfyOrder.indexOf(it.group).let { i -> if (i < 0) 99 else i } }
 
@@ -508,7 +513,9 @@ fun rememberHomeRows(
       ytSections
         .flatMap { sec ->
           val t = sec.title.lowercase()
-          val titled = "mix" in t || "made for" in t || "radio" in t || "station" in t
+          val titled =
+            "mix" in t || "made for" in t || "radio" in t || "station" in t || "discover" in t ||
+              "replay" in t || "for you" in t || "daily" in t
           sec.items.filterIsInstance<PlaylistItem>().filter { titled || it.id.startsWith("RDTMAK5uy_") }
         }
         .filterNot { it.id == "LM" || it.id == "SE" || it.isPodcast }

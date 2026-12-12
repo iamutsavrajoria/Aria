@@ -131,6 +131,8 @@ constructor(
     if (names.isEmpty() || names == searchedFor) return
     searchedFor = names
     viewModelScope.launch(Dispatchers.IO) {
+      // Wait for Home's own rows to finish loading first.
+      kotlinx.coroutines.delay(3_000)
       val found =
         coroutineScope {
           names.map { name ->

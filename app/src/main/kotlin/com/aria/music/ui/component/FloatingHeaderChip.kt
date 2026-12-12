@@ -124,3 +124,38 @@ object GlassHelpers {
   @Composable
   fun Modifier.glassPill(): Modifier = glassCard(RoundedCornerShape(percent = 50))
 }
+
+/** [glassCard] when glass is on; unchanged otherwise. For buttons on artist, album and playlist pages. */
+@Composable
+fun Modifier.glassIfOn(shape: CornerBasedShape): Modifier =
+  if (useGlassSurfaces()) glassCard(shape) else this
+
+/** Primary button colours, or see-through ones with themed content when glass is on. */
+@Composable
+fun glassPrimaryButtonColors(): androidx.compose.material3.ButtonColors =
+  if (useGlassSurfaces())
+    androidx.compose.material3.ButtonDefaults.buttonColors(
+      containerColor = Color.Transparent,
+      contentColor = floatingChipContentColor(),
+    )
+  else
+    androidx.compose.material3.ButtonDefaults.buttonColors(
+      containerColor = MaterialTheme.colorScheme.primary,
+      contentColor = MaterialTheme.colorScheme.onPrimary,
+    )
+
+/** Content colour for the icon and text inside a [glassPrimaryButtonColors] button. */
+@Composable
+fun glassPrimaryContentColor(): Color =
+  if (useGlassSurfaces()) floatingChipContentColor() else MaterialTheme.colorScheme.onPrimary
+
+/** Toggle-button colours that let the glass show through when it is on; the default otherwise. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun glassToggleColors(): androidx.compose.material3.ToggleButtonColors =
+  if (useGlassSurfaces())
+    androidx.compose.material3.ToggleButtonDefaults.toggleButtonColors(
+      containerColor = Color.Transparent,
+      contentColor = floatingChipContentColor(),
+    )
+  else androidx.compose.material3.ToggleButtonDefaults.toggleButtonColors()

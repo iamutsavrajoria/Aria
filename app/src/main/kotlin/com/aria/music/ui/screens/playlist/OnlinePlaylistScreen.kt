@@ -1,5 +1,9 @@
 package com.aria.music.ui.screens.playlist
 
+import com.aria.music.ui.component.glassIfOn
+import com.aria.music.ui.component.glassPrimaryButtonColors
+import com.aria.music.ui.component.glassPrimaryContentColor
+import com.aria.music.ui.component.glassToggleColors
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -907,13 +911,9 @@ private fun OnlinePlaylistHeader(
             }
           },
           shape = ButtonDefaults.shape,
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.primary,
-              contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
+          colors = glassPrimaryButtonColors(),
           contentPadding = PaddingValues(vertical = 12.dp),
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).glassIfOn(RoundedCornerShape(50)),
         ) {
           Row(
             horizontalArrangement = Arrangement.Center,
@@ -927,7 +927,7 @@ private fun OnlinePlaylistHeader(
                 ),
               contentDescription = null,
               modifier = Modifier.size(20.dp),
-              tint = MaterialTheme.colorScheme.onPrimary,
+              tint = glassPrimaryContentColor(),
             )
             Spacer(Modifier.width(8.dp))
             Text(
@@ -1061,7 +1061,8 @@ private fun OnlinePlaylistHeader(
               )
             }
           },
-          modifier = Modifier.weight(1f).semantics { role = Role.Button },
+          colors = glassToggleColors(),
+          modifier = Modifier.weight(1f).glassIfOn(RoundedCornerShape(50)).semantics { role = Role.Button },
           shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
         ) {
           Icon(

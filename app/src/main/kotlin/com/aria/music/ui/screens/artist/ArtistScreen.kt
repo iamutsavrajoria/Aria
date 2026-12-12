@@ -1,5 +1,9 @@
 package com.aria.music.ui.screens.artist
 
+import com.aria.music.ui.component.glassIfOn
+import com.aria.music.ui.component.glassPrimaryButtonColors
+import com.aria.music.ui.component.glassPrimaryContentColor
+import com.aria.music.ui.component.glassToggleColors
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -575,8 +579,9 @@ fun ArtistScreen(
                           onCheckedChange = {
                             playerConnection.playQueue(YouTubeQueue(radioEndpoint))
                           },
+                          colors = glassToggleColors(),
                           modifier =
-                            Modifier.weight(1f).height(52.dp).semantics { role = Role.Button },
+                            Modifier.weight(1f).height(52.dp).glassIfOn(RoundedCornerShape(50)).semantics { role = Role.Button },
                           shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                         ) {
                           Icon(
@@ -602,8 +607,9 @@ fun ArtistScreen(
                           onCheckedChange = {
                             playerConnection.playQueue(YouTubeQueue(shuffleEndpoint))
                           },
+                          colors = glassToggleColors(),
                           modifier =
-                            Modifier.weight(1f).height(52.dp).semantics { role = Role.Button },
+                            Modifier.weight(1f).height(52.dp).glassIfOn(RoundedCornerShape(50)).semantics { role = Role.Button },
                           shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
                         ) {
                           Icon(
@@ -634,8 +640,9 @@ fun ArtistScreen(
                             )
                           }
                         },
+                        colors = glassToggleColors(),
                         modifier =
-                          Modifier.weight(1f).height(52.dp).semantics { role = Role.Button },
+                          Modifier.weight(1f).height(52.dp).glassIfOn(RoundedCornerShape(50)).semantics { role = Role.Button },
                         shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
                       ) {
                         Icon(
@@ -1084,7 +1091,9 @@ fun ArtistScreen(
         }
 
         androidx.compose.material3.FloatingActionButton(
-          modifier = Modifier.padding(16.dp),
+          modifier = Modifier.padding(16.dp).glassIfOn(CircleShape),
+          containerColor = if (com.aria.music.ui.component.useGlassSurfaces()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.primaryContainer,
+          elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
           onClick = onPlayAllClick,
         ) {
           Icon(

@@ -182,7 +182,7 @@ fun HomeScreen(
             .take(6)
             .map { it.title })
         .distinct()
-        .take(8)
+        .take(5)
     if (names.isNotEmpty() && spotifyRowsState.isNotEmpty()) spotifyViewModel.searchPlaylists(names)
   }
   // Customise Home: which rows show and in what order. The Disc Carousel is row "disc".
