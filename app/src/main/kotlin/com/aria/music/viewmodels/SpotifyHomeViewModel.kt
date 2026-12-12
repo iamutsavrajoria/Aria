@@ -153,7 +153,7 @@ constructor(
   }
 
   private suspend fun buildRows(onPartial: (List<SpotifyHomeRow>) -> Unit): List<SpotifyHomeRow> = coroutineScope {
-    val feedDeferred = async { Spotify.home(sectionItemsLimit = 12).getOrNull() }
+    val feedDeferred = async { Spotify.home(sectionItemsLimit = 40).getOrNull() }
     val topTracksDeferred = async {
       runCatching { SpotifyProfileCache.getTopTracks(context, database, limit = 50) }
         .getOrDefault(emptyList())
@@ -163,7 +163,10 @@ constructor(
         .getOrDefault(emptyList())
     }
     val playlistsDeferred = async {
-      Spotify.myPlaylists(limit = 30).getOrNull()?.items.orEmpty()
+      // Only playlists you made yourself, not ones you saved from other people or from Spotify.
+      val me = Spotify.me().getOrNull()?.displayName
+      val all = Spotify.myPlaylists(limit = 30).getOrNull()?.items.orEmpty()
+      if (me.isNullOrBlank()) all else all.filter { it.owner?.displayName == me }
     }
     val newReleasesDeferred = async {
       Spotify.newReleases(limit = 50).getOrNull()?.albums?.items.orEmpty()

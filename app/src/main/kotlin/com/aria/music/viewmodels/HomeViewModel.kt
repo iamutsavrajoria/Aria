@@ -33,7 +33,6 @@ import com.aria.music.constants.QuickPicks
 import com.aria.music.constants.QuickPicksKey
 import com.aria.music.constants.RecommendationSource
 import com.aria.music.constants.RecommendationSourceKey
-import com.aria.music.constants.ShowHomeCommunityKey
 import com.aria.music.constants.ShowHomeHeroCarouselKey
 import com.aria.music.constants.SongSortType
 import com.aria.music.db.MusicDatabase
@@ -86,7 +85,6 @@ data class DailyDiscoverItem(
   val relatedEndpoint: BrowseEndpoint?,
 )
 
-data class CommunityPlaylistItem(val playlist: PlaylistItem, val songs: List<SongItem>)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -97,10 +95,10 @@ constructor(
   val database: MusicDatabase,
   val syncUtils: SyncUtils,
   val loadSpotifyRecommendationsUseCase: LoadSpotifyRecommendationsUseCase,
+  private val tasteEngine: com.aria.music.taste.TasteEngine,
 ) : ViewModel() {
   val isRefreshing = MutableStateFlow(false)
   val isLoading = MutableStateFlow(false)
-  val isRandomizing = MutableStateFlow(false)
 
   private val quickPicksEnum =
     context.dataStore.data
@@ -116,15 +114,10 @@ constructor(
 
   private val quickPicksSource = MutableStateFlow<List<Song>?>(null)
   val dailyDiscover = MutableStateFlow<List<DailyDiscoverItem>?>(null)
-  val forgottenFavorites = MutableStateFlow<List<Song>?>(null)
-  val keepListening = MutableStateFlow<List<LocalItem>?>(null)
   val similarRecommendations = MutableStateFlow<List<SimilarRecommendation>?>(null)
   val accountPlaylists = MutableStateFlow<List<PlaylistItem>?>(null)
   val homePage = MutableStateFlow<HomePage?>(null)
   val explorePage = MutableStateFlow<ExplorePage?>(null)
-  val communityPlaylists = MutableStateFlow<List<CommunityPlaylistItem>?>(null)
-  val selectedChip = MutableStateFlow<HomePage.Chip?>(null)
-  private val previousHomePage = MutableStateFlow<HomePage?>(null)
 
   private val carouselAccountSongs = MutableStateFlow<List<SongItem>>(emptyList())
   private val accountPlaylistMutex = Mutex()
@@ -169,19 +162,6 @@ constructor(
           home?.sections.orEmpty().flatMap { it.items }.filterIsInstance<SongItem>())
         .distinctBy { it.id }
     }
-
-  /** Music videos picked out of YouTube Music's recommendations, for "Music videos for you". */
-  val musicVideos: StateFlow<List<SongItem>> =
-    combine(similarRecommendations, dailyDiscover, homePage) { similar, discover, home ->
-        (discover.orEmpty().mapNotNull { it.recommendation as? SongItem } +
-            similar.orEmpty().flatMap { it.items }.filterIsInstance<SongItem>() +
-            home?.sections.orEmpty().flatMap { it.items }.filterIsInstance<SongItem>())
-          .filter { it.isVideoSong && !it.isPodcastEpisode }
-          .distinctBy { it.id }
-          .take(20)
-      }
-      .flowOn(Dispatchers.IO)
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
   /** Artists you play most in Aria over the last 90 days. */
   val topLocalArtists: StateFlow<List<com.aria.music.db.entities.Artist>> =
@@ -252,206 +232,72 @@ constructor(
       .flowOn(Dispatchers.IO)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-  /** Ids of songs and artists you have already played in Aria: "Discover" never shows them. */
-  private val playedSongIds: StateFlow<Set<String>> =
-    database
-      .mostPlayedSongs(0L, limit = 5000)
-      .map { songs -> songs.map { it.id }.toSet() }
-      .flowOn(Dispatchers.IO)
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+  // ---- Taste engine rows ----
+  // Filled by loadTaste(): every one of these comes from the same taste profile (TasteEngine).
+  val recommendedSongs = MutableStateFlow<List<SongItem>>(emptyList())
+  val discoverSongs = MutableStateFlow<List<SongItem>>(emptyList())
+  val discoverArtists = MutableStateFlow<List<ArtistItem>>(emptyList())
+  val recommendedPlaylists = MutableStateFlow<List<PlaylistItem>>(emptyList())
+  val communityPlaylists = MutableStateFlow<List<PlaylistItem>>(emptyList())
+  val musicVideos = MutableStateFlow<List<SongItem>>(emptyList())
+  val newReleaseSongs = MutableStateFlow<List<SongItem>>(emptyList())
+  val newReleaseAlbums = MutableStateFlow<List<AlbumItem>>(emptyList())
 
-  private val playedArtistIds: StateFlow<Set<String>> =
-    database
-      .mostPlayedArtists(0L, limit = 1000)
-      .map { artists -> artists.map { it.id }.toSet() }
-      .flowOn(Dispatchers.IO)
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+  /** Artists from connected sources (Spotify top artists), used while Aria is still learning. */
+  private val externalArtists = MutableStateFlow<List<String>>(emptyList())
+  private val tasteMutex = Mutex()
+  private var tasteLoadedFor: List<String>? = null
 
-  /** Discover New Songs: songs related to what you play, that you have never played. */
-  val discoverSongs: StateFlow<List<SongItem>> =
-    combine(similarRecommendations, playedSongIds) { recs, played ->
-        recs.orEmpty()
-          .flatMap { it.items }
-          .filterIsInstance<SongItem>()
-          .distinctBy { it.id }
-          .filter { it.id !in played }
-          .take(20)
-      }
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+  fun setExternalArtists(names: List<String>) {
+    if (names == externalArtists.value) return
+    externalArtists.value = names
+    loadTaste()
+  }
 
-  /** Discover New Artists: artists related to your top artists, that you have never played. */
-  val discoverArtists: StateFlow<List<ArtistItem>> =
-    combine(similarRecommendations, playedArtistIds) { recs, played ->
-        recs.orEmpty()
-          .flatMap { it.items }
-          .filterIsInstance<ArtistItem>()
-          .distinctBy { it.id }
-          .filter { it.id !in played }
-          .take(15)
-      }
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-  /** Recommended For You (Playlists): playlists related to what you play, not already yours. */
-  val recommendedPlaylists: StateFlow<List<PlaylistItem>> =
-    combine(similarRecommendations, accountPlaylists) { recs, own ->
-        val ownIds = own.orEmpty().map { it.id }.toSet()
-        recs.orEmpty()
-          .flatMap { it.items }
-          .filterIsInstance<PlaylistItem>()
-          .distinctBy { it.id }
-          .filter { it.id !in ownIds && it.id != "LM" && it.id != "SE" }
-          .take(15)
-      }
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-  val aiRecommendedPlaylist =
-    database
-      .playlistsByNameAsc()
-      .map { playlists -> playlists.find { it.playlist.name == "From your taste by Aria" } }
-      .flatMapLatest { playlist ->
-        if (playlist != null && playlist.songCount > 0) {
-          database.playlistSongs(playlist.playlist.id).map { playlistSongs ->
-            playlist to playlistSongs.map { it.song }
+  /** Re-picks seeds and rebuilds the suggestion rows. [force] ignores the 24-hour cache. */
+  fun loadTaste(force: Boolean = false) {
+    viewModelScope.launch(Dispatchers.IO) {
+      tasteMutex.withLock {
+        try {
+          val profile = tasteEngine.buildProfile(externalArtists.value)
+          val pool = tasteEngine.gather(profile, force)
+          val rec = tasteEngine.recommendedSongs(pool, profile, emptySet(), 30)
+          recommendedSongs.value = rec
+          val taken = rec.map { it.id }.toSet()
+          discoverSongs.value = tasteEngine.discoverSongs(pool, profile, taken, 20)
+          discoverArtists.value = tasteEngine.discoverArtists(pool, profile, 15)
+          coroutineScope {
+            launch { recommendedPlaylists.value = tasteEngine.recommendedPlaylists(pool, profile, 15) }
+            launch { communityPlaylists.value = tasteEngine.communityPlaylists(pool, profile, 15) }
+            launch { musicVideos.value = tasteEngine.musicVideos(pool, profile, 20) }
+            launch {
+              val (songs, albums) = tasteEngine.newReleases(profile)
+              newReleaseSongs.value = songs
+              newReleaseAlbums.value = albums
+            }
           }
-        } else {
-          flowOf(null)
+        } catch (e: Exception) {
+          reportException(e)
         }
       }
-      .stateIn(viewModelScope, SharingStarted.Lazily, null)
-
-  val allLocalItems = MutableStateFlow<List<LocalItem>>(emptyList())
-  val allYtItems = MutableStateFlow<List<YTItem>>(emptyList())
-
-  val speedDialItems: StateFlow<List<YTItem>> =
-    combine(database.speedDialDao.getAll(), keepListening, quickPicks) {
-        pinned,
-        keepListening,
-        quick ->
-        val pinnedItems = pinned.map { it.toYTItem() }
-        val filled = pinnedItems.toMutableList()
-        val targetSize = 27
-
-        if (filled.size < targetSize) {
-
-          keepListening?.let { k ->
-            val needed = targetSize - filled.size
-            val available =
-              k.filter { item -> filled.none { p -> p.id == item.id } }
-                .mapNotNull { item ->
-                  when (item) {
-                    is Song ->
-                      SongItem(
-                        id = item.id,
-                        title = item.title,
-                        artists = item.artists.map { Artist(name = it.name, id = it.id) },
-                        thumbnail = item.thumbnailUrl ?: "",
-                        explicit = false,
-                      )
-                    is Album ->
-                      AlbumItem(
-                        browseId = item.id,
-                        playlistId = item.album.playlistId ?: "",
-                        title = item.title,
-                        artists = item.artists.map { Artist(name = it.name, id = it.id) },
-                        year = item.album.year,
-                        thumbnail = item.thumbnailUrl ?: "",
-                      )
-                    else -> null
-                  }
-                }
-            filled.addAll(available.take(needed))
-          }
-        }
-
-        if (filled.size < targetSize) {
-
-          quick?.let { q ->
-            val needed = targetSize - filled.size
-            val available =
-              q.filter { song -> filled.none { p -> p.id == song.id } }
-                .map { song ->
-                  SongItem(
-                    id = song.id,
-                    title = song.title,
-                    artists = song.artists.map { Artist(name = it.name, id = it.id) },
-                    thumbnail = song.thumbnailUrl ?: "",
-                    explicit = false,
-                  )
-                }
-            filled.addAll(available.take(needed))
-          }
-        }
-
-        filled.take(targetSize)
-      }
-      .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
-
-  suspend fun getRandomItem(): YTItem? {
-    try {
-      isRandomizing.value = true
-
-      kotlinx.coroutines.delay(1000)
-
-      val userSongs = mutableListOf<YTItem>()
-      val otherSources = mutableListOf<YTItem>()
-
-      quickPicks.value?.let { songs ->
-        userSongs.addAll(
-          songs.map { song ->
-            SongItem(
-              id = song.id,
-              title = song.title,
-              artists = song.artists.map { Artist(name = it.name, id = it.id) },
-              thumbnail = song.thumbnailUrl ?: "",
-              explicit = false,
-            )
-          },
-        )
-      }
-
-      keepListening.value?.let { items ->
-        items.forEach { item ->
-          when (item) {
-            is Song ->
-              userSongs.add(
-                SongItem(
-                  id = item.id,
-                  title = item.title,
-                  artists = item.artists.map { Artist(name = it.name, id = it.id) },
-                  thumbnail = item.thumbnailUrl ?: "",
-                  explicit = false,
-                ),
-              )
-            is Album ->
-              otherSources.add(
-                AlbumItem(
-                  browseId = item.id,
-                  playlistId = item.album.playlistId ?: "",
-                  title = item.title,
-                  artists = item.artists.map { Artist(name = it.name, id = it.id) },
-                  year = item.album.year,
-                  thumbnail = item.thumbnailUrl ?: "",
-                ),
-              )
-            else -> {}
-          }
-        }
-      }
-
-      otherSources.addAll(allYtItems.value)
-
-      val item =
-        if (userSongs.isNotEmpty() && (otherSources.isEmpty() || Random.nextFloat() < 0.8f)) {
-          userSongs.distinctBy { it.id }.shuffled().firstOrNull()
-        } else {
-          otherSources.distinctBy { it.id }.shuffled().firstOrNull()
-        } ?: userSongs.firstOrNull() ?: otherSources.firstOrNull()
-
-      return item
-    } finally {
-      isRandomizing.value = false
     }
   }
+
+  /** Re-picked on every app open and every refresh, so the random half of Keep Listening changes. */
+  private val keepSeed = MutableStateFlow(Random.nextLong())
+
+  /** Keep Listening: your 10 last played, then 10 random songs from your likes. */
+  val keepListeningSongs: StateFlow<List<Song>> =
+    combine(database.recentlyPlayedSongs(limit = 40), database.likedSongsByCreateDateAsc(), keepSeed) {
+        recent,
+        liked,
+        seed ->
+        val last = recent.distinctBy { it.id }.take(10)
+        val lastIds = last.map { it.id }.toSet()
+        last + liked.filter { it.id !in lastIds }.shuffled(Random(seed)).take(10)
+      }
+      .flowOn(Dispatchers.IO)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
   val accountName = MutableStateFlow("Guest")
 
@@ -468,18 +314,6 @@ constructor(
   }
 
   val accountImageUrl = MutableStateFlow<String?>(null)
-
-  fun togglePin(item: YTItem) {
-    viewModelScope.launch(Dispatchers.IO) {
-      val speedDialItem = SpeedDialItem.fromYTItem(item)
-      val isPinned = database.speedDialDao.isPinned(speedDialItem.id).first()
-      if (isPinned) {
-        database.speedDialDao.delete(speedDialItem.id)
-      } else {
-        database.speedDialDao.insert(speedDialItem)
-      }
-    }
-  }
 
   private suspend fun getDailyDiscover() {
     val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
@@ -592,126 +426,8 @@ constructor(
     }
   }
 
-  private suspend fun getCommunityPlaylists() {
-    val fromTimeStamp = System.currentTimeMillis() - 86400000L * 7 * 4
-    val artistSeeds =
-      database
-        .mostPlayedArtists(fromTimeStamp, limit = 10)
-        .first()
-        .filter { it.artist.isYouTubeArtist }
-        .shuffled()
-        .take(3)
-    val songSeeds = database.mostPlayedSongs(fromTimeStamp, limit = 5).first().shuffled().take(2)
-
-    val candidatePlaylists = java.util.Collections.synchronizedList(mutableListOf<PlaylistItem>())
-
-    kotlinx.coroutines.coroutineScope {
-      artistSeeds.map { seed ->
-        launch(Dispatchers.IO) {
-          YouTube.artist(seed.id).onSuccess { page ->
-            page.sections.forEach { section ->
-              section.items.filterIsInstance<PlaylistItem>().forEach { playlist ->
-                if (
-                  playlist.author?.name != "YouTube Music" &&
-                    playlist.author?.name != "YouTube" &&
-                    playlist.author?.name != "Playlist" &&
-                    playlist.author?.name != seed.artist.name &&
-                    !playlist.id.startsWith("RD") &&
-                    !playlist.id.startsWith("OLAK")
-                ) {
-                  candidatePlaylists.add(playlist)
-                }
-              }
-            }
-          }
-        }
-      }
-
-      songSeeds.map { seed ->
-        launch(Dispatchers.IO) {
-          val endpoint = YouTube.next(WatchEndpoint(videoId = seed.id)).getOrNull()?.relatedEndpoint
-          if (endpoint != null) {
-            YouTube.related(endpoint).onSuccess { page ->
-              page.playlists.forEach { playlist ->
-                if (
-                  playlist.author?.name != "YouTube Music" &&
-                    playlist.author?.name != "YouTube" &&
-                    playlist.author?.name != "Playlist" &&
-                    !playlist.id.startsWith("RD") &&
-                    !playlist.id.startsWith("OLAK")
-                ) {
-                  candidatePlaylists.add(playlist)
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    val uniqueCandidates = candidatePlaylists.distinctBy { it.id }.shuffled().take(5)
-
-    val playlists = java.util.Collections.synchronizedList(mutableListOf<CommunityPlaylistItem>())
-
-    kotlinx.coroutines.coroutineScope {
-      uniqueCandidates
-        .map { playlist ->
-          launch(Dispatchers.IO) {
-            YouTube.playlist(playlist.id).onSuccess { page ->
-              val songs = page.songs.take(10)
-              if (songs.isNotEmpty()) {
-
-                val songCountText = page.playlist.songCountText ?: playlist.songCountText
-                val updatedPlaylist = playlist.copy(songCountText = songCountText)
-                playlists.add(CommunityPlaylistItem(updatedPlaylist, songs))
-              }
-            }
-          }
-        }
-        .forEach { it.join() }
-    }
-
-    communityPlaylists.value = playlists.shuffled()
-  }
-
   private suspend fun loadLocalDataPhase() {
-    val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
-
     getQuickPicks()
-
-    forgottenFavorites.value =
-      database.forgottenFavorites().first().filterVideoSongs(hideVideoSongs).shuffled().take(20)
-
-    val fromTimeStamp = System.currentTimeMillis() - 86400000L * 7 * 2
-    val keepListeningSongs =
-      database
-        .mostPlayedSongs(fromTimeStamp, limit = 15, offset = 5)
-        .first()
-        .filterVideoSongs(hideVideoSongs)
-        .shuffled()
-        .take(10)
-    val keepListeningAlbums =
-      database
-        .mostPlayedAlbums(fromTimeStamp, limit = 8, offset = 2)
-        .first()
-        .filter { it.album.thumbnailUrl != null }
-        .shuffled()
-        .take(5)
-    val keepListeningArtists =
-      database
-        .mostPlayedArtists(fromTimeStamp)
-        .first()
-        .filter { it.artist.isYouTubeArtist && it.artist.thumbnailUrl != null }
-        .shuffled()
-        .take(5)
-    keepListening.value =
-      (keepListeningSongs + keepListeningAlbums + keepListeningArtists).shuffled()
-
-    allLocalItems.value =
-      (quickPicks.value.orEmpty() +
-          forgottenFavorites.value.orEmpty() +
-          keepListening.value.orEmpty())
-        .filter { it is Song || it is Album }
   }
 
   private suspend fun loadSimilarRecommendations() {
@@ -849,9 +565,6 @@ constructor(
         launch(Dispatchers.IO) { loadCarouselRadioSongs() }
       }
       launch(Dispatchers.IO) { getDailyDiscover() }
-      if (context.dataStore.get(ShowHomeCommunityKey, false)) {
-        launch(Dispatchers.IO) { getCommunityPlaylists() }
-      }
       launch(Dispatchers.IO) { loadSimilarRecommendations() }
       launch(Dispatchers.IO) {
         YouTube.home()
@@ -874,6 +587,7 @@ constructor(
               )
           }
           .onFailure { reportException(it) }
+        loadMoreHomePages(3)
       }
       launch(Dispatchers.IO) {
         YouTube.explore()
@@ -888,9 +602,6 @@ constructor(
       }
     }
 
-    allYtItems.value =
-      similarRecommendations.value?.flatMap { it.items }.orEmpty() +
-        homePage.value?.sections?.flatMap { it.items }.orEmpty()
   }
 
   private suspend fun load() {
@@ -903,124 +614,36 @@ constructor(
     isLoading.value = false
   }
 
-  private val _isLoadingMore = MutableStateFlow(false)
-
-  fun loadMoreYouTubeItems(continuation: String?) {
-    if (continuation == null || _isLoadingMore.value) return
+  /**
+   * YouTube Music sends its Home in pages; shelves such as "Mixed for you" often sit on the second
+   * or third. Loads the next [pages] pages.
+   */
+  private suspend fun loadMoreHomePages(pages: Int) {
     val hideExplicit = context.dataStore.get(HideExplicitKey, false)
     val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
     val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
-
-    viewModelScope.launch(Dispatchers.IO) {
-      _isLoadingMore.value = true
-      var currentContinuation = continuation
-      var hasNewItems = false
-
-      while (currentContinuation != null && !hasNewItems) {
-        val nextSections = YouTube.home(currentContinuation).getOrNull() ?: break
-        currentContinuation = nextSections.continuation
-
-        val isMainHome = selectedChip.value == null
-        val isPodcastChip =
-          selectedChip.value?.title?.contains("podcast", ignoreCase = true) == true
-        val newSections =
-          (if (isMainHome) nextSections.sections
-            else
-              PodcastProgress.withoutContinueShelf(
-                nextSections.sections,
-                context.getString(R.string.continue_listening),
-              ))
-            .filterNot { it.isStationListenTogether || isListenAgain(it) }
-            .mapNotNull { section ->
-              val filteredItems =
-                section.items
-                  .let { items ->
-                    if (isMainHome) {
-                      items.filterPodcasts()
-                    } else if (isPodcastChip) {
-                      items.filter {
-                        (it is SongItem && it.isPodcastEpisode) ||
-                          (it is PlaylistItem && it.isPodcast)
-                      }
-                    } else {
-                      items
-                    }
-                  }
-                  .filterExplicit(hideExplicit)
-                  .filterVideoSongs(hideVideoSongs)
-                  .filterYoutubeShorts(hideYoutubeShorts)
-              if (filteredItems.isEmpty()) null else section.copy(items = filteredItems)
-            }
-
-        if (newSections.isNotEmpty()) {
-          hasNewItems = true
-        }
-
-        homePage.value =
-          nextSections.copy(
-            chips = homePage.value?.chips,
-            continuation = currentContinuation,
-            sections = homePage.value?.sections.orEmpty() + newSections,
-          )
-      }
-      _isLoadingMore.value = false
+    repeat(pages) {
+      val continuation = homePage.value?.continuation ?: return
+      val next = YouTube.home(continuation).getOrNull() ?: return
+      val newSections =
+        next.sections
+          .filterNot { it.isStationListenTogether || isListenAgain(it) }
+          .mapNotNull { section ->
+            val filteredItems =
+              section.items
+                .filterPodcasts()
+                .filterExplicit(hideExplicit)
+                .filterVideoSongs(hideVideoSongs)
+                .filterYoutubeShorts(hideYoutubeShorts)
+            if (filteredItems.isEmpty()) null else section.copy(items = filteredItems)
+          }
+      homePage.value =
+        next.copy(
+          chips = homePage.value?.chips,
+          continuation = next.continuation,
+          sections = homePage.value?.sections.orEmpty() + newSections,
+        )
     }
-  }
-
-  fun toggleChip(chip: HomePage.Chip?) {
-    if (chip == null || chip == selectedChip.value && previousHomePage.value != null) {
-      homePage.value = previousHomePage.value
-      previousHomePage.value = null
-      selectedChip.value = null
-      return
-    }
-
-    if (selectedChip.value == null) {
-      previousHomePage.value = homePage.value
-    }
-
-    viewModelScope.launch(Dispatchers.IO) { loadChip(chip) }
-  }
-
-  private suspend fun loadChip(chip: HomePage.Chip) {
-    val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-    val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
-    val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
-    val browseId = chip.endpoint?.browseId ?: "FEmusic_home"
-    val nextSections =
-      YouTube.home(browseId = browseId, params = chip.endpoint?.params).getOrNull() ?: return
-
-    val isPodcastChip = chip.title.contains("podcast", ignoreCase = true)
-
-    homePage.value =
-      nextSections.copy(
-        chips = homePage.value?.chips,
-        sections =
-          PodcastProgress.withoutContinueShelf(
-              nextSections.sections,
-              context.getString(R.string.continue_listening),
-            )
-            .filterNot { it.isStationListenTogether || isListenAgain(it) }
-            .mapNotNull { section ->
-              val filteredItems =
-                section.items
-                  .let { items ->
-                    if (isPodcastChip) {
-                      items.filter {
-                        (it is SongItem && it.isPodcastEpisode) ||
-                          (it is PlaylistItem && it.isPodcast)
-                      }
-                    } else {
-                      items
-                    }
-                  }
-                  .filterExplicit(hideExplicit)
-                  .filterVideoSongs(hideVideoSongs)
-                  .filterYoutubeShorts(hideYoutubeShorts)
-              if (filteredItems.isEmpty()) null else section.copy(items = filteredItems)
-            },
-      )
-    selectedChip.value = chip
   }
 
   private suspend fun loadAccountPlaylists() = accountPlaylistMutex.withLock {
@@ -1149,16 +772,12 @@ constructor(
   fun refresh() {
     if (isRefreshing.value) return
     carouselShuffleSeed.value = Random.nextInt()
+    keepSeed.value = Random.nextLong()
+    loadTaste(force = true)
     viewModelScope.launch(Dispatchers.IO) {
       try {
         isRefreshing.value = true
-        // load() rebuilds the main Home; a selected chip keeps showing its own page.
-        val chip = selectedChip.value
         load()
-        if (chip != null) {
-          previousHomePage.value = homePage.value
-          loadChip(chip)
-        }
       } finally {
         isRefreshing.value = false
       }
@@ -1168,18 +787,7 @@ constructor(
   }
 
   init {
-
-    // The optional sections follow their settings at once: turned on, they load without a
-    // refresh of Home; turned off, their data is dropped.
-    viewModelScope.launch(Dispatchers.IO) {
-      context.dataStore.data
-        .map { it[ShowHomeCommunityKey] ?: false }
-        .distinctUntilChanged()
-        .drop(1)
-        .collect { enabled ->
-          if (enabled) getCommunityPlaylists() else communityPlaylists.value = null
-        }
-    }
+    loadTaste()
     viewModelScope.launch(Dispatchers.IO) {
       context.dataStore.data
         .map { it[ShowHomeHeroCarouselKey] ?: true }

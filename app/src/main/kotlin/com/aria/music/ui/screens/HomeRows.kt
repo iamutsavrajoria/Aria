@@ -26,8 +26,11 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.runtime.key
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledIconButton
@@ -93,6 +96,8 @@ data class HomeEntry(
   val subtitle: String? = null,
   val imageUrl: String? = null,
   val badge: String? = null,
+  /** Section on the see-more page ("Songs", "Your Genre Mixes", ...). */
+  val group: String? = null,
   val onClick: () -> Unit,
   val onLongClick: (() -> Unit)? = null,
   val onPlay: (() -> Unit)? = null,
@@ -107,7 +112,7 @@ enum class HomeRowStyle {
   SquarePlay,
   /** Bigger square covers (playlists). */
   Cover,
-  /** Round artist pictures with a play button. */
+  /** Round artist pictures. */
   Circle,
   /** Rounded square pictures for artists you have not played yet. */
   Artist,
@@ -122,9 +127,14 @@ data class HomeRowData(
   val style: HomeRowStyle,
   val entries: List<HomeEntry>,
   val playAll: (() -> Unit)? = null,
-  /** Entries on Home; the page behind the arrow shows [pageLimit]. */
+  /** Entries on Home; the page behind the arrow shows all of [entries]. */
   val homeLimit: Int = 10,
-  val pageLimit: Int = 100,
+  /** Home shows these instead of the first [homeLimit] of [entries], when set. */
+  val homeEntries: List<HomeEntry>? = null,
+  /** Order of the sections on the see-more page. Empty: one list. */
+  val groupOrder: List<String> = emptyList(),
+  /** Songs get Play and Shuffle on their page. */
+  val isSongList: Boolean = false,
 )
 
 fun NavController.openYtPlaylist(playlist: PlaylistItem) {
@@ -139,8 +149,36 @@ private fun songMeta(s: Song) = s.toMediaMetadata()
 
 private fun artistLine(item: SongItem) = item.artists.joinToString { it.name }
 
+private val spotifyDaily = listOf("daily mix", "release radar", "discover weekly", "on repeat", "repeat rewind", "time capsule", "daylist")
+private val spotifyMoods = listOf("chill", "happy", "sad", "energy", "focus", "workout", "party", "mood", "relax", "sleep", "romance", "love", "feel good", "gym", "calm", "dance")
+private val spotifyGenres = listOf("pop", "rock", "hip hop", "hip-hop", "rap", "bollywood", "indie", "electronic", "jazz", "classical", "metal", "country", "r&b", "punk", "latin", "k-pop", "lofi", "lo-fi", "soul", "folk", "edm", "house", "blues", "reggae", "punjabi", "tamil", "telugu", "desi", "alternative", "acoustic")
+
+private fun isSpotifyMade(id: String) = id.startsWith("37i9dQZ")
+
+private fun isSpotifyPersonal(id: String, title: String): Boolean {
+  val t = title.lowercase()
+  return id.startsWith("37i9dQZF1E") ||
+    id.startsWith("37i9dQZEVX") ||
+    (isSpotifyMade(id) && (" mix" in t || spotifyDaily.any { it in t }))
+}
+
+/** Which shelf of Spotify's Made for You page a playlist belongs on. */
+private fun spotifyMixGroup(title: String, artistNames: Set<String>): String {
+  val t = title.lowercase().trim()
+  return when {
+    spotifyDaily.any { it in t } -> "Your Daily Mixes"
+    Regex("(^|\\W)('?\\d0s|(19|20)\\d0s)(\\W|$)").containsMatchIn(t) -> "Your Decade Mixes"
+    spotifyMoods.any { it in t } -> "Your Mood Mixes"
+    spotifyGenres.any { Regex("(^|\\W)" + Regex.escape(it) + "(\\W|$)").containsMatchIn(t) } -> "Your Genre Mixes"
+    t.removeSuffix(" mix").trim() in artistNames -> "Your Artist Mixes"
+    else -> "Your Niche Mixes"
+  }
+}
+
+private val mfyOrder =
+  listOf("Your Genre Mixes", "Your Artist Mixes", "Your Decade Mixes", "Your Mood Mixes", "Your Niche Mixes", "Your Daily Mixes")
+
 /** Builds all 14 Home rows (full lists, empty ones included) from the view models. */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun rememberHomeRows(
   navController: NavController,
@@ -154,36 +192,46 @@ fun rememberHomeRows(
   val scope = rememberCoroutineScope()
   val database = viewModel.database
 
+  val keepListeningSongs by viewModel.keepListeningSongs.collectAsState()
   val quickPicks by viewModel.quickPicks.collectAsState()
   val homePage by viewModel.homePage.collectAsState()
   val topLocalSongs by viewModel.topLocalSongs.collectAsState()
   val topLocalArtists by viewModel.topLocalArtists.collectAsState()
   val localPlaylists by viewModel.localUserPlaylists.collectAsState()
   val accountPlaylists by viewModel.accountPlaylists.collectAsState()
+  val accountName by viewModel.accountName.collectAsState()
   val dailyDiscover by viewModel.dailyDiscover.collectAsState()
+  val recommendedSongs by viewModel.recommendedSongs.collectAsState()
   val discoverSongs by viewModel.discoverSongs.collectAsState()
   val discoverArtists by viewModel.discoverArtists.collectAsState()
   val recommendedPlaylists by viewModel.recommendedPlaylists.collectAsState()
   val communityPlaylists by viewModel.communityPlaylists.collectAsState()
   val musicVideos by viewModel.musicVideos.collectAsState()
+  val newReleaseSongs by viewModel.newReleaseSongs.collectAsState()
+  val newReleaseAlbums by viewModel.newReleaseAlbums.collectAsState()
   val learningDay by viewModel.learningDay.collectAsState()
   val spotifyRows by spotifyViewModel.rows.collectAsState()
   // Changes each time the app opens, so the random picks differ.
   val seed = remember { Random.nextLong() }
 
   return remember(
+    keepListeningSongs,
     quickPicks,
     homePage,
     topLocalSongs,
     topLocalArtists,
     localPlaylists,
     accountPlaylists,
+    accountName,
     dailyDiscover,
+    recommendedSongs,
     discoverSongs,
     discoverArtists,
     recommendedPlaylists,
     communityPlaylists,
     musicVideos,
+    newReleaseSongs,
+    newReleaseAlbums,
     learningDay,
     spotifyRows,
     playerConnection,
@@ -231,33 +279,40 @@ fun rememberHomeRows(
       )
     }
 
-    fun localSongEntries(title: String, songs: List<Song>): List<HomeEntry> =
+    fun localSongEntries(title: String, songs: List<Song>, group: String? = null): List<HomeEntry> =
       songs.mapIndexed { i, s ->
         HomeEntry(
-          key = "s_" + s.id,
+          key = "s_" + s.id + "_" + title,
           title = s.song.title,
           subtitle = s.artists.joinToString { it.name },
           imageUrl = s.song.thumbnailUrl,
+          group = group,
           onClick = { play(title, songs.map(::songMeta), i) },
           onLongClick = { localSongMenu(s) },
           onPlay = { play(title, songs.map(::songMeta), i) },
         )
       }
 
-    fun ytSongEntries(title: String, songs: List<SongItem>, sub: (SongItem) -> String? = ::artistLine) =
+    fun ytSongEntries(prefix: String, songs: List<SongItem>, group: String? = null): List<HomeEntry> =
       songs.map { s ->
         HomeEntry(
-          key = "y_" + s.id,
+          key = prefix + "_" + s.id,
           title = s.title,
-          subtitle = sub(s),
+          subtitle = artistLine(s),
           imageUrl = s.thumbnail,
+          group = group,
           onClick = { playYt(s) },
           onLongClick = { ytMenu(s) },
           onPlay = { playYt(s) },
         )
       }
 
-    fun spotifyTileEntry(tile: SpotifyHomeTile, tracks: List<com.aria.music.spotify.models.SpotifyTrack>, title: String): HomeEntry {
+    fun spotifyTileEntry(
+      tile: SpotifyHomeTile,
+      tracks: List<com.aria.music.spotify.models.SpotifyTrack>,
+      title: String,
+      group: String? = null,
+    ): HomeEntry {
       val open: () -> Unit =
         when (tile) {
           is SpotifyHomeTile.Track -> {
@@ -291,30 +346,36 @@ fun rememberHomeRows(
           }
         }
       return HomeEntry(
-        key = tile.key,
+        key = tile.key + "_" + (group ?: title),
         title = tile.title,
         subtitle = tile.subtitle,
         imageUrl = tile.imageUrl,
+        group = group,
         onClick = open,
         onPlay = if (tile is SpotifyHomeTile.Track) open else null,
       )
     }
 
-    val spotifyConnected = spotifyRows.isNotEmpty()
     fun spotifyKind(kind: SpotifyHomeRow.Kind) =
       spotifyRows.filter { it.kind == kind }.flatMap { it.tiles }
+    val spotifyFeedPlaylists =
+      spotifyRows
+        .filter { it.kind == SpotifyHomeRow.Kind.FEED }
+        .flatMap { it.tiles }
+        .filterIsInstance<SpotifyHomeTile.Playlist>()
+        .distinctBy { it.id }
 
-    // 2. Keep Listening: what you played last (Aria), or YouTube Music's own quick picks.
-    val keepLocal = quickPicks.orEmpty()
+    // 2. Keep Listening: your 10 last played, then 10 random songs from your likes (page only).
+    val keepSource = keepListeningSongs.ifEmpty { quickPicks.orEmpty() }
     val keepEntries =
-      if (keepLocal.isNotEmpty()) localSongEntries("Keep Listening", keepLocal)
+      if (keepSource.isNotEmpty()) localSongEntries("Keep Listening", keepSource)
       else {
         val sec =
           homePage?.sections.orEmpty().firstOrNull {
             "quick picks" in it.title.lowercase() || "keep listening" in it.title.lowercase() ||
               "listen again" in it.title.lowercase()
           }
-        ytSongEntries("Keep Listening", sec?.items.orEmpty().filterIsInstance<SongItem>())
+        ytSongEntries("kl", sec?.items.orEmpty().filterIsInstance<SongItem>())
       }
 
     // 3. Top Tracks: Aria's own plays; connected Spotify fills in while Aria is still learning.
@@ -334,7 +395,7 @@ fun rememberHomeRows(
       if (learning) topLocalEntries.forEach { if (seenTitles.add(it.title.trim().lowercase())) add(it) }
     }
 
-    // 4. Top Artists
+    // 4. Top Artists: the play button (on the page) plays that artist's top songs.
     fun playArtist(id: String, name: String) {
       scope.launch {
         val songs = database.mostPlayedSongsByArtist(id, 0L, Long.MAX_VALUE).first().take(30)
@@ -354,7 +415,7 @@ fun rememberHomeRows(
       }
     val spotifyArtistEntries =
       spotifyKind(SpotifyHomeRow.Kind.TOP_ARTISTS).filterIsInstance<SpotifyHomeTile.Artist>().map { t ->
-        spotifyTileEntry(t, emptyList(), "").copy(
+        spotifyTileEntry(t, emptyList(), "Top Artists").copy(
           onPlay = {
             spotifyViewModel.openArtist(
               t.title,
@@ -367,8 +428,9 @@ fun rememberHomeRows(
     // Spotify's picture wins when the same artist is in both.
     val spotifyImages = spotifyArtistEntries.associate { it.title.trim().lowercase() to it.imageUrl }
     val topArtists = buildList {
-      val first = if (learning && spotifyArtistEntries.isNotEmpty()) spotifyArtistEntries else localArtistEntries
-      val second = if (first === localArtistEntries) spotifyArtistEntries else localArtistEntries
+      val spotifyFirst = learning && spotifyArtistEntries.isNotEmpty()
+      val first = if (spotifyFirst) spotifyArtistEntries else localArtistEntries
+      val second = if (spotifyFirst) localArtistEntries else spotifyArtistEntries
       (first + second).forEach {
         if (seenArtists.add(it.title.trim().lowercase())) {
           add(it.copy(imageUrl = spotifyImages[it.title.trim().lowercase()] ?: it.imageUrl))
@@ -388,19 +450,26 @@ fun rememberHomeRows(
         )
       }
     val ytMineEntries =
-      accountPlaylists.orEmpty().filterNot { it.id == "LM" || it.id == "SE" }.map { p ->
-        HomeEntry(
-          key = "ypl_" + p.id,
-          title = p.title,
-          subtitle = p.songCountText,
-          imageUrl = p.thumbnail,
-          onClick = { navController.openYtPlaylist(p) },
-          onLongClick = { ytMenu(p) },
-        )
-      }
+      accountPlaylists.orEmpty()
+        .filter { p ->
+          // Saved playlists carry somebody else's name; yours carry yours (or none).
+          val author = p.author?.name?.trim().orEmpty()
+          p.id != "LM" && p.id != "SE" && !p.isPodcast &&
+            (author.isEmpty() || author.equals(accountName.trim(), ignoreCase = true))
+        }
+        .map { p ->
+          HomeEntry(
+            key = "ypl_" + p.id,
+            title = p.title,
+            subtitle = p.songCountText,
+            imageUrl = p.thumbnail,
+            onClick = { navController.openYtPlaylist(p) },
+            onLongClick = { ytMenu(p) },
+          )
+        }
     val spotifyMineEntries =
       spotifyKind(SpotifyHomeRow.Kind.PLAYLISTS).filterIsInstance<SpotifyHomeTile.Playlist>().map {
-        spotifyTileEntry(it, emptyList(), it.title)
+        spotifyTileEntry(it, emptyList(), "Your Playlists").copy(subtitle = null)
       }
     val pools = listOf(localEntries, ytMineEntries, spotifyMineEntries)
     val recent = mutableListOf<HomeEntry>()
@@ -414,29 +483,32 @@ fun rememberHomeRows(
     val allMine = pools.flatten()
     val yourPlaylists =
       recent + allMine.filterNot { it in recent }.shuffled(Random(seed)).take(5)
+    // The page lists all of them, newest sources first.
+    val yourPlaylistsPage = recent + allMine.filterNot { it in recent }
 
-    // 6. Made For You (Spotify): Spotify's own made-for-you playlists.
+    // 6. Made for You (Spotify): Spotify's own personal mixes, in the shelves of its Made for You page.
+    val artistNames =
+      (topLocalArtists.map { it.title } +
+          spotifyKind(SpotifyHomeRow.Kind.TOP_ARTISTS).map { it.title })
+        .map { it.lowercase() }
+        .toSet()
     val spotifyMfy =
-      spotifyRows
-        .filter { row ->
-          val t = row.title.lowercase()
-          row.kind == SpotifyHomeRow.Kind.FEED &&
-            ("mix" in t || "made for" in t || "daily" in t || "discover" in t || "radar" in t || "weekly" in t)
-        }
-        .flatMap { it.tiles }
-        .filterIsInstance<SpotifyHomeTile.Playlist>()
-        .distinctBy { it.id }
-        .map { spotifyTileEntry(it, emptyList(), it.title) }
+      spotifyFeedPlaylists
+        .filter { isSpotifyPersonal(it.id, it.title) }
+        .map { t -> spotifyTileEntry(t, emptyList(), t.title, spotifyMixGroup(t.title, artistNames)) }
+    val spotifyMfyPage =
+      spotifyMfy.sortedBy { mfyOrder.indexOf(it.group).let { i -> if (i < 0) 99 else i } }
 
-    // 7. Made For You (YouTube Music): "Mixed for you"; never Liked Music or Episodes.
+    // 7. Made for You (YouTube Music): "Mixed for you"; never Liked Music or Episodes.
+    val ytSections = homePage?.sections.orEmpty()
+    android.util.Log.d("AriaHome", "YouTube home sections: " + ytSections.joinToString { it.title + "(" + it.items.size + ")" })
     val ytMfy =
-      homePage?.sections.orEmpty()
-        .filter { sec ->
+      ytSections
+        .flatMap { sec ->
           val t = sec.title.lowercase()
-          "mix" in t || "made for" in t || "radio" in t || "station" in t
+          val titled = "mix" in t || "made for" in t || "radio" in t || "station" in t
+          sec.items.filterIsInstance<PlaylistItem>().filter { titled || it.id.startsWith("RDTMAK5uy_") }
         }
-        .flatMap { it.items }
-        .filterIsInstance<PlaylistItem>()
         .filterNot { it.id == "LM" || it.id == "SE" || it.isPodcast }
         .distinctBy { it.id }
         .map { p ->
@@ -450,13 +522,16 @@ fun rememberHomeRows(
           )
         }
 
-    // 8. Recommended Songs: YouTube and Spotify picks taking turns.
-    val ytRec = dailyDiscover.orEmpty().map { it.recommendation }.filterIsInstance<SongItem>().distinctBy { it.id }
+    // 8. Recommended Songs: from your taste profile, YouTube and Spotify mixed, no source shown.
+    val ytRec =
+      recommendedSongs.ifEmpty {
+        dailyDiscover.orEmpty().map { it.recommendation }.filterIsInstance<SongItem>().distinctBy { it.id }
+      }
     val spotifyRecTiles =
       spotifyKind(SpotifyHomeRow.Kind.RECOMMENDED).filterIsInstance<SpotifyHomeTile.Track>()
     val spotifyRecTracks = spotifyRecTiles.map { it.track }
     val recSongs = buildList {
-      val a = ytSongEntries("Recommended Songs", ytRec)
+      val a = ytSongEntries("rec", ytRec)
       val b = spotifyRecTiles.map { spotifyTileEntry(it, spotifyRecTracks, "Recommended Songs") }
       for (i in 0 until maxOf(a.size, b.size)) {
         a.getOrNull(i)?.let { add(it) }
@@ -464,7 +539,7 @@ fun rememberHomeRows(
       }
     }
 
-    // 9. Recommended Playlists
+    // 9. Recommended Playlists: made by YouTube Music and Spotify themselves.
     fun ytPlaylistEntry(p: PlaylistItem, sub: String?) =
       HomeEntry(
         key = "rp_" + p.id,
@@ -474,12 +549,22 @@ fun rememberHomeRows(
         onClick = { navController.openYtPlaylist(p) },
         onLongClick = { ytMenu(p) },
       )
-    val recPlaylists = recommendedPlaylists.map { ytPlaylistEntry(it, it.author?.name ?: it.songCountText) }
+    val ytRecPl = recommendedPlaylists.map { ytPlaylistEntry(it, "YouTube Music") }
+    val spRecPl =
+      spotifyFeedPlaylists
+        .filter { isSpotifyMade(it.id) && !isSpotifyPersonal(it.id, it.title) }
+        .map { spotifyTileEntry(it, emptyList(), "Recommended Playlists").copy(subtitle = "Spotify") }
+    val recPlaylists = buildList {
+      for (i in 0 until maxOf(ytRecPl.size, spRecPl.size)) {
+        ytRecPl.getOrNull(i)?.let { add(it) }
+        spRecPl.getOrNull(i)?.let { add(it) }
+      }
+    }
 
     // 10. Discover New Songs
-    val discSongs = ytSongEntries("Discover New Songs", discoverSongs)
+    val discSongs = ytSongEntries("disc", discoverSongs)
 
-    // 11. Discover New Artists
+    // 11. Discover New Artists: the play button (on the page) starts that artist's radio.
     val discArtists =
       discoverArtists.map { a ->
         HomeEntry(
@@ -489,48 +574,48 @@ fun rememberHomeRows(
           imageUrl = a.thumbnail,
           onClick = { navController.navigate("artist/${a.id}") },
           onLongClick = { ytMenu(a) },
+          onPlay = {
+            val endpoint = a.radioEndpoint ?: a.shuffleEndpoint ?: a.playEndpoint
+            if (endpoint != null) pc?.playQueue(YouTubeQueue(endpoint))
+            else navController.navigate("artist/${a.id}")
+          },
         )
       }
 
-    // 12. New Releases: Spotify's from artists you like and YouTube Music's.
-    val ytNew =
-      homePage?.sections.orEmpty()
-        .filter { sec ->
-          val t = sec.title.lowercase()
-          "new release" in t || "new this" in t || "just in" in t || "new album" in t
-        }
-        .flatMap { it.items }
-        .filterIsInstance<AlbumItem>()
-        .distinctBy { it.id }
-        .map { a ->
-          HomeEntry(
-            key = "nr_" + a.id,
-            title = a.title,
-            subtitle = (if (a.year != null) "Album • " else "Album • ") + a.artists.orEmpty().joinToString { it.name },
-            imageUrl = a.thumbnail,
-            onClick = { navController.navigate("album/${a.browseId}") },
-            onLongClick = { ytMenu(a) },
-          )
-        }
-    val spNew =
+    // 12. New Releases: songs first (30), then albums (15).
+    val nrSongs = ytSongEntries("nrs", newReleaseSongs.take(30), "Songs")
+    val ytAlbums =
+      newReleaseAlbums.map { a ->
+        HomeEntry(
+          key = "nra_" + a.id,
+          title = a.title,
+          subtitle = "Album • " + a.artists.orEmpty().joinToString { it.name },
+          imageUrl = a.thumbnail,
+          group = "Albums",
+          onClick = { navController.navigate("album/${a.browseId}") },
+          onLongClick = { ytMenu(a) },
+        )
+      }
+    val spAlbums =
       spotifyKind(SpotifyHomeRow.Kind.NEW_RELEASES).filterIsInstance<SpotifyHomeTile.Album>().map {
-        spotifyTileEntry(it, emptyList(), it.title).copy(subtitle = "Album • ${it.artistName}")
+        spotifyTileEntry(it, emptyList(), "New Releases", "Albums").copy(subtitle = "Album • ${it.artistName}")
       }
-    val newReleases = buildList {
-      for (i in 0 until maxOf(spNew.size, ytNew.size)) {
-        spNew.getOrNull(i)?.let { add(it) }
-        ytNew.getOrNull(i)?.let { add(it) }
+    val nrAlbums = buildList {
+      for (i in 0 until maxOf(ytAlbums.size, spAlbums.size)) {
+        ytAlbums.getOrNull(i)?.let { add(it) }
+        spAlbums.getOrNull(i)?.let { add(it) }
       }
-    }
+    }.take(15)
+    val newReleases = nrSongs + nrAlbums
+    val newReleasesHome = nrSongs.take(10) + nrAlbums.take(5)
 
-    // 13. Community Playlists
+    // 13. Community Playlists: made by people.
     val community =
-      communityPlaylists.orEmpty().map { c ->
-        val p = c.playlist
+      communityPlaylists.map { p ->
         ytPlaylistEntry(p, listOfNotNull(p.author?.name?.let { "by $it" }, p.songCountText).joinToString(" • "))
       }
 
-    // 14. Music Videos
+    // 14. Music Videos: tapping one plays the video itself (the player's video screen).
     val videos =
       musicVideos.map { v ->
         HomeEntry(
@@ -539,9 +624,11 @@ fun rememberHomeRows(
           subtitle = artistLine(v),
           imageUrl = v.thumbnail,
           badge = v.duration?.takeIf { it > 0 }?.let { "%d:%02d".format(it / 60, it % 60) },
-          onClick = { playYt(v) },
+          onClick = {
+            playYt(v)
+            navController.navigate("podcast_video") { launchSingleTop = true }
+          },
           onLongClick = { ytMenu(v) },
-          onPlay = { playYt(v) },
         )
       }
 
@@ -551,34 +638,37 @@ fun rememberHomeRows(
     listOf(
       HomeRowData(
         "keep_listening", "Keep Listening", null, HomeRowStyle.Compact2, keepEntries,
-        playAll = if (keepLocal.isNotEmpty()) songsPlayAll("Keep Listening", keepLocal) else null,
-        homeLimit = 12,
+        playAll = if (keepSource.isNotEmpty()) songsPlayAll("Keep Listening", keepSource) else null,
+        homeLimit = 10, isSongList = true,
       ),
       HomeRowData(
-        "top_tracks", "Your top tracks", null, HomeRowStyle.SquarePlay, topEntries,
+        "top_tracks", "Your Top Tracks", null, HomeRowStyle.SquarePlay, topEntries.take(50),
         playAll = {
           if (!learning && topLocalSongs.isNotEmpty()) play("Top Tracks", topLocalSongs.map(::songMeta))
           else if (spotifyTopTracks.isNotEmpty()) playSpotify("Top Tracks", spotifyTopTracks, 0)
           else if (topLocalSongs.isNotEmpty()) play("Top Tracks", topLocalSongs.map(::songMeta))
         },
-        homeLimit = 25, pageLimit = 50,
+        homeLimit = 25, isSongList = true,
       ),
-      HomeRowData("top_artists", "Your Top Artists", null, HomeRowStyle.Circle, topArtists, homeLimit = 15, pageLimit = 30),
-      HomeRowData("your_playlists", "Your Playlists", null, HomeRowStyle.SquarePlay, yourPlaylists, homeLimit = 10),
-      HomeRowData("mfy_spotify", "Made for You (Spotify)", null, HomeRowStyle.Cover,
-        spotifyMfy.shuffled(Random(seed)), homeLimit = 10),
-      HomeRowData("mfy_youtube", "Made for You (Youtube Music)", null, HomeRowStyle.Cover,
-        ytMfy.shuffled(Random(seed)), homeLimit = 10),
+      HomeRowData("top_artists", "Your Top Artists", null, HomeRowStyle.Circle, topArtists.take(30), homeLimit = 15),
+      HomeRowData("your_playlists", "Your Playlists", null, HomeRowStyle.SquarePlay, yourPlaylistsPage,
+        homeEntries = yourPlaylists, homeLimit = 10),
+      HomeRowData("mfy_spotify", "Made for You (Spotify)", null, HomeRowStyle.Cover, spotifyMfyPage,
+        homeEntries = spotifyMfy.shuffled(Random(seed)).take(10), homeLimit = 10, groupOrder = mfyOrder),
+      HomeRowData("mfy_youtube", "Made for You (Youtube Music)", null, HomeRowStyle.Cover, ytMfy,
+        homeEntries = ytMfy.shuffled(Random(seed)).take(10), homeLimit = 10),
       HomeRowData("rec_songs", "Recommended Songs", null, HomeRowStyle.SquarePlay, recSongs,
         playAll = {
           if (ytRec.isNotEmpty()) play("Recommended Songs", ytRec.map { it.toMediaMetadata() })
           else if (spotifyRecTracks.isNotEmpty()) playSpotify("Recommended Songs", spotifyRecTracks, 0)
-        }, homeLimit = 15),
+        }, homeLimit = 15, isSongList = true),
       HomeRowData("rec_playlists", "Recommended Playlists", null, HomeRowStyle.Cover, recPlaylists, homeLimit = 10),
       HomeRowData("discover_songs", "Discover New Songs", "Songs you have never played", HomeRowStyle.Compact2,
-        discSongs, playAll = ytPlayAll("Discover New Songs", discoverSongs), homeLimit = 12),
+        discSongs, playAll = ytPlayAll("Discover New Songs", discoverSongs), homeLimit = 10, isSongList = true),
       HomeRowData("discover_artists", "Discover New Artists", null, HomeRowStyle.Artist, discArtists, homeLimit = 10),
-      HomeRowData("new_releases", "New Releases", null, HomeRowStyle.SquarePlay, newReleases, homeLimit = 15),
+      HomeRowData("new_releases", "New Releases", null, HomeRowStyle.SquarePlay, newReleases,
+        playAll = ytPlayAll("New Releases", newReleaseSongs.take(30)),
+        homeEntries = newReleasesHome, homeLimit = 15, groupOrder = listOf("Songs", "Albums"), isSongList = true),
       HomeRowData("community", "Community Playlists", null, HomeRowStyle.Compact3, community, homeLimit = 6),
       HomeRowData("music_videos", "Music Videos", null, HomeRowStyle.Video, videos, homeLimit = 10),
     )
@@ -669,7 +759,7 @@ fun HomeTile(
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize(),
       )
-      if (entry.onPlay != null) {
+      if (entry.onPlay != null && !circle) {
         Box(
           contentAlignment = Alignment.Center,
           modifier =
@@ -807,38 +897,56 @@ fun HomeVideoTile(entry: HomeEntry, modifier: Modifier = Modifier) {
   }
 }
 
+/** Loops: after the last item comes the first again, so a swipe past the end carries on from the start. */
+private const val LOOP_START = Int.MAX_VALUE / 2
+
+private fun loopIndex(n: Int) = (LOOP_START / n) * n
+
 /** The scrolling body of one row, in the look [HomeRowData.style] asks for. */
 @Composable
 fun HomeRowBody(row: HomeRowData, entries: List<HomeEntry>, modifier: Modifier = Modifier) {
   val pad = WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues()
-  when (row.style) {
-    HomeRowStyle.Compact2, HomeRowStyle.Compact3 -> {
-      val rows = if (row.style == HomeRowStyle.Compact2) 2 else 3
-      val width = if (row.style == HomeRowStyle.Compact2) 260.dp else 300.dp
-      LazyHorizontalGrid(
-        rows = GridCells.Fixed(rows),
-        contentPadding = PaddingValues(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.fillMaxWidth().height((56 * rows + 8 * (rows - 1)).dp),
-      ) {
-        gridItems(entries, key = { it.key }) { HomeCompactItem(it, width) }
+  val n = entries.size
+  if (n == 0) return
+  val loop = n > 4
+  key(n, row.id) {
+    when (row.style) {
+      HomeRowStyle.Compact2, HomeRowStyle.Compact3 -> {
+        val rows = if (row.style == HomeRowStyle.Compact2) 2 else 3
+        val width = if (row.style == HomeRowStyle.Compact2) 260.dp else 300.dp
+        val state = rememberLazyGridState(initialFirstVisibleItemIndex = if (loop) loopIndex(n) else 0)
+        LazyHorizontalGrid(
+          state = state,
+          rows = GridCells.Fixed(rows),
+          contentPadding = PaddingValues(horizontal = 12.dp),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+          modifier = modifier.fillMaxWidth().height((56 * rows + 8 * (rows - 1)).dp),
+        ) {
+          if (loop) items(Int.MAX_VALUE) { HomeCompactItem(entries[it % n], width) }
+          else items(n) { HomeCompactItem(entries[it], width) }
+        }
       }
-    }
-    HomeRowStyle.Video ->
-      SnapLazyRow(contentPadding = pad, modifier = modifier) {
-        items(entries, key = { it.key }) { HomeVideoTile(it) }
-      }
-    else ->
-      SnapLazyRow(contentPadding = pad, modifier = modifier) {
-        items(entries, key = { it.key }) {
-          when (row.style) {
-            HomeRowStyle.Circle -> HomeTile(it, 112.dp, circle = true)
-            HomeRowStyle.Cover -> HomeTile(it, 148.dp)
-            HomeRowStyle.Artist -> HomeTile(it, 112.dp, rounded = 20.dp)
-            else -> HomeTile(it, 112.dp)
+      else -> {
+        val state = rememberLazyListState(initialFirstVisibleItemIndex = if (loop) loopIndex(n) else 0)
+        LazyRow(
+          state = state,
+          contentPadding = pad,
+          flingBehavior = rememberSnapFlingBehavior(state),
+          modifier = modifier,
+        ) {
+          items(if (loop) Int.MAX_VALUE else n) { i ->
+            val e = entries[i % n]
+            when (row.style) {
+              HomeRowStyle.Video -> HomeVideoTile(e)
+              HomeRowStyle.Circle -> HomeTile(e, 112.dp, circle = true)
+              HomeRowStyle.Cover -> HomeTile(e, 148.dp)
+              HomeRowStyle.Artist -> HomeTile(e, 112.dp, rounded = 20.dp)
+              else -> HomeTile(e, 112.dp)
+            }
           }
         }
       }
+    }
   }
 }

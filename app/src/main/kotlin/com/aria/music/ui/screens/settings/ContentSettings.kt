@@ -102,7 +102,6 @@ import com.aria.music.constants.ProxyUrlKey
 import com.aria.music.constants.ProxyUsernameKey
 import com.aria.music.constants.QuickPicks
 import com.aria.music.constants.QuickPicksKey
-import com.aria.music.constants.RandomizeHomeOrderKey
 import com.aria.music.constants.RecommendationSource
 import com.aria.music.constants.RecommendationSourceKey
 import com.aria.music.constants.SYSTEM_DEFAULT
@@ -110,9 +109,6 @@ import com.aria.music.constants.ShowArtistBackgroundVideoKey
 import com.aria.music.constants.ShowArtistDescriptionKey
 import com.aria.music.constants.ShowArtistSubscriberCountKey
 import com.aria.music.constants.ShowArtistVideoKey
-import com.aria.music.constants.ShowHomeCommunityKey
-import com.aria.music.constants.ShowHomeHeroCarouselKey
-import com.aria.music.constants.ShowHomeMoodAndGenresKey
 import com.aria.music.constants.ShowMonthlyListenersKey
 import com.aria.music.constants.SponsorBlockEnabledKey
 import com.aria.music.constants.SpotifySpDcKey
@@ -252,14 +248,6 @@ fun ContentSettings(
   val (lengthTop, onLengthTopChange) = rememberPreference(key = TopSize, defaultValue = "50")
   val (quickPicks, onQuickPicksChange) =
     rememberEnumPreference(key = QuickPicksKey, defaultValue = QuickPicks.QUICK_PICKS)
-  val (showHomeHeroCarousel, onShowHomeHeroCarouselChange) =
-    rememberPreference(key = ShowHomeHeroCarouselKey, defaultValue = true)
-  val (showHomeCommunity, onShowHomeCommunityChange) =
-    rememberPreference(key = ShowHomeCommunityKey, defaultValue = false)
-  val (showHomeMoodAndGenres, onShowHomeMoodAndGenresChange) =
-    rememberPreference(key = ShowHomeMoodAndGenresKey, defaultValue = false)
-  val (randomizeHomeOrder, onRandomizeHomeOrderChange) =
-    rememberPreference(RandomizeHomeOrderKey, defaultValue = false)
   val (ipVersion, onIpVersionChange) =
     rememberEnumPreference(IpVersionKey, defaultValue = IpVersion.AUTO)
   val (albumCanvasEnabled, onAlbumCanvasEnabledChange) =
@@ -1166,29 +1154,6 @@ fun ContentSettings(
             },
           ),
           Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.randomize_home_order)),
-            icon = painterResource(R.drawable.shuffle),
-            title = { Text(stringResource(R.string.randomize_home_order)) },
-            description = { Text(stringResource(R.string.randomize_home_order_desc)) },
-            trailingContent = {
-              Switch(
-                checked = randomizeHomeOrder,
-                onCheckedChange = onRandomizeHomeOrderChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (randomizeHomeOrder) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onRandomizeHomeOrderChange(!randomizeHomeOrder) },
-          ),
-          Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.top_length)),
             icon = painterResource(R.drawable.trending_up),
             title = { Text(stringResource(R.string.top_length)) },
@@ -1208,60 +1173,6 @@ fun ContentSettings(
               )
             },
             onClick = { showQuickPicksDialog = true },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.home_featured_carousel)),
-            icon = painterResource(R.drawable.album),
-            title = { Text(stringResource(R.string.home_featured_carousel)) },
-            description = { Text(stringResource(R.string.home_featured_carousel_desc)) },
-            trailingContent = {
-              Switch(
-                checked = showHomeHeroCarousel,
-                onCheckedChange = { onShowHomeHeroCarouselChange(it) },
-                colors =
-                  SwitchDefaults.colors(
-                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                  ),
-              )
-            },
-            onClick = { onShowHomeHeroCarouselChange(!showHomeHeroCarousel) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.from_the_community)),
-            icon = painterResource(R.drawable.group_outlined),
-            title = { Text(stringResource(R.string.from_the_community)) },
-            description = { Text(stringResource(R.string.home_community_desc)) },
-            trailingContent = {
-              Switch(
-                checked = showHomeCommunity,
-                onCheckedChange = { onShowHomeCommunityChange(it) },
-                colors =
-                  SwitchDefaults.colors(
-                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                  ),
-              )
-            },
-            onClick = { onShowHomeCommunityChange(!showHomeCommunity) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.mood_and_genres)),
-            icon = painterResource(R.drawable.explore_outlined),
-            title = { Text(stringResource(R.string.mood_and_genres)) },
-            description = { Text(stringResource(R.string.home_mood_and_genres_desc)) },
-            trailingContent = {
-              Switch(
-                checked = showHomeMoodAndGenres,
-                onCheckedChange = { onShowHomeMoodAndGenresChange(it) },
-                colors =
-                  SwitchDefaults.colors(
-                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                  ),
-              )
-            },
-            onClick = { onShowHomeMoodAndGenresChange(!showHomeMoodAndGenres) },
           ),
         ),
     )

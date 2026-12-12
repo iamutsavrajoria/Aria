@@ -9,6 +9,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.blur
+import com.aria.music.constants.HomeLayoutKey
+import com.aria.music.utils.rememberPreference
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,12 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,9 +61,7 @@ import com.aria.music.ui.component.glassCard
 import com.aria.music.viewmodels.HomeViewModel
 import com.aria.music.viewmodels.SpotifyHomeViewModel
 
-private val songListRows = setOf("top_tracks", "rec_songs")
-
-/** The page behind a Home row's arrow: every item of that row (50 top tracks, 30 top artists...). */
+/** The page behind a Home row's arrow: banner, title, Play and Shuffle for songs, then every item. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun HomeRowScreen(navController: NavController, rowId: String) {
@@ -76,83 +77,123 @@ fun HomeRowScreen(navController: NavController, rowId: String) {
   val playerConnection = LocalPlayerConnection.current
   val rows = rememberHomeRows(navController, snackbarHostState, viewModel, spotifyViewModel)
   val row = rows.firstOrNull { it.id == rowId }
-  val entries = row?.entries.orEmpty().take(row?.pageLimit ?: 0)
+  val entries = row?.entries.orEmpty()
   val bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
+
+  // The 3-dot menu: the same On/Off switch as Customise Home.
+  val (layoutRaw, setLayoutRaw) = rememberPreference(HomeLayoutKey, "")
+  val layout = remember(layoutRaw) { HomeLayout.parse(layoutRaw) }
+  val onHome = layout.firstOrNull { it.id == rowId }?.enabled ?: true
+  var menuOpen by remember { mutableStateOf(false) }
 
   Scaffold(
     snackbarHost = { SnackbarHost(snackbarHostState) },
     topBar = {
       TopAppBar(
-        title = { Text(row?.title ?: "", fontWeight = FontWeight.Bold) },
+        title = {},
         navigationIcon = {
           IconButton(onClick = { navController.navigateUp() }) {
             Icon(painterResource(R.drawable.arrow_back), contentDescription = "Back")
           }
         },
+        actions = {
+          IconButton(onClick = { menuOpen = true }) {
+            Icon(painterResource(R.drawable.more_vert), contentDescription = "More")
+          }
+          DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+              text = { Text("Show on Home") },
+              trailingIcon = { Text(if (onHome) "On" else "Off", fontWeight = FontWeight.Bold) },
+              onClick = {
+                menuOpen = false
+                setLayoutRaw(
+                  HomeLayout.encode(
+                    layout.map { if (it.id == rowId) it.copy(enabled = !onHome) else it },
+                  ),
+                )
+              },
+            )
+          }
+        },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
       )
     },
+    containerColor = MaterialTheme.colorScheme.background,
   ) { inner ->
     if (row == null) return@Scaffold
-    val top = inner.calculateTopPadding()
-    when {
-      rowId in songListRows || row.style == HomeRowStyle.Circle ||
-        row.style == HomeRowStyle.Compact2 || row.style == HomeRowStyle.Compact3 ->
-        LazyColumn(
-          modifier = Modifier.fillMaxSize(),
-          contentPadding = androidx.compose.foundation.layout.PaddingValues(top = top, bottom = bottom + 16.dp),
-        ) {
-          if (rowId == "top_tracks") {
-            item(key = "banner") {
-              TopBanner(
-                title = row.title,
-                imageUrl = entries.firstOrNull()?.imageUrl,
-                onPlay = { row.playAll?.invoke() },
-                onShuffle = {
-                  row.playAll?.invoke()
-                  playerConnection?.player?.shuffleModeEnabled = true
-                },
-              )
-            }
-          } else if (row.playAll != null) {
-            item(key = "actions") {
-              Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-              ) {
-                GlassAction("Play", R.drawable.play) { row.playAll?.invoke() }
-                GlassAction("Shuffle", R.drawable.shuffle) {
-                  row.playAll?.invoke()
-                  playerConnection?.player?.shuffleModeEnabled = true
-                }
-              }
+    val trailingPlay = row.style == HomeRowStyle.Circle || row.style == HomeRowStyle.Artist
+    val asList =
+      row.isSongList || trailingPlay || row.style == HomeRowStyle.Compact2 ||
+        row.style == HomeRowStyle.Compact3
+    val sections: List<Pair<String?, List<HomeEntry>>> =
+      if (row.groupOrder.isEmpty()) listOf(null to entries)
+      else row.groupOrder.mapNotNull { g -> entries.filter { it.group == g }.takeIf { it.isNotEmpty() }?.let { g to it } }
+
+    LazyColumn(
+      modifier = Modifier.fillMaxSize(),
+      contentPadding = PaddingValues(bottom = bottom + 16.dp),
+    ) {
+      item(key = "banner") {
+        PageBanner(imageUrl = entries.firstOrNull()?.imageUrl, topPadding = inner.calculateTopPadding())
+      }
+      item(key = "title") {
+        Text(
+          row.title,
+          style = MaterialTheme.typography.headlineMedium,
+          fontWeight = FontWeight.Bold,
+          modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+      }
+      if (row.isSongList && row.playAll != null) {
+        item(key = "actions") {
+          Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+          ) {
+            GlassAction("Play", R.drawable.play) { row.playAll?.invoke() }
+            GlassAction("Shuffle", R.drawable.shuffle) {
+              row.playAll?.invoke()
+              playerConnection?.player?.shuffleModeEnabled = true
             }
           }
-          itemsIndexed(entries, key = { _, e -> e.key }) { index, e ->
-            ListRow(index + 1, e, circle = row.style == HomeRowStyle.Circle)
-          }
         }
-      row.style == HomeRowStyle.Video ->
-        LazyColumn(
-          modifier = Modifier.fillMaxSize(),
-          contentPadding = androidx.compose.foundation.layout.PaddingValues(top = top, bottom = bottom + 16.dp, start = 8.dp, end = 8.dp),
-        ) {
-          items(entries, key = { it.key }) { HomeVideoTile(it, Modifier.fillMaxWidth()) }
-        }
-      else ->
-        LazyVerticalGrid(
-          columns = GridCells.Adaptive(minSize = if (row.style == HomeRowStyle.Cover) 164.dp else 132.dp),
-          modifier = Modifier.fillMaxSize(),
-          contentPadding = androidx.compose.foundation.layout.PaddingValues(top = top, bottom = bottom + 16.dp, start = 4.dp, end = 4.dp),
-        ) {
-          items(entries, key = { it.key }) {
-            HomeTile(
-              it,
-              size = if (row.style == HomeRowStyle.Cover) 148.dp else 112.dp,
-              rounded = if (row.style == HomeRowStyle.Artist) 20.dp else 12.dp,
+      }
+      sections.forEach { (group, list) ->
+        if (group != null) {
+          item(key = "h_$group") {
+            Text(
+              group,
+              style = MaterialTheme.typography.titleLarge,
+              fontWeight = FontWeight.Bold,
+              modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
             )
           }
         }
+        when {
+          row.style == HomeRowStyle.Video ->
+            items(list.size) { HomeVideoTile(list[it], Modifier.fillMaxWidth()) }
+          asList || group == "Albums" ->
+            items(list.size) { i ->
+              ListRow(
+                number = i + 1,
+                e = list[i],
+                circle = trailingPlay,
+                showNumber = row.isSongList && group != "Albums",
+                trailingPlay = trailingPlay || (row.isSongList && list[i].onPlay != null),
+              )
+            }
+          else ->
+            // Playlists and covers: a grid, built from rows of tiles.
+            items((list.size + 2) / 3) { r ->
+              Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
+                for (c in 0 until 3) {
+                  val e = list.getOrNull(r * 3 + c)
+                  if (e != null) HomeTile(e, size = 100.dp) else Spacer(Modifier.width(116.dp))
+                }
+              }
+            }
+        }
+      }
     }
   }
 }
@@ -164,53 +205,46 @@ private fun GlassAction(label: String, icon: Int, onClick: () -> Unit) {
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     modifier =
       Modifier.glassCard(RoundedCornerShape(percent = 50))
+        .clip(RoundedCornerShape(percent = 50))
         .clickable(onClick = onClick)
-        .padding(horizontal = 22.dp, vertical = 12.dp),
+        .padding(horizontal = 26.dp, vertical = 12.dp),
   ) {
     Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
     Text(label, fontWeight = FontWeight.SemiBold)
   }
 }
 
+/** The first item's cover, blurred and faded into the page, with the theme colour over it. */
 @Composable
-private fun TopBanner(title: String, imageUrl: String?, onPlay: () -> Unit, onShuffle: () -> Unit) {
-  Column {
-    Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f)) {
-      AsyncImage(
-        model = imageUrl,
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest),
-      )
-      Box(
-        modifier =
-          Modifier.fillMaxSize()
-            .background(
-              Brush.verticalGradient(
-                listOf(Color.Transparent, MaterialTheme.colorScheme.background),
+private fun PageBanner(imageUrl: String?, topPadding: androidx.compose.ui.unit.Dp) {
+  Box(modifier = Modifier.fillMaxWidth().height(180.dp + topPadding)) {
+    AsyncImage(
+      model = imageUrl,
+      contentDescription = null,
+      contentScale = ContentScale.Crop,
+      modifier =
+        Modifier.fillMaxSize()
+          .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+          .blur(28.dp),
+    )
+    Box(
+      modifier =
+        Modifier.fillMaxSize()
+          .background(
+            Brush.verticalGradient(
+              listOf(
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                MaterialTheme.colorScheme.background,
               ),
             ),
-      )
-      Text(
-        title,
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
-      )
-    }
-    Row(
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-      modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-      GlassAction("Play", R.drawable.play, onPlay)
-      GlassAction("Shuffle", R.drawable.shuffle, onShuffle)
-    }
+          ),
+    )
   }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ListRow(number: Int, e: HomeEntry, circle: Boolean) {
+private fun ListRow(number: Int, e: HomeEntry, circle: Boolean, showNumber: Boolean, trailingPlay: Boolean) {
   Row(
     verticalAlignment = Alignment.CenterVertically,
     modifier =
@@ -218,12 +252,14 @@ private fun ListRow(number: Int, e: HomeEntry, circle: Boolean) {
         .combinedClickable(onClick = e.onClick, onLongClick = e.onLongClick)
         .padding(horizontal = 16.dp, vertical = 6.dp),
   ) {
-    Text(
-      "$number",
-      style = MaterialTheme.typography.labelLarge,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.width(32.dp),
-    )
+    if (showNumber) {
+      Text(
+        "$number",
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.width(32.dp),
+      )
+    }
     AsyncImage(
       model = e.imageUrl,
       contentDescription = null,
@@ -239,7 +275,7 @@ private fun ListRow(number: Int, e: HomeEntry, circle: Boolean) {
         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
       }
     }
-    if (circle && e.onPlay != null) {
+    if (trailingPlay && e.onPlay != null) {
       IconButton(
         onClick = e.onPlay,
         modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),

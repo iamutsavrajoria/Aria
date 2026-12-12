@@ -11,6 +11,23 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.withContext
 
+/**
+ * Lets the app's taste engine re-order the songs YouTube's radio sends, so autoplay follows what you
+ * like. The playback module does not know the engine; the app plugs it in here.
+ */
+object QueueRanker {
+  @Volatile var rerank: ((List<SongItem>) -> List<SongItem>)? = null
+
+  /** Keeps everything up to the playing song as it is and re-ranks what comes after it. */
+  fun apply(items: List<SongItem>, currentId: String?): List<SongItem> {
+    val f = rerank ?: return items
+    val at = items.indexOfFirst { it.id == currentId }.coerceAtLeast(-1)
+    val head = items.take(at + 1)
+    val tail = items.drop(at + 1)
+    return runCatching { head + f(tail) }.getOrDefault(items)
+  }
+}
+
 class YouTubeQueue(
   private var endpoint: WatchEndpoint,
   override val preloadItem: MediaMetadata? = null,
@@ -69,7 +86,10 @@ class YouTubeQueue(
             )
           }
           val filtered = if (isRadioQueue) pageFilter.filter(nextResult.items) else nextResult.items
-          val songs = if (isEpisodeRadio) filtered.filter { it.isPodcastEpisode } else filtered
+          val songs0 = if (isEpisodeRadio) filtered.filter { it.isPodcastEpisode } else filtered
+          val songs =
+            if (isRadioQueue && !isEpisodeRadio && !isAddon) QueueRanker.apply(songs0, currentSongId)
+            else songs0
           val itemsList = songs.map { it.toMediaItem() }.toMutableList()
           if (isAddon && originalAddonItem != null) {
             if (itemsList.isNotEmpty()) {
@@ -128,7 +148,9 @@ class YouTubeQueue(
             retryCount = 0
             val filtered =
               if (isRadioQueue) pageFilter.filter(nextResult.items) else nextResult.items
-            val songs = if (isEpisodeRadio) filtered.filter { it.isPodcastEpisode } else filtered
+            val songs0 = if (isEpisodeRadio) filtered.filter { it.isPodcastEpisode } else filtered
+            val songs =
+              if (isRadioQueue && !isEpisodeRadio) QueueRanker.apply(songs0, null) else songs0
             if (songs.isNotEmpty()) return@withContext songs.map { it.toMediaItem() }
             break
           } catch (e: Exception) {
