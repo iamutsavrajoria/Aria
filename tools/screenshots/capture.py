@@ -94,6 +94,37 @@ def clear_popups():
             return
 
 
+def tap_chip(label, row_of, wait=5):
+    """Taps a filter chip, sliding its row sideways if the chip is off screen."""
+    for _ in range(4):
+        if tap(label, wait=wait):
+            return True
+        row = find(row_of)
+        if not row:
+            return False
+        w = size[0]
+        shell(f"input swipe {int(w * 0.85)} {row[1]} {int(w * 0.25)} {row[1]} 400")
+        time.sleep(2)
+    return False
+
+
+def button_row(count):
+    """The player's row of icon buttons has no text, so find it as `count` tappable things on one line."""
+    shell("rm -f /sdcard/ui.xml")
+    shell("uiautomator dump /sdcard/ui.xml")
+    xml = shell("cat /sdcard/ui.xml")
+    if not xml.startswith("<?xml"):
+        return []
+    rows = {}
+    for node in ET.fromstring(xml).iter("node"):
+        if node.get("clickable") != "true" or node.get("package") != PKG:
+            continue
+        x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node.get("bounds")))
+        rows.setdefault(round((y1 + y2) / 2 / 12), []).append(((x1 + x2) // 2, (y1 + y2) // 2))
+    matching = [row for _, row in sorted(rows.items()) if len(row) == count]
+    return sorted(matching[-1]) if matching else []
+
+
 def alive():
     return PKG in shell("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'")
 
@@ -199,7 +230,7 @@ def routes(folder, wanted):
 def search(chip=None):
     go("search/" + urllib.parse.quote(QUERY), wait=8)
     if chip:
-        need(tap(chip, wait=5), f"the {chip} filter")
+        need(tap_chip(chip, "Songs") or tap_chip(chip, "Albums"), f"the {chip} filter")
 
 
 def first_result():
@@ -244,27 +275,41 @@ def player(folder):
         shot(folder, "now-playing")
     step(f"{folder}/now-playing", now_playing)
 
-    for label, name in (("Queue", "queue"), ("Lyrics", "lyrics"), ("Sleep timer", "sleep-timer"), ("More", "player-menu")):
-        def open_panel(label=label, name=name):
-            need(tap(label, exact=False, wait=4), f"the {label} button")
+    # Button order from the app's code: queue, sleep timer, download, lyrics, shuffle, repeat, more.
+    def panel(index, name, close_by_tapping=False):
+        def capture():
+            buttons = button_row(7)
+            need(buttons, "the player's buttons")
+            tap_at(*buttons[index], wait=5)
             shot(folder, name)
-            back()
-        step(f"{folder}/{name}", open_panel)
+            if close_by_tapping:
+                tap_at(*buttons[index])
+            else:
+                back(3)
+        step(f"{folder}/{name}", capture)
 
-    def queue_by_swipe():
-        if f"{folder}/queue" not in done:
-            swipe(0.5, 0.95, 0.5, 0.2, wait=3)
-            shot(folder, "queue-swiped")
-            back()
-    step(f"{folder}/queue-swiped", queue_by_swipe)
+    panel(3, "lyrics", close_by_tapping=True)
+    panel(1, "sleep-timer")
+    panel(6, "player-menu")
+    panel(0, "queue")
 
 
 def library_tabs(folder):
-    for chip in ("Playlists", "Songs", "Albums", "Artists", "Podcasts"):
+    tabs = ("Playlists", "Songs", "Albums", "Artists", "Podcasts")
+
+    def clear_filter():
+        # A chosen filter stays chosen and hides the other tabs, so switch it off again.
+        shown = [tab for tab in tabs if find(tab)]
+        if len(shown) == 1:
+            tap(shown[0], wait=3)
+
+    for chip in tabs:
         def open_tab(chip=chip):
             go("library", wait=4)
-            need(tap(chip), f"the {chip} tab")
+            clear_filter()
+            need(tap_chip(chip, "Songs"), f"the {chip} tab")
             shot(folder, "library-" + chip.lower())
+            clear_filter()
         step(f"{folder}/library-{chip.lower()}", open_tab)
 
 
@@ -305,13 +350,6 @@ def main():
 
     set_screen(1080, 2400, 420)
     first_run("phone")
-    if os.path.exists(os.path.join(os.path.dirname(OUT), "quick")):
-        # Short trial on a few screens of each kind before spending time on a full run.
-        routes("phone", ["history", "stats", "settings", "settings/appearance", "search_input"])
-        library_tabs("phone")
-        detail_pages("phone")
-        player("phone")
-        return
     library_tabs("phone")
     routes("phone", ROUTES)
     detail_pages("phone")
