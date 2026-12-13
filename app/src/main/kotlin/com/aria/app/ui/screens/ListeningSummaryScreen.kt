@@ -1,5 +1,7 @@
 package com.aria.app.ui.screens
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -90,7 +92,7 @@ fun ListeningSummaryScreen(
       TopAppBar(
         title = { Text(text = "Listening Summary") },
         navigationIcon = {
-          IconButton(onClick = { navController.navigateUp() }) {
+          GlassIconButton(onClick = { navController.navigateUp() }) {
             Icon(painter = painterResource(id = R.drawable.arrow_back), contentDescription = "Back")
           }
         },

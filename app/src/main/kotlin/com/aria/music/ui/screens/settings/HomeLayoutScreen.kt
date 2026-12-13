@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +34,7 @@ import androidx.navigation.NavController
 import com.aria.music.R
 import com.aria.music.constants.HomeLayoutKey
 import com.aria.music.ui.screens.HomeLayout
+import com.aria.music.ui.component.glassCard
 import com.aria.music.utils.rememberPreference
 
 /** Pick which Home sections show and in what order. Takes effect straight away. */
@@ -40,6 +43,8 @@ import com.aria.music.utils.rememberPreference
 fun HomeLayoutScreen(navController: NavController) {
   val (raw, setRaw) = rememberPreference(HomeLayoutKey, "")
   val entries = HomeLayout.parse(raw)
+  val (_, setConnectHidden) = rememberPreference(com.aria.music.constants.SpotifyConnectHiddenKey, false)
+  androidx.compose.runtime.LaunchedEffect(Unit) { setConnectHidden(false) }
   val save: (List<HomeLayout.Entry>) -> Unit = { setRaw(HomeLayout.encode(it)) }
 
   Scaffold(
@@ -47,7 +52,7 @@ fun HomeLayoutScreen(navController: NavController) {
       TopAppBar(
         title = { Text("Customise Home", fontWeight = FontWeight.Bold) },
         navigationIcon = {
-          IconButton(onClick = { navController.navigateUp() }) {
+          GlassIconButton(onClick = { navController.navigateUp() }) {
             Icon(painterResource(R.drawable.arrow_back), contentDescription = "Back")
           }
         },
@@ -103,7 +108,7 @@ fun HomeLayoutScreen(navController: NavController) {
             verticalAlignment = Alignment.CenterVertically,
             modifier =
               Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp))
+                .glassCard(RoundedCornerShape(16.dp))
                 .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
           ) {
             Column(Modifier.weight(1f)) {
@@ -116,10 +121,10 @@ fun HomeLayoutScreen(navController: NavController) {
                 )
               }
             }
-            IconButton(enabled = index > 0, onClick = { move(-1) }) {
+            GlassIconButton(enabled = index > 0, onClick = { move(-1) }) {
               Icon(painterResource(R.drawable.expand_less), contentDescription = "Move up")
             }
-            IconButton(enabled = index < mine.lastIndex, onClick = { move(1) }) {
+            GlassIconButton(enabled = index < mine.lastIndex, onClick = { move(1) }) {
               Icon(painterResource(R.drawable.expand_more), contentDescription = "Move down")
             }
             Switch(

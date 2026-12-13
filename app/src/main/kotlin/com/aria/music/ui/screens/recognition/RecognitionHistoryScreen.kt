@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.recognition
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -171,7 +173,7 @@ fun RecognitionHistoryScreen(navController: NavController) {
         },
         actions = {
           if (historyItems.isNotEmpty()) {
-            IconButton(onClick = { showClearDialog = true }) {
+            GlassIconButton(onClick = { showClearDialog = true }) {
               Icon(
                 painter = painterResource(R.drawable.clear_all),
                 contentDescription = stringResource(R.string.clear_recognition_history),

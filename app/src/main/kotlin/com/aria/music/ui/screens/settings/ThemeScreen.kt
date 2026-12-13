@@ -6,6 +6,8 @@
 
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -108,7 +110,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
       TopAppBar(
         title = { Text(stringResource(R.string.theme_colors), fontWeight = FontWeight.Bold) },
         navigationIcon = {
-          IconButton(onClick = { navController.navigateUp() }) {
+          GlassIconButton(onClick = { navController.navigateUp() }) {
             Icon(
               painterResource(R.drawable.arrow_back),
               contentDescription = stringResource(R.string.cd_back),

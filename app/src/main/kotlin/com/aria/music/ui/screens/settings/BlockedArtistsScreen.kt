@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -44,7 +46,7 @@ fun BlockedArtistsScreen(navController: NavController) {
       TopAppBar(
         title = { Text("Blocked Artists") },
         navigationIcon = {
-          IconButton(onClick = navController::navigateUp) {
+          GlassIconButton(onClick = navController::navigateUp) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
           }
         },

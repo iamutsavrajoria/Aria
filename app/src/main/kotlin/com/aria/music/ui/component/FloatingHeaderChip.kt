@@ -197,3 +197,38 @@ fun glassSecondaryButtonColors(): androidx.compose.material3.ButtonColors =
 @Composable
 fun glassSecondaryContentColor(): Color =
   if (useGlassSurfaces()) floatingChipContentColor() else MaterialTheme.colorScheme.onSurfaceVariant
+
+/**
+ * IconButton for headers and settings: a frosted glass circle with themed icon colour when glass
+ * is on, a plain IconButton otherwise.
+ */
+@Composable
+fun GlassIconButton(
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  enabled: Boolean = true,
+  colors: androidx.compose.material3.IconButtonColors =
+    androidx.compose.material3.IconButtonDefaults.iconButtonColors(),
+  content: @Composable () -> Unit,
+) {
+  if (useGlassSurfaces()) {
+    androidx.compose.material3.IconButton(
+      onClick = onClick,
+      modifier = modifier.glassCard(CircleShape),
+      enabled = enabled,
+      colors =
+        androidx.compose.material3.IconButtonDefaults.iconButtonColors(
+          contentColor = floatingChipContentColor(),
+        ),
+      content = content,
+    )
+  } else {
+    androidx.compose.material3.IconButton(
+      onClick = onClick,
+      modifier = modifier,
+      enabled = enabled,
+      colors = colors,
+      content = content,
+    )
+  }
+}

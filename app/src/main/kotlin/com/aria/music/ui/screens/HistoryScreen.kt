@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -444,7 +446,7 @@ fun HistoryScreen(
     },
     navigationIcon = {
       if (inSelectMode) {
-        IconButton(onClick = onExitSelectionMode) {
+        GlassIconButton(onClick = onExitSelectionMode) {
           Icon(
             painter = painterResource(R.drawable.close),
             contentDescription = null,
@@ -483,7 +485,7 @@ fun HistoryScreen(
             }
           },
         )
-        IconButton(
+        GlassIconButton(
           enabled = selection.isNotEmpty(),
           onClick = {
             menuState.show {
@@ -502,7 +504,7 @@ fun HistoryScreen(
           Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
         }
       } else if (!isSearching) {
-        IconButton(onClick = { isSearching = true }) {
+        GlassIconButton(onClick = { isSearching = true }) {
           Icon(painter = painterResource(R.drawable.search), contentDescription = null)
         }
       }

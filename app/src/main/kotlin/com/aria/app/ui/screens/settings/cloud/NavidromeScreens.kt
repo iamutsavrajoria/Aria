@@ -1,5 +1,7 @@
 package com.aria.app.ui.screens.settings.cloud
 
+import com.aria.music.ui.component.GlassIconButton
+
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -55,7 +57,7 @@ fun NavidromeLoginScreen(
       TopAppBar(
         title = { Text("Subsonic / Navidrome") },
         navigationIcon = {
-          IconButton(onClick = navController::navigateUp) {
+          GlassIconButton(onClick = navController::navigateUp) {
             Icon(painterResource(R.drawable.arrow_back), contentDescription = "Back")
           }
         },
@@ -286,7 +288,7 @@ fun NavidromeDashboardScreen(
       TopAppBar(
         title = { Text("Subsonic / Navidrome") },
         navigationIcon = {
-          IconButton(onClick = navController::navigateUp) {
+          GlassIconButton(onClick = navController::navigateUp) {
             Icon(painterResource(R.drawable.arrow_back), contentDescription = "Back")
           }
         },

@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -515,7 +517,7 @@ fun AiSettings(
               description = { Text(aiProvider) },
               onClick = { showProviderDialog = true },
               trailingContent = {
-                IconButton(onClick = { showProviderHelpDialog = true }) {
+                GlassIconButton(onClick = { showProviderHelpDialog = true }) {
                   Icon(
                     painterResource(R.drawable.info),
                     contentDescription = stringResource(R.string.ai_provider_help),
@@ -564,7 +566,7 @@ fun AiSettings(
                 trailingContent =
                   if (deeplApiKey.isNotEmpty()) {
                     {
-                      IconButton(
+                      GlassIconButton(
                         onClick = {
                           deeplApiKey = ""
                           LyricsTranslationHelper.cancelTranslation()
@@ -615,7 +617,7 @@ fun AiSettings(
                 trailingContent =
                   if (openRouterApiKey.isNotEmpty()) {
                     {
-                      IconButton(
+                      GlassIconButton(
                         onClick = {
                           openRouterApiKey = ""
                           LyricsTranslationHelper.cancelTranslation()
@@ -832,7 +834,7 @@ fun AiSettings(
   TopAppBar(
     title = { Text(stringResource(R.string.ai_lyrics_translation)) },
     navigationIcon = {
-      IconButton(onClick = { navController.navigateUp() }) {
+      GlassIconButton(onClick = { navController.navigateUp() }) {
         Icon(painterResource(R.drawable.arrow_back), contentDescription = null)
       }
     },

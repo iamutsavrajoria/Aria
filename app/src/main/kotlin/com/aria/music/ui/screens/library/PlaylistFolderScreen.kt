@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.library
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -199,16 +201,16 @@ fun PlaylistFolderScreen(
       )
     },
     navigationIcon = {
-      IconButton(onClick = { if (selectionMode) exitSelection() else navController.navigateUp() }) {
+      GlassIconButton(onClick = { if (selectionMode) exitSelection() else navController.navigateUp() }) {
         Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = "Back")
       }
     },
     actions = {
-      IconButton(onClick = { showRenameDialog = true }) {
+      GlassIconButton(onClick = { showRenameDialog = true }) {
         Icon(painter = painterResource(R.drawable.edit), contentDescription = "Rename folder")
       }
       if (playlists.isNotEmpty()) {
-        IconButton(onClick = { if (selectionMode) exitSelection() else selectionMode = true }) {
+        GlassIconButton(onClick = { if (selectionMode) exitSelection() else selectionMode = true }) {
           Icon(
             painter =
               painterResource(if (selectionMode) R.drawable.close else R.drawable.select_all),

@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.playlist
 
+import com.aria.music.ui.component.GlassIconButton
+
 import com.aria.music.ui.component.glassIfOn
 import com.aria.music.ui.component.glassPrimaryButtonColors
 import com.aria.music.ui.component.glassSecondaryButtonColors
@@ -551,7 +553,7 @@ fun AutoPlaylistScreen(
               }
             },
           )
-          IconButton(
+          GlassIconButton(
             enabled = selection.isNotEmpty(),
             onClick = {
               menuState.show {
@@ -566,7 +568,7 @@ fun AutoPlaylistScreen(
             Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
           }
         } else if (!isSearching) {
-          IconButton(onClick = { isSearching = true }) {
+          GlassIconButton(onClick = { isSearching = true }) {
             Icon(painter = painterResource(R.drawable.search), contentDescription = null)
           }
         }

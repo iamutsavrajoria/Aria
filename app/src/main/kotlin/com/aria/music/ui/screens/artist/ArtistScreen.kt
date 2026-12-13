@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.artist
 
+import com.aria.music.ui.component.GlassIconButton
+
 import com.aria.music.ui.component.glassIfOn
 import com.aria.music.ui.component.glassPrimaryButtonColors
 import com.aria.music.ui.component.glassPrimaryContentColor
@@ -1132,7 +1134,7 @@ fun ArtistScreen(
       }
     },
     actions = {
-      IconButton(
+      GlassIconButton(
         modifier =
           Modifier.background(
             androidx.compose.material3.MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),

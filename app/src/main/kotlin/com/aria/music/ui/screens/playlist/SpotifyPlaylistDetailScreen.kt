@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.playlist
 
+import com.aria.music.ui.component.GlassIconButton
+
 import com.aria.music.ui.component.glassIfOn
 import com.aria.music.ui.component.glassPrimaryButtonColors
 import com.aria.music.ui.component.glassSecondaryButtonColors
@@ -478,7 +480,7 @@ fun SpotifyPlaylistDetailScreen(
         }
       },
       navigationIcon = {
-        IconButton(
+        GlassIconButton(
           onClick = {
             if (isSearching) {
               isSearching = false
@@ -502,7 +504,7 @@ fun SpotifyPlaylistDetailScreen(
       actions = {
         if (isSearching) {
           if (query.text.isNotEmpty()) {
-            IconButton(onClick = { query = TextFieldValue() }) {
+            GlassIconButton(onClick = { query = TextFieldValue() }) {
               Icon(
                 painter = painterResource(R.drawable.close),
                 contentDescription = "Clear search",
@@ -510,7 +512,7 @@ fun SpotifyPlaylistDetailScreen(
             }
           }
         } else {
-          IconButton(
+          GlassIconButton(
             onClick = { isSearching = true },
             modifier =
               Modifier.background(
@@ -524,7 +526,7 @@ fun SpotifyPlaylistDetailScreen(
             )
           }
           Spacer(Modifier.width(6.dp))
-          IconButton(
+          GlassIconButton(
             onClick = {
               spinRequested = true
               coroutineScope.launch {

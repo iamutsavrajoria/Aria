@@ -2,6 +2,8 @@
 
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.GlassIconButton
+
 import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -96,7 +98,7 @@ fun AppIconSettingsScreen(
       TopAppBar(
         title = { Text("App Icon", fontWeight = FontWeight.Bold) },
         navigationIcon = {
-          IconButton(onClick = { navController.navigateUp() }) {
+          GlassIconButton(onClick = { navController.navigateUp() }) {
             Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = "Back")
           }
         },

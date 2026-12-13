@@ -2,6 +2,8 @@
 
 package com.aria.music.ui.screens.generate
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,7 +75,7 @@ fun GenerateScreen(
           )
         },
         navigationIcon = {
-          IconButton(onClick = { navController.navigateUp() }) {
+          GlassIconButton(onClick = { navController.navigateUp() }) {
             Icon(
               painter = painterResource(R.drawable.arrow_back),
               contentDescription = "Back",

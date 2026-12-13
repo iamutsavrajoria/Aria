@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -140,7 +142,7 @@ fun UptimeScreen(
       TopAppBar(
         title = { Text(stringResource(R.string.service_uptime)) },
         navigationIcon = {
-          IconButton(onClick = navController::navigateUp) {
+          GlassIconButton(onClick = navController::navigateUp) {
             Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = null)
           }
         },

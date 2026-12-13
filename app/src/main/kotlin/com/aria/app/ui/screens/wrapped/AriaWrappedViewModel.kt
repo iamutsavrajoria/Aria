@@ -72,14 +72,14 @@ constructor(
     )
 
   /**
-   * Monthly Wrapped can be made on days 1-5 of the next month, yearly Wrapped during January.
+   * Monthly Wrapped can be made on days 1-5 of the next month, yearly Wrapped during December.
    * One that was already made stays viewable after its window closes.
    */
   private fun decide() {
     val today = LocalDate.now()
     val list = mutableListOf<WrappedPeriod>()
     if (today.dayOfMonth <= 5) list += monthPeriod(YearMonth.from(today).minusMonths(1), true)
-    if (today.monthValue == 1) list += yearPeriod(today.year - 1, true)
+    if (today.monthValue == 12) list += yearPeriod(today.year, true)
     val made = prefs.getStringSet("made", emptySet()).orEmpty()
     made.forEach { k ->
       if (list.none { it.key == k }) {
@@ -96,7 +96,7 @@ constructor(
         _uiState.value =
           WrappedUiState.Closed(
             monthlyOpens = today.withDayOfMonth(1).plusMonths(1).format(fmt),
-            yearlyOpens = LocalDate.of(today.year + 1, 1, 1).format(fmt),
+            yearlyOpens = LocalDate.of(today.year, 12, 1).let { if (today.isBefore(it)) it else it.plusYears(1) }.format(fmt),
           )
       }
       sorted.size == 1 -> loadPeriod(sorted.first())

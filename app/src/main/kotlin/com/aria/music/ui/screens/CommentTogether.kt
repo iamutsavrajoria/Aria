@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens
 
+import com.aria.music.ui.component.GlassIconButton
+
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -84,7 +86,7 @@ fun CommentTogetherScreen(navController: NavController) {
           }
         },
         navigationIcon = {
-          IconButton(onClick = { navController.navigateUp() }) {
+          GlassIconButton(onClick = { navController.navigateUp() }) {
             Icon(painterResource(R.drawable.arrow_back), contentDescription = null)
           }
         },

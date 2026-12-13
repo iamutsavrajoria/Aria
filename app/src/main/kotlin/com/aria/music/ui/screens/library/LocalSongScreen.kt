@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.library
 
+import com.aria.music.ui.component.GlassIconButton
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -358,7 +360,7 @@ fun LocalSongScreen(
               Text(pluralStringResource(R.plurals.n_selected, selection.size, selection.size))
             },
             navigationIcon = {
-              IconButton(onClick = onExitSelectionMode) {
+              GlassIconButton(onClick = onExitSelectionMode) {
                 Icon(
                   painter = painterResource(R.drawable.close),
                   contentDescription = null,
@@ -377,7 +379,7 @@ fun LocalSongScreen(
                   }
                 },
               )
-              IconButton(
+              GlassIconButton(
                 enabled = selection.isNotEmpty(),
                 onClick = {
                   menuState.show {
@@ -455,7 +457,7 @@ fun LocalSongScreen(
               )
             },
             navigationIcon = {
-              IconButton(onClick = onBack) {
+              GlassIconButton(onClick = onBack) {
                 Icon(
                   painter = painterResource(R.drawable.arrow_back),
                   contentDescription = null,
@@ -463,13 +465,13 @@ fun LocalSongScreen(
               }
             },
             actions = {
-              IconButton(onClick = { isSearchActive = true }) {
+              GlassIconButton(onClick = { isSearchActive = true }) {
                 Icon(
                   painter = painterResource(R.drawable.search),
                   contentDescription = stringResource(R.string.search),
                 )
               }
-              IconButton(onClick = { showScanSheet = true }) {
+              GlassIconButton(onClick = { showScanSheet = true }) {
                 Icon(
                   painter = painterResource(R.drawable.settings),
                   contentDescription = stringResource(R.string.settings),
@@ -710,7 +712,7 @@ fun LocalSongScreen(
             Text(pluralStringResource(R.plurals.n_selected, selection.size, selection.size))
           },
           navigationIcon = {
-            IconButton(onClick = onExitSelectionMode) {
+            GlassIconButton(onClick = onExitSelectionMode) {
               Icon(
                 painter = painterResource(R.drawable.close),
                 contentDescription = null,
@@ -729,7 +731,7 @@ fun LocalSongScreen(
                 }
               },
             )
-            IconButton(
+            GlassIconButton(
               enabled = selection.isNotEmpty(),
               onClick = {
                 menuState.show {

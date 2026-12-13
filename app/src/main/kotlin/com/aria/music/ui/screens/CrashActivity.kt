@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens
 
+import com.aria.music.ui.component.GlassIconButton
+
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -128,13 +130,13 @@ fun CrashScreen(crashLog: String, onClose: () -> Unit, onShare: () -> Unit, onCo
           )
         },
         actions = {
-          IconButton(onClick = onCopy) {
+          GlassIconButton(onClick = onCopy) {
             Icon(
               painter = painterResource(R.drawable.content_copy),
               contentDescription = stringResource(R.string.copy_logs),
             )
           }
-          IconButton(onClick = onClose) {
+          GlassIconButton(onClick = onClose) {
             Icon(
               painter = painterResource(R.drawable.close),
               contentDescription = stringResource(R.string.crash_close),

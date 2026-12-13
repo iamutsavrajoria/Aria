@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -203,7 +205,7 @@ fun AccountSettingsScreen(
                 },
                 trailingContent = {
                   if (account.cookie != innerTubeCookie) {
-                    IconButton(
+                    GlassIconButton(
                       onClick = {
                         val mutableAccounts = savedAccounts.toMutableList()
                         mutableAccounts.remove(account)

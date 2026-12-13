@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,7 +61,7 @@ fun DislikedSongsScreen(navController: NavController) {
       TopAppBar(
         title = { Text("Disliked Songs", fontWeight = FontWeight.Bold) },
         navigationIcon = {
-          IconButton(onClick = navController::navigateUp) {
+          GlassIconButton(onClick = navController::navigateUp) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
           }
         },

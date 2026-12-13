@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.GlassIconButton
+
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -118,7 +120,7 @@ fun SettingsScreen(
       },
       trailingIcon = {
         if (searchQuery.isNotEmpty()) {
-          IconButton(onClick = { searchQuery = "" }) {
+          GlassIconButton(onClick = { searchQuery = "" }) {
             Icon(imageVector = Icons.Rounded.Clear, contentDescription = "Clear")
           }
         }

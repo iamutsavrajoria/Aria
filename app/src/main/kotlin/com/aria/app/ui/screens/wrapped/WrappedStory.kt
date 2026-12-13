@@ -16,6 +16,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -121,7 +123,7 @@ fun WrappedScreen(
         lines =
           listOf(
             "Monthly Wrapped opens on ${state.monthlyOpens} and stays open for 5 days.",
-            "Yearly Wrapped opens on ${state.yearlyOpens} and stays open for the whole of January.",
+            "Yearly Wrapped opens on ${state.yearlyOpens} and stays open for the whole of December.",
             "Ones you already made stay here to view and share.",
           ),
         onBack = { navController.navigateUp() },
@@ -203,6 +205,7 @@ fun WrappedScreen(
             )
           },
       ) {
+        DriftingGlow(look.accent)
         Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 22.dp)) {
           Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -243,8 +246,8 @@ fun WrappedScreen(
             AnimatedContent(
               targetState = slide,
               transitionSpec = {
-                (fadeIn(tween(350)) + slideInHorizontally(tween(350)) { it / 8 }) togetherWith
-                  (fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { -it / 8 })
+                (fadeIn(tween(450)) + androidx.compose.animation.scaleIn(tween(450), initialScale = 0.94f)) togetherWith
+                  (fadeOut(tween(220)) + androidx.compose.animation.scaleOut(tween(220), targetScale = 1.04f))
               },
               label = "story",
             ) { i ->
@@ -335,12 +338,14 @@ private fun SpinningDisc(accent: Color, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StoryCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun StoryCard(modifier: Modifier = Modifier, delayMs: Int = 350, content: @Composable () -> Unit) {
   Column(
     modifier =
       modifier
+        .reveal(delayMs)
         .clip(RoundedCornerShape(26.dp))
-        .background(Color.Black.copy(alpha = 0.34f))
+        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Black.copy(alpha = 0.34f))))
+        .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
         .padding(horizontal = 20.dp, vertical = 16.dp),
   ) {
     content()
@@ -373,6 +378,7 @@ private fun StorySlide(index: Int, data: WrappedData, look: StoryLook) {
           fontWeight = FontWeight.Black,
           color = Color.White,
           lineHeight = 84.sp,
+          modifier = Modifier.reveal(0),
         )
         Text(
           "in music",
@@ -383,7 +389,7 @@ private fun StorySlide(index: Int, data: WrappedData, look: StoryLook) {
         Spacer(Modifier.weight(1f))
         StoryCard(Modifier.fillMaxWidth()) {
           CardLabel("You listened for")
-          Text("%,d".format(minutes), fontSize = 44.sp, fontWeight = FontWeight.Black, color = Color.White)
+          Text("%,d".format(rememberCountUp(minutes)), fontSize = 44.sp, fontWeight = FontWeight.Black, color = Color.White)
           Text("minutes", color = Color.White.copy(alpha = 0.8f))
         }
         Spacer(Modifier.height(12.dp))
@@ -415,13 +421,13 @@ private fun StorySlide(index: Int, data: WrappedData, look: StoryLook) {
       1 -> {
         Spacer(Modifier.weight(1f))
         CardLabel("Time with Aria")
-        Text("%,d".format(minutes), fontSize = 84.sp, fontWeight = FontWeight.Black, color = Color.White, lineHeight = 88.sp)
-        Text("minutes of music", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+        Text("%,d".format(rememberCountUp(minutes)), fontSize = 84.sp, fontWeight = FontWeight.Black, color = Color.White, lineHeight = 88.sp)
+        Text("minutes of music", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.reveal(0))
         Spacer(Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
           StoryCard(Modifier.weight(1f)) {
             CardLabel("Hours")
-            Text("%,d".format(minutes / 60), fontSize = 32.sp, fontWeight = FontWeight.Black, color = Color.White)
+            Text("%,d".format(rememberCountUp(minutes / 60)), fontSize = 32.sp, fontWeight = FontWeight.Black, color = Color.White)
           }
           StoryCard(Modifier.weight(1f)) {
             CardLabel("Full days")
@@ -431,12 +437,12 @@ private fun StorySlide(index: Int, data: WrappedData, look: StoryLook) {
       }
       2 -> {
         Spacer(Modifier.weight(1f))
-        Text("Your top songs", fontSize = 40.sp, fontWeight = FontWeight.Black, color = Color.White)
+        Text("Your top songs", fontSize = 40.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.reveal(0))
         Spacer(Modifier.height(14.dp))
         StoryCard(Modifier.fillMaxWidth()) {
           data.top5Songs.take(5).forEachIndexed { i, song ->
             val plays = data.top5SongsStats.getOrNull(i)?.songCountListened
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.reveal(250 + i * 140).padding(vertical = 6.dp)) {
               Text("${i + 1}", fontSize = 22.sp, fontWeight = FontWeight.Black, color = look.accent, modifier = Modifier.width(30.dp))
               AsyncImage(
                 model = song.thumbnailUrl,
@@ -463,11 +469,11 @@ private fun StorySlide(index: Int, data: WrappedData, look: StoryLook) {
       }
       3 -> {
         Spacer(Modifier.weight(1f))
-        Text("Your top artists", fontSize = 40.sp, fontWeight = FontWeight.Black, color = Color.White)
+        Text("Your top artists", fontSize = 40.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.reveal(0))
         Spacer(Modifier.height(14.dp))
         StoryCard(Modifier.fillMaxWidth()) {
           data.top5Artists.take(5).forEachIndexed { i, artist ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.reveal(250 + i * 140).padding(vertical = 6.dp)) {
               Text("${i + 1}", fontSize = 22.sp, fontWeight = FontWeight.Black, color = look.accent, modifier = Modifier.width(30.dp))
               AsyncImage(
                 model = artist.thumbnailUrl,
@@ -485,21 +491,21 @@ private fun StorySlide(index: Int, data: WrappedData, look: StoryLook) {
       }
       4 -> {
         Spacer(Modifier.weight(1f))
-        Text("You explored", fontSize = 40.sp, fontWeight = FontWeight.Black, color = Color.White)
+        Text("You explored", fontSize = 40.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.reveal(0))
         Spacer(Modifier.weight(1f))
         StoryCard(Modifier.fillMaxWidth()) {
           CardLabel("Different songs")
-          Text("%,d".format(data.uniqueSongsCount), fontSize = 44.sp, fontWeight = FontWeight.Black, color = Color.White)
+          Text("%,d".format(rememberCountUp(data.uniqueSongsCount)), fontSize = 44.sp, fontWeight = FontWeight.Black, color = Color.White)
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
           StoryCard(Modifier.weight(1f)) {
             CardLabel("Artists")
-            Text("%,d".format(data.uniqueArtistsCount), fontSize = 32.sp, fontWeight = FontWeight.Black, color = Color.White)
+            Text("%,d".format(rememberCountUp(data.uniqueArtistsCount)), fontSize = 32.sp, fontWeight = FontWeight.Black, color = Color.White)
           }
           StoryCard(Modifier.weight(1f)) {
             CardLabel("Albums")
-            Text("%,d".format(data.uniqueAlbumsCount), fontSize = 32.sp, fontWeight = FontWeight.Black, color = Color.White)
+            Text("%,d".format(rememberCountUp(data.uniqueAlbumsCount)), fontSize = 32.sp, fontWeight = FontWeight.Black, color = Color.White)
           }
         }
       }
@@ -537,9 +543,9 @@ private fun RecapSlide(data: WrappedData, look: StoryLook) {
       Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         listOf(
           "%,d".format(data.totalMinutes) to "minutes",
-          "%,d".format(data.uniqueSongsCount) to "songs",
-          "%,d".format(data.uniqueArtistsCount) to "artists",
-          "%,d".format(data.uniqueAlbumsCount) to "albums",
+          "%,d".format(rememberCountUp(data.uniqueSongsCount)) to "songs",
+          "%,d".format(rememberCountUp(data.uniqueArtistsCount)) to "artists",
+          "%,d".format(rememberCountUp(data.uniqueAlbumsCount)) to "albums",
         ).forEach { (v, l) ->
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(v, fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White, maxLines = 1)
@@ -713,5 +719,55 @@ private suspend fun shareRecapImage(context: android.content.Context, data: Wrap
     )
   } finally {
     content.removeView(view)
+  }
+}
+
+/** Fades and lifts a block into place once, [delayMs] after its slide appears. */
+@Composable
+private fun Modifier.reveal(delayMs: Int): Modifier {
+  val a = remember { androidx.compose.animation.core.Animatable(0f) }
+  LaunchedEffect(Unit) {
+    delay(delayMs.toLong())
+    a.animateTo(1f, tween(600, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+  }
+  return this.graphicsLayer {
+    alpha = a.value
+    translationY = (1f - a.value) * 40.dp.toPx()
+  }
+}
+
+/** Counts a number up from zero when its slide appears. */
+@Composable
+private fun rememberCountUp(target: Int): Int {
+  val a = remember { androidx.compose.animation.core.Animatable(0f) }
+  LaunchedEffect(target) {
+    a.animateTo(target.toFloat(), tween(1400, delayMillis = 200, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+  }
+  return a.value.toInt()
+}
+
+/** Soft coloured light that drifts slowly behind every slide. */
+@Composable
+private fun DriftingGlow(accent: Color) {
+  val t =
+    rememberInfiniteTransition(label = "glow")
+      .animateFloat(
+        0f,
+        1f,
+        infiniteRepeatable(tween(14000, easing = LinearEasing), RepeatMode.Reverse),
+        label = "drift",
+      )
+  Canvas(Modifier.fillMaxSize()) {
+    val w = size.width
+    val h = size.height
+    fun orb(cx: Float, cy: Float, r: Float, a: Float) =
+      drawCircle(
+        Brush.radialGradient(listOf(accent.copy(alpha = a), Color.Transparent), center = Offset(cx, cy), radius = r),
+        radius = r,
+        center = Offset(cx, cy),
+      )
+    orb(w * (0.15f + 0.30f * t.value), h * 0.22f, w * 0.7f, 0.28f)
+    orb(w * (0.95f - 0.35f * t.value), h * 0.62f, w * 0.8f, 0.2f)
+    orb(w * 0.5f, h * (0.95f - 0.2f * t.value), w * 0.6f, 0.16f)
   }
 }

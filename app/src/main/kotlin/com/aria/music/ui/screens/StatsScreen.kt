@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -430,13 +432,13 @@ fun StatsScreen(
         }
       },
       actions = {
-        IconButton(onClick = { navController.navigate("wrapped") }) {
+        GlassIconButton(onClick = { navController.navigate("wrapped") }) {
           Icon(
             painter = painterResource(R.drawable.star),
             contentDescription = "Aria Wrapped",
           )
         }
-        IconButton(onClick = { showHistorySheet = true }) {
+        GlassIconButton(onClick = { showHistorySheet = true }) {
           Icon(
             painter = painterResource(R.drawable.history),
             contentDescription = null,

@@ -2,6 +2,8 @@
 
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -362,7 +364,7 @@ fun DiscordSettings(
         actions = {
           var threeDotMenuExpanded by remember { mutableStateOf(false) }
 
-          IconButton(onClick = { threeDotMenuExpanded = true }) {
+          GlassIconButton(onClick = { threeDotMenuExpanded = true }) {
             Icon(
               painter = painterResource(R.drawable.more_vert),
               contentDescription = null,

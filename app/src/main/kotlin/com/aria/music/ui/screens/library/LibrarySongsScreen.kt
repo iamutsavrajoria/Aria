@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.library
 
+import com.aria.music.ui.component.GlassIconButton
+
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -309,7 +311,7 @@ fun LibrarySongsScreen(
             Text(pluralStringResource(R.plurals.n_selected, selection.size, selection.size))
           },
           navigationIcon = {
-            IconButton(onClick = onExitSelectionMode) {
+            GlassIconButton(onClick = onExitSelectionMode) {
               Icon(painter = painterResource(R.drawable.close), contentDescription = null)
             }
           },
@@ -325,7 +327,7 @@ fun LibrarySongsScreen(
                 }
               },
             )
-            IconButton(
+            GlassIconButton(
               enabled = selection.isNotEmpty(),
               onClick = {
                 menuState.show {

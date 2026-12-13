@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.playlist
 
+import com.aria.music.ui.component.GlassIconButton
+
 import com.aria.music.ui.component.glassIfOn
 import com.aria.music.ui.component.glassTextColors
 import com.aria.music.ui.component.glassPrimaryButtonColors
@@ -747,7 +749,7 @@ fun LocalPlaylistScreen(
       },
       navigationIcon = {
         if (inSelectMode) {
-          IconButton(onClick = onExitSelectionMode) {
+          GlassIconButton(onClick = onExitSelectionMode) {
             Icon(
               painter = painterResource(R.drawable.close),
               contentDescription = null,
@@ -786,7 +788,7 @@ fun LocalPlaylistScreen(
               }
             },
           )
-          IconButton(
+          GlassIconButton(
             enabled = selection.isNotEmpty(),
             onClick = {
               menuState.show {
@@ -810,7 +812,7 @@ fun LocalPlaylistScreen(
               playlist?.playlist?.id == "SPOTIFY_LIKED_SONGS"
           ) {
             var isSyncing by rememberSaveable { mutableStateOf(false) }
-            IconButton(
+            GlassIconButton(
               onClick = {
                 isSyncing = true
                 coroutineScope.launch {
@@ -852,7 +854,7 @@ fun LocalPlaylistScreen(
               }
             }
           }
-          IconButton(
+          GlassIconButton(
             onClick = { isSearching = true },
             modifier =
               Modifier.background(

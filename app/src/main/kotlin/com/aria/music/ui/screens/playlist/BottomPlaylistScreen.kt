@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.playlist
 
+import com.aria.music.ui.component.GlassIconButton
+
 import com.aria.music.ui.component.glassIfOn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -464,7 +466,7 @@ fun BottomPlaylistScreen(
               }
             },
           )
-          IconButton(
+          GlassIconButton(
             enabled = selection.isNotEmpty(),
             onClick = {
               menuState.show {
@@ -479,7 +481,7 @@ fun BottomPlaylistScreen(
             Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
           }
         } else if (!isSearching) {
-          IconButton(onClick = { isSearching = true }) {
+          GlassIconButton(onClick = { isSearching = true }) {
             Icon(painter = painterResource(R.drawable.search), contentDescription = null)
           }
         }

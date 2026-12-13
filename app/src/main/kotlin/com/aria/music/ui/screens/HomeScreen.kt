@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -56,7 +57,7 @@ import com.aria.music.viewmodels.SpotifyHomeRow
 import com.aria.music.ui.component.glassCard
 import com.aria.music.viewmodels.SpotifyHomeViewModel
 
-/** The Wrapped window: monthly on days 1-5, yearly through January; hidden once it has been made. */
+/** The Wrapped window: monthly on days 1-5, yearly through December; hidden once it has been made. */
 @Composable
 private fun WrappedWindowCard(navController: NavController, modifier: Modifier = Modifier) {
   val context = androidx.compose.ui.platform.LocalContext.current
@@ -69,17 +70,17 @@ private fun WrappedWindowCard(navController: NavController, modifier: Modifier =
         .orEmpty()
     }
   val locale = java.util.Locale.ENGLISH
-  val yearly = today.monthValue == 1 && "Y-${today.year - 1}" !in made
+  val yearly = today.monthValue == 12 && "Y-${today.year}" !in made
   val prevMonth = java.time.YearMonth.from(today).minusMonths(1)
   val monthly = today.dayOfMonth <= 5 && "M-$prevMonth" !in made
   if (!yearly && !monthly) return
   val eyebrow = if (yearly) "ARIA WRAPPED" else "MONTHLY WRAPPED"
   val headline =
-    if (yearly) "Your ${today.year - 1} is ready"
+    if (yearly) "Your ${today.year} is ready"
     else
       "${prevMonth.month.getDisplayName(java.time.format.TextStyle.FULL, locale)} ${prevMonth.year}"
   val sub =
-    if (yearly) "Make it any time until 31 January. After that it stays on Stats to view and share."
+    if (yearly) "Make it any time until 31 December. After that it stays on Stats to view and share."
     else
       "Open until 5 ${today.month.getDisplayName(java.time.format.TextStyle.FULL, locale)}. After that it stays on Stats."
   Row(
@@ -186,6 +187,9 @@ fun HomeScreen(
     if (names.isNotEmpty() && spotifyRowsState.isNotEmpty()) spotifyViewModel.searchPlaylists(names)
   }
   // Customise Home: which rows show and in what order. The Disc Carousel is row "disc".
+  val spotifyLoggedIn by spotifyViewModel.isLoggedIn.collectAsState()
+  val (connectHidden, setConnectHidden) =
+    com.aria.music.utils.rememberPreference(com.aria.music.constants.SpotifyConnectHiddenKey, false)
   val layout = remember(homeLayoutRaw) { HomeLayout.parse(homeLayoutRaw) }
   val enabled = remember(layout) { layout.filter { it.enabled }.map { it.id }.toSet() }
   val order = remember(layout) { layout.mapIndexed { i, e -> e.id to i }.toMap() }
@@ -264,6 +268,15 @@ fun HomeScreen(
             }
           }
         } else {
+          if (id == "mfy_spotify" && spotifyLoggedIn == false && !connectHidden) {
+            item(key = "spotify_connect") {
+              SpotifyConnectCard(
+                onConnect = { navController.navigate("settings/spotify_login") },
+                onNotNow = { setConnectHidden(true) },
+                modifier = Modifier.animateItem(),
+              )
+            }
+          }
           val row = rows.firstOrNull { it.id == id } ?: return@forEach
           if (row.entries.isEmpty()) return@forEach
           item(key = "${id}_title") {
@@ -284,6 +297,53 @@ fun HomeScreen(
         }
       }
       item(key = "home_end") { Spacer(Modifier.height(16.dp)) }
+    }
+  }
+}
+
+/** Shown in place of the Spotify rows until Spotify is connected. "Not now" hides it until Customise Home is opened. */
+@Composable
+private fun SpotifyConnectCard(onConnect: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier) {
+  val shape = RoundedCornerShape(22.dp)
+  androidx.compose.foundation.layout.Column(
+    modifier =
+      modifier
+        .padding(horizontal = 16.dp, vertical = 12.dp)
+        .fillMaxWidth()
+        .glassCard(shape)
+        .padding(18.dp),
+  ) {
+    androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+      androidx.compose.foundation.layout.Box(
+        modifier =
+          Modifier.size(48.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(androidx.compose.ui.graphics.Color(0xFF1DB954)),
+      )
+      Spacer(Modifier.width(14.dp))
+      androidx.compose.foundation.layout.Column {
+        Text("Add Spotify to Home", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        Text(
+          "Jump back in, Daily Mixes, your playlists and new releases",
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+    Spacer(Modifier.height(16.dp))
+    androidx.compose.material3.Button(
+      onClick = onConnect,
+      modifier = Modifier.fillMaxWidth().height(48.dp),
+      colors =
+        androidx.compose.material3.ButtonDefaults.buttonColors(
+          containerColor = androidx.compose.ui.graphics.Color(0xFF1DB954),
+          contentColor = androidx.compose.ui.graphics.Color(0xFF06210F),
+        ),
+    ) {
+      Text("Connect Spotify", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+    }
+    androidx.compose.material3.TextButton(onClick = onNotNow, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+      Text("Not now", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
   }
 }

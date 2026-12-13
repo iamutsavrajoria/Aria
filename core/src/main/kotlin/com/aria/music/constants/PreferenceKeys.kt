@@ -907,3 +907,5 @@ val GenreSourceKey = stringPreferencesKey("genreSource")
 
 /** Podcasts-tab rows switched off from their 3-dot menu, as a comma-separated list of row ids. */
 val PodcastRowsOffKey = stringPreferencesKey("podcastRowsOff")
+
+val SpotifyConnectHiddenKey = booleanPreferencesKey("spotifyConnectHidden")

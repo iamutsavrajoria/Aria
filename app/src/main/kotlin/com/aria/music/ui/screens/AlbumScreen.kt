@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens
 
+import com.aria.music.ui.component.GlassIconButton
+
 import com.aria.music.ui.component.glassIfOn
 import com.aria.music.ui.component.glassPrimaryButtonColors
 import com.aria.music.ui.component.glassPrimaryContentColor
@@ -757,7 +759,7 @@ fun AlbumScreen(
     },
     navigationIcon = {
       if (inSelectMode) {
-        IconButton(onClick = onExitSelectionMode) {
+        GlassIconButton(onClick = onExitSelectionMode) {
           Icon(
             painter = painterResource(R.drawable.close),
             contentDescription = null,
@@ -790,7 +792,7 @@ fun AlbumScreen(
             }
           },
         )
-        IconButton(
+        GlassIconButton(
           enabled = selection.isNotEmpty(),
           onClick = {
             menuState.show {
@@ -819,7 +821,7 @@ fun AlbumScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
           ) {
-            IconButton(
+            GlassIconButton(
               onClick = {
                 val intent =
                   android.content.Intent(android.content.Intent.ACTION_SEND).apply {
@@ -840,7 +842,7 @@ fun AlbumScreen(
               )
             }
 
-            IconButton(
+            GlassIconButton(
               onClick = {
                 menuState.show {
                   AlbumMenu(
