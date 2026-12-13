@@ -1,5 +1,6 @@
 package com.aria.music.ui.screens.playlist
 
+import com.aria.music.ui.component.glassIfOn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -565,13 +566,9 @@ private fun BottomPlaylistHeader(
             )
           },
           shape = ButtonDefaults.shape,
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.surfaceVariant,
-              contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
+          colors = com.aria.music.ui.component.glassSecondaryButtonColors(),
           contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).glassIfOn(androidx.compose.foundation.shape.RoundedCornerShape(50)),
         ) {
           Row(
             horizontalArrangement = Arrangement.Center,
@@ -602,13 +599,9 @@ private fun BottomPlaylistHeader(
             )
           },
           shape = ButtonDefaults.shape,
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.primary,
-              contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
+          colors = com.aria.music.ui.component.glassPrimaryButtonColors(),
           contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).glassIfOn(androidx.compose.foundation.shape.RoundedCornerShape(50)),
         ) {
           Row(
             horizontalArrangement = Arrangement.Center,

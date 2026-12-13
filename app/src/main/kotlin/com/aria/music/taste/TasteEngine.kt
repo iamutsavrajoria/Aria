@@ -127,7 +127,7 @@ constructor(
   suspend fun buildProfile(externalArtistNames: List<String> = emptyList()): Profile =
     withContext(Dispatchers.IO) {
         val now = nowMs()
-      val events = database.events().first().filterNot { it.song.isPodcastEpisode() }.take(8000)
+      val events = database.events().first().filterNot { it.song.isPodcastEpisode() }.take(3000)
       val songScore = HashMap<String, Double>()
       val songs = HashMap<String, Song>()
       val plays = HashMap<String, Int>()

@@ -1,5 +1,6 @@
 package com.aria.music.ui.screens.playlist
 
+import com.aria.music.ui.component.glassIfOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -115,8 +116,8 @@ fun SpotifyAlbumScreen(
         )
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-          Button(onClick = { play(0, false) }, enabled = tracks.isNotEmpty()) { Text("Play") }
-          OutlinedButton(onClick = { play(0, true) }, enabled = tracks.isNotEmpty()) {
+          Button(onClick = { play(0, false) }, enabled = tracks.isNotEmpty(), colors = com.aria.music.ui.component.glassPrimaryButtonColors(), modifier = Modifier.glassIfOn(androidx.compose.foundation.shape.RoundedCornerShape(50))) { Text("Play") }
+          Button(onClick = { play(0, true) }, enabled = tracks.isNotEmpty(), colors = com.aria.music.ui.component.glassSecondaryButtonColors(), modifier = Modifier.glassIfOn(androidx.compose.foundation.shape.RoundedCornerShape(50))) {
             Text("Shuffle")
           }
         }

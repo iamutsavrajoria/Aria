@@ -259,8 +259,12 @@ constructor(
   }
 
   /** Re-picks seeds and rebuilds the suggestion rows. [force] ignores the 24-hour cache. */
+  private var tasteJob: kotlinx.coroutines.Job? = null
+
   fun loadTaste(force: Boolean = false) {
-    viewModelScope.launch(Dispatchers.IO) {
+    // A newer request replaces an older one still running, so Home never rebuilds twice in a row.
+    tasteJob?.cancel()
+    tasteJob = viewModelScope.launch(Dispatchers.IO) {
       tasteMutex.withLock {
         try {
           val profile = tasteEngine.buildProfile(externalArtists.value)
@@ -285,6 +289,8 @@ constructor(
               }
             }
           }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+          throw e
         } catch (e: Exception) {
           reportException(e)
         }
