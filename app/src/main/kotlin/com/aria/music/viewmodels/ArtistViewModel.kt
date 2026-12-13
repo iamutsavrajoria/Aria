@@ -151,7 +151,9 @@ constructor(
           // behind the song: the search went on through every song, so the video and the song it
           // plays were those of the last one found. A YouTube music video is not used: cropped to
           // the header it showed stretched, letterboxed frames, and it streamed a whole video.
-          topSongsSection?.items?.forEach { item ->
+          // Only the first few songs are tried, so a long run of misses does not keep the
+          // network busy while the page is being opened.
+          topSongsSection?.items?.take(4)?.forEach { item ->
             if (_artistVideoUrl.value != null) return@forEach
             if (item is com.music.innertube.models.SongItem) {
               val canvasUrl =

@@ -549,25 +549,32 @@ constructor(
         .flatMap { sec -> sec.items.filterIsInstance<PlaylistItem>().map { sec.title to it } }
     val shelfTop = shelfShows.filter { (t, _) -> isTop(t) }.map { it.second }.ifEmpty { shelfShows.map { it.second } }
 
-    // Charts: YouTube's shelves, topped up by searching, plus Spotify's top podcasts.
-    val searched = coroutineScope {
-      listOf("top podcasts", "popular podcasts", "trending podcasts")
-        .map { q -> async(Dispatchers.IO) { searchShows(q, 15) } }
-        .awaitAll()
-        .flatten()
-    }
-    topShows.value =
-      (shelfTop + searched).distinctBy { it.id }.filter { showKey(it.id) !in followedKeys }
-    val spTop = spotifyShows("top podcasts", 12)
-    topShows.value =
-      (shelfTop + searched + spTop).distinctBy { it.id }.filter { showKey(it.id) !in followedKeys }
-
-    // Recommended: shows like the ones you follow or play, from both sources.
+    // Charts and recommendations are independent, so all of their lookups run at the same time
+    // (they used to run one after another, which is what made the tab slow to fill).
     val names =
       (mine.map { it.playlist.name } + PodcastProgress.entries.value.values.mapNotNull { it.show })
         .distinct().shuffled().take(5)
-    val likeYt = coroutineScope { names.map { n -> async(Dispatchers.IO) { searchShows(n, 6) } }.awaitAll().flatten() }
-    val likeSp = names.take(2).flatMap { spotifyShows(it, 6) }
+    val (searched, spTop, likeYt, likeSp) = coroutineScope {
+      val s1 =
+        async {
+          coroutineScope {
+            listOf("top podcasts", "popular podcasts", "trending podcasts")
+              .map { q -> async(Dispatchers.IO) { searchShows(q, 15) } }
+              .awaitAll()
+              .flatten()
+          }
+        }
+      val s2 = async { spotifyShows("top podcasts", 12) }
+      val s3 =
+        async {
+          coroutineScope { names.map { n -> async(Dispatchers.IO) { searchShows(n, 6) } }.awaitAll().flatten() }
+        }
+      val s4 = async { coroutineScope { names.take(2).map { n -> async { spotifyShows(n, 6) } }.awaitAll().flatten() } }
+      listOf(s1.await(), s2.await(), s3.await(), s4.await())
+    }
+    topShows.value =
+      (shelfTop + searched + spTop).distinctBy { it.id }.filter { showKey(it.id) !in followedKeys }
+
     val rec =
       buildList {
           for (i in 0 until maxOf(likeYt.size, likeSp.size)) {
@@ -599,8 +606,13 @@ constructor(
     }
     val shelfEpisodes =
       sections.flatMap { it.items.filterIsInstance<SongItem>() }.filter { it.isPodcastEpisode }
-    topEpisodes.value = (shelfEpisodes + latestOf(topShows.value, 2)).distinctBy { it.id }
-    val recEps = latestOf(recShows.value, 2).distinctBy { it.id }
+    val (topEps, recEps0) = coroutineScope {
+      val t = async { latestOf(topShows.value, 2) }
+      val r = async { latestOf(recShows.value, 2) }
+      t.await() to r.await()
+    }
+    topEpisodes.value = (shelfEpisodes + topEps).distinctBy { it.id }
+    val recEps = recEps0.distinctBy { it.id }
     recEpisodes.value =
       recEps.sortedByDescending {
         if (showKey(it.artists.firstOrNull { a -> a.id?.startsWith("MPSP") == true }?.id) in progressShows) 1 else 0
