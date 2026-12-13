@@ -14,10 +14,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  capture:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-
+    timeout-minutes: 30
     steps:
     - uses: actions/checkout@v7
       with:
@@ -39,6 +38,26 @@ jobs:
         chmod +x gradlew
         ./gradlew assembleUniversalFossDebug
 
+    - uses: actions/upload-artifact@v7
+      with:
+        name: apk
+        path: app/build/outputs/apk/**/debug/*.apk
+
+  # One fresh emulator per part, so a frozen one only costs that part.
+  capture:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [ phone-settings, phone-detail, tablet-screens, tablet-settings, tablet-detail ]
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/download-artifact@v7
+      with:
+        name: apk
+        path: apk
     - name: Allow the emulator to use hardware acceleration
       run: |
         echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -46,6 +65,9 @@ jobs:
         sudo udevadm trigger --name-match=kvm
 
     - name: Capture screenshots
+      timeout-minutes: 55
+      env:
+        SHOT_PART: ${{ matrix.part }}
       uses: reactivecircus/android-emulator-runner@v2
       with:
         api-level: 34
@@ -57,18 +79,28 @@ jobs:
         disable-animations: true
         emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
         script: |
-          adb install -g "$(find app/build/outputs/apk -name '*.apk' -path '*debug*' | head -1)"
+          adb install -g "$(find apk -name '*.apk' | head -1)"
           python3 tools/screenshots/capture.py
 
     - name: Keep a copy of the pictures
       if: always()
       uses: actions/upload-artifact@v7
       with:
-        name: screenshots
+        name: shots-${{ matrix.part }}
         path: tools/screenshots/output
 
+  publish:
+    needs: capture
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/download-artifact@v7
+      with:
+        pattern: shots-*
+        merge-multiple: true
+        path: tools/screenshots/output
     - name: Commit the pictures to this branch
-      if: always()
       run: |
         [ -d tools/screenshots/output ] || exit 0
         git config user.name "github-actions[bot]"

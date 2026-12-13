@@ -149,6 +149,8 @@ def go(route, wait=4):
 def shot(folder, name):
     os.makedirs(os.path.join(OUT, folder), exist_ok=True)
     png = adb("exec-out", "screencap", "-p", binary=True)
+    if not png.startswith(b"\x89PNG"):
+        raise RuntimeError(f"no picture for {folder}/{name}")
     with open(os.path.join(OUT, folder, name + ".png"), "wb") as f:
         f.write(png)
     done.append(f"{folder}/{name}")
@@ -166,7 +168,25 @@ def scrolled(folder, name, pages=3):
         last = shot(folder, f"{name}-{page}")
 
 
+class Stop(BaseException):
+    """The emulator is gone or time is up: keep what we have and finish."""
+
+
+DEADLINE = time.time() + 45 * 60
+
+
+def device_ok():
+    try:
+        return "ok" in adb("shell", "echo ok", timeout=20)
+    except subprocess.TimeoutExpired:
+        return False
+
+
 def step(label, fn):
+    if time.time() > DEADLINE:
+        raise Stop(f"time limit reached before {label}")
+    if not device_ok():
+        raise Stop(f"the emulator stopped answering before {label}")
     try:
         fn()
         if not alive():
@@ -223,6 +243,9 @@ def routes(folder, wanted):
             go(route, wait=7 if route in ("home", "podcasts", "charts_screen") else 4)
             name = re.sub(r"[^a-z0-9_]+", "-", route)
             long = route == "home" or route.startswith("settings")
+            if route == "settings/appearance/theme":
+                scrolled(folder, name, pages=1)
+                return
             scrolled(folder, name, pages=6 if route == "home" else 3 if long else 2)
         step(f"{folder}/{route}", capture)
 
@@ -341,35 +364,50 @@ def set_screen(width, height, density):
     time.sleep(5)
 
 
+# Already captured on the phone in an earlier run, so not repeated.
+PHONE_DONE = ROUTES[:ROUTES.index("settings")] + ["settings", "settings/account", "settings/integrations",
+                                                  "settings/appearance"]
+
+
 def main():
+    part = os.environ["SHOT_PART"]
+    device, group = part.split("-", 1)
     adb("wait-for-device")
     shell("settings put secure immersive_mode_confirmations confirmed")
     shell("cmd uimode night yes")
     shell("settings put global hide_error_dialogs 1")
     time.sleep(60)  # let the emulator finish starting up
 
+    # Welcome and theme choice are done on a phone-sized screen, then the tablet size is applied.
     set_screen(1080, 2400, 420)
-    first_run("phone")
-    library_tabs("phone")
-    routes("phone", ROUTES)
-    detail_pages("phone")
-    player("phone")
-    step("widgets", widgets)
+    first_run(device)
+    if device == "tablet":
+        set_screen(2560, 1600, 320)  # 1280 x 800 dp, landscape tablet
+        launch(10)
 
-    set_screen(2560, 1600, 320)  # 1280 x 800 dp, landscape tablet
-    launch(10)
-    routes("tablet", [r for r in ROUTES if r not in ("login", "settings/spotify_login")])
-    library_tabs("tablet")
-    detail_pages("tablet")
-    player("tablet")
+    settings = [r for r in ROUTES if r.startswith("settings") and r != "settings/spotify_login"]
+    others = [r for r in ROUTES if not r.startswith("settings")]
+    if group == "settings":
+        routes(device, [r for r in settings if device == "tablet" or r not in PHONE_DONE])
+    elif group == "screens":
+        library_tabs(device)
+        routes(device, [r for r in others if r != "login"])
+    elif group == "detail":
+        detail_pages(device)
+        player(device)
+        if device == "phone":
+            routes(device, ["settings/spotify_login"])
+            step("widgets", widgets)
 
 
 if __name__ == "__main__":
     try:
         main()
+    except Stop as reason:
+        failed.append(f"stopped early: {reason}")
     finally:
         os.makedirs(OUT, exist_ok=True)
-        with open(os.path.join(OUT, "report.md"), "w") as report:
+        with open(os.path.join(OUT, f"report-{os.environ.get('SHOT_PART', 'all')}.md"), "w") as report:
             report.write(f"# Screenshot run\n\nCaptured: {len(done)}\n\n## Not captured\n\n")
             report.write("\n".join(f"- {line}" for line in failed) or "- nothing")
             report.write("\n\n## Captured\n\n" + "\n".join(f"- {line}" for line in done) + "\n")
