@@ -738,12 +738,12 @@ private fun Modifier.reveal(delayMs: Int): Modifier {
 
 /** Counts a number up from zero when its slide appears. */
 @Composable
-private fun rememberCountUp(target: Int): Int {
+private fun rememberCountUp(target: Number): Long {
   val a = remember { androidx.compose.animation.core.Animatable(0f) }
-  LaunchedEffect(target) {
+  LaunchedEffect(target.toLong()) {
     a.animateTo(target.toFloat(), tween(1400, delayMillis = 200, easing = androidx.compose.animation.core.FastOutSlowInEasing))
   }
-  return a.value.toInt()
+  return a.value.toLong()
 }
 
 /** Soft coloured light that drifts slowly behind every slide. */
