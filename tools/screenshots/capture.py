@@ -106,9 +106,13 @@ def launch(wait=8):
 def go(route, wait=4):
     if not alive():
         launch()
+    adb("logcat", "-c")
     shell(f"am start -n {MAIN} --es shot_route {shlex.quote(route)}")
     time.sleep(wait)
     clear_popups()
+    # Never photograph a screen under another screen's name: the app has to confirm it moved.
+    if f"ok {route}" not in adb("logcat", "-d", "-s", "ShotRoute"):
+        raise RuntimeError(f"the app did not open {route}")
 
 
 def shot(folder, name):
@@ -301,6 +305,13 @@ def main():
 
     set_screen(1080, 2400, 420)
     first_run("phone")
+    if os.path.exists(os.path.join(os.path.dirname(OUT), "quick")):
+        # Short trial on a few screens of each kind before spending time on a full run.
+        routes("phone", ["history", "stats", "settings", "settings/appearance", "search_input"])
+        library_tabs("phone")
+        detail_pages("phone")
+        player("phone")
+        return
     library_tabs("phone")
     routes("phone", ROUTES)
     detail_pages("phone")
