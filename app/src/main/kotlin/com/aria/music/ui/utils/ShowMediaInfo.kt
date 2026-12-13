@@ -1,5 +1,11 @@
 package com.aria.music.ui.utils
 
+import com.aria.music.ui.component.glassSecondaryButtonColors
+import com.aria.music.ui.component.glassIfOn
+import com.aria.music.ui.component.glassCard
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.text.format.Formatter
@@ -74,7 +80,35 @@ fun ShowMediaInfo(videoId: String) {
   LaunchedEffect(Unit, videoId) { database.song(videoId).collect { song = it } }
   LaunchedEffect(Unit, videoId) { database.format(videoId).collect { currentFormat = it } }
 
-  val albumArtShape = RoundedCornerShape(24.dp)
+  val shape = RoundedCornerShape(24.dp)
+  val unknown = stringResource(R.string.unknown)
+  val title = song?.title ?: info?.title ?: unknown
+  val artist = song?.artists?.joinToString { it.name } ?: info?.author ?: unknown
+  val link = "https://music.youtube.com/watch?v=$videoId"
+
+  val rows = buildList {
+    add("Source" to if (song?.song?.isLocal == true) "On this phone" else "YouTube Music")
+    (song?.song?.albumName ?: song?.album?.title)?.let { add("Album" to it) }
+    song?.song?.duration?.takeIf { it > 0 }?.let { add("Duration" to "%d:%02d".format(it / 60, it % 60)) }
+    currentFormat?.let { f ->
+      val codec = f.mimeType.substringAfter("/").substringBefore(";").replaceFirstChar { c -> c.uppercase() }
+      add("Format" to "$codec, ${f.bitrate / 1000} kbps")
+      f.codecs.takeIf { it.isNotBlank() }?.let { add("Codec" to it) }
+      f.sampleRate?.let { add("Sample rate" to "$it Hz") }
+      f.loudnessDb?.let { add("Loudness" to "%.1f dB".format(it)) }
+      if (f.contentLength > 0) add("Size" to Formatter.formatShortFileSize(context, f.contentLength))
+    }
+    add("Downloaded" to if (song?.song?.dateDownload != null || song?.song?.isDownloaded == true) "Yes" else "No")
+    info?.viewCount?.toInt()?.let { add("Views" to shortNumberFormatter(it)) }
+    info?.like?.toInt()?.let { add("Likes" to shortNumberFormatter(it)) }
+    add("Media ID" to (song?.id ?: videoId))
+  }
+
+  fun copy(label: String, value: String) {
+    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
+    cm.setPrimaryClip(ClipData.newPlainText(label, value))
+    Toast.makeText(context, "$label copied", Toast.LENGTH_SHORT).show()
+  }
 
   LazyColumn(
     state = rememberLazyListState(),
@@ -82,7 +116,7 @@ fun ShowMediaInfo(videoId: String) {
       Modifier.fillMaxSize()
         .padding(bottom = windowInsets.asPaddingValues().calculateBottomPadding())
         .padding(horizontal = 16.dp),
-    verticalArrangement = Arrangement.spacedBy(24.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
     item {
       Row(
@@ -91,7 +125,7 @@ fun ShowMediaInfo(videoId: String) {
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = stringResource(R.string.song_info),
+          text = "Song details",
           style = MaterialTheme.typography.headlineMedium,
           fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.onBackground,
@@ -101,181 +135,44 @@ fun ShowMediaInfo(videoId: String) {
     }
 
     item {
-      Box(
-        modifier =
-          Modifier.fillMaxWidth()
-            .height(200.dp)
-            .clip(albumArtShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-      ) {
-        val imageUrl = song?.thumbnailUrl ?: "https://i.ytimg.com/vi/$videoId/maxresdefault.jpg"
-
+      Row(verticalAlignment = Alignment.CenterVertically) {
         AsyncImage(
-          model = imageUrl,
+          model = song?.thumbnailUrl ?: "https://i.ytimg.com/vi/$videoId/maxresdefault.jpg",
           contentDescription = null,
-          modifier = Modifier.fillMaxSize(),
+          modifier = Modifier.size(84.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
           contentScale = ContentScale.Crop,
         )
+        Spacer(Modifier.width(16.dp))
+        Column {
+          Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2)
+          Text(artist, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
       }
     }
 
     if (song != null || info != null) {
       item {
-        androidx.compose.material3.Card(
-          shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-          colors =
-            androidx.compose.material3.CardDefaults.cardColors(
-              containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
-          elevation =
-            androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
-          modifier = Modifier.fillMaxWidth(),
+        Column(
+          modifier =
+            Modifier.fillMaxWidth()
+              .glassCard(shape)
+              .padding(horizontal = 20.dp, vertical = 8.dp),
         ) {
-          Column(
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-            modifier = Modifier.padding(16.dp),
-          ) {
+          rows.forEach { (label, value) ->
             Row(
-              modifier = Modifier.fillMaxWidth(),
+              modifier =
+                Modifier.fillMaxWidth()
+                  .clickable { copy(label, value) }
+                  .padding(vertical = 13.dp),
               horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-              InfoItem(
-                label = stringResource(R.string.song_info_title_label),
-                value = song?.title ?: info?.title ?: stringResource(R.string.unknown),
-                modifier = Modifier.weight(1f),
-              )
-              InfoItem(
-                label = stringResource(R.string.artist),
-                value =
-                  song?.artists?.joinToString { it.name }
-                    ?: info?.author
-                    ?: stringResource(R.string.unknown),
-                modifier = Modifier.weight(1f),
-              )
-            }
-
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              val duration =
-                song?.song?.duration?.let { totalSeconds ->
-                  val minutes = totalSeconds / 60
-                  val seconds = totalSeconds % 60
-                  "%d:%02d".format(minutes, seconds)
-                } ?: stringResource(R.string.unknown)
-              InfoItem(
-                label = stringResource(R.string.song_info_duration_label),
-                value = duration,
-                modifier = Modifier.weight(1f),
-              )
-              InfoItem(
-                label = stringResource(R.string.media_id),
-                value = song?.id ?: videoId,
-                modifier = Modifier.weight(1f),
-              )
-            }
-
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              val viewCount = info?.viewCount?.toInt()?.let { shortNumberFormatter(it) } ?: "N/A"
-              InfoItem(
-                label = stringResource(R.string.views),
-                value = stringResource(R.string.song_info_views_count, viewCount),
-                modifier = Modifier.weight(1f),
-              )
-              val likeCount = info?.like?.toInt()?.let { shortNumberFormatter(it) } ?: "N/A"
-              InfoItem(
-                label = stringResource(R.string.likes),
-                value = stringResource(R.string.song_info_likes_count, likeCount),
-                modifier = Modifier.weight(1f),
-              )
-            }
-
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              InfoItem(
-                label = stringResource(R.string.dislikes),
-                value = info?.dislike?.let { shortNumberFormatter(it.toInt()) } ?: "N/A",
-                modifier = Modifier.weight(1f),
-              )
-              InfoItem(
-                label = stringResource(R.string.subscribers),
-                value = info?.subscribers ?: "N/A",
-                modifier = Modifier.weight(1f),
-              )
-            }
-
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              InfoItem(
-                label = stringResource(R.string.song_info_itag_label),
-                value = currentFormat?.itag?.toString() ?: "N/A",
-                modifier = Modifier.weight(1f),
-              )
-              InfoItem(
-                label = stringResource(R.string.loudness),
-                value = currentFormat?.loudnessDb?.let { "$it dB" } ?: "N/A",
-                modifier = Modifier.weight(1f),
-              )
-            }
-
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              InfoItem(
-                label = stringResource(R.string.mime_type),
-                value =
-                  currentFormat?.mimeType?.substringBefore(";")
-                    ?: stringResource(R.string.song_info_standard),
-                modifier = Modifier.weight(1f),
-              )
-              InfoItem(
-                label = stringResource(R.string.bitrate),
-                value = currentFormat?.bitrate?.let { "${it / 1000} Kbps" } ?: "N/A",
-                modifier = Modifier.weight(1f),
-              )
-            }
-
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              InfoItem(
-                label = stringResource(R.string.codecs),
-                value = currentFormat?.codecs ?: "N/A",
-                modifier = Modifier.weight(1f),
-              )
-              InfoItem(
-                label = stringResource(R.string.sample_rate),
-                value = currentFormat?.sampleRate?.let { "$it Hz" } ?: "N/A",
-                modifier = Modifier.weight(1f),
-              )
-            }
-
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              InfoItem(
-                label = stringResource(R.string.file_size),
-                value =
-                  currentFormat?.contentLength?.let { Formatter.formatShortFileSize(context, it) }
-                    ?: "N/A",
-                modifier = Modifier.weight(1f),
-              )
-              InfoItem(
-                label = stringResource(R.string.volume),
-                value =
-                  if (playerConnection != null) "${(playerConnection.player.volume * 100).toInt()}%"
-                  else "N/A",
+              Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+              Spacer(Modifier.width(16.dp))
+              Text(
+                value,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
                 modifier = Modifier.weight(1f),
               )
             }
@@ -284,53 +181,57 @@ fun ShowMediaInfo(videoId: String) {
       }
 
       item {
-        androidx.compose.material3.Card(
-          shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-          colors =
-            androidx.compose.material3.CardDefaults.cardColors(
-              containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
-          elevation =
-            androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
-          modifier = Modifier.fillMaxWidth(),
-        ) {
-          Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(16.dp),
-          ) {
-            Text(
-              text = stringResource(R.string.description),
-              style =
-                MaterialTheme.typography.labelMedium.copy(
-                  fontFamily = FontFamily.Monospace,
-                  fontWeight = FontWeight.Bold,
-                ),
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (info == null) {
-              Box(
-                modifier = Modifier.fillMaxWidth().height(100.dp),
-                contentAlignment = Alignment.Center,
-              ) {
-                com.aria.music.ui.component.AriaSpinner()
-              }
-            } else {
-              Text(
-                text = info?.description ?: stringResource(R.string.song_info_no_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+          val pill = RoundedCornerShape(50)
+          Button(
+            onClick = { copy("Link", link) },
+            shape = pill,
+            colors = glassSecondaryButtonColors(),
+            modifier = Modifier.weight(1f).height(52.dp).glassIfOn(pill),
+          ) { Text("Copy link", fontWeight = FontWeight.SemiBold) }
+          Button(
+            onClick = {
+              context.startActivity(
+                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(link))
+                  .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
               )
+            },
+            shape = pill,
+            colors = glassSecondaryButtonColors(),
+            modifier = Modifier.weight(1f).height(52.dp).glassIfOn(pill),
+          ) { Text("Open in YouTube", fontWeight = FontWeight.SemiBold) }
+        }
+      }
+
+      item {
+        Column(
+          modifier =
+            Modifier.fillMaxWidth()
+              .glassCard(shape)
+              .padding(20.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Text(
+            text = stringResource(R.string.description),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          if (info == null) {
+            Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
+              com.aria.music.ui.component.AriaSpinner()
             }
+          } else {
+            Text(
+              text = info?.description ?: stringResource(R.string.song_info_no_description),
+              style = MaterialTheme.typography.bodyMedium,
+            )
           }
         }
       }
     } else {
-
       item {
-        Box(
-          modifier = Modifier.fillMaxWidth().height(150.dp),
-          contentAlignment = Alignment.Center,
-        ) {
+        Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) {
           ShimmerHost {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
               TextPlaceholder()

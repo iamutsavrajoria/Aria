@@ -2,6 +2,9 @@
 
 package com.aria.music.ui.screens.settings
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
 import com.aria.music.ui.component.GlassIconButton
 
 import android.app.Activity
@@ -147,49 +150,18 @@ fun AppIconSettingsScreen(
         modifier = Modifier.padding(bottom = 12.dp, start = 4.dp),
       )
 
-      Column(modifier = Modifier.fillMaxWidth()) {
-        icons.forEachIndexed { index, option ->
-          val shape =
-            when {
-              icons.size == 1 -> RoundedCornerShape(24.dp)
-              index == 0 ->
-                RoundedCornerShape(
-                  topStart = 24.dp,
-                  topEnd = 24.dp,
-                  bottomStart = 4.dp,
-                  bottomEnd = 4.dp,
-                )
-              index == icons.size - 1 ->
-                RoundedCornerShape(
-                  topStart = 4.dp,
-                  topEnd = 4.dp,
-                  bottomStart = 24.dp,
-                  bottomEnd = 24.dp,
-                )
-              else -> RoundedCornerShape(4.dp)
+      Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        icons.chunked(3).forEach { rowIcons ->
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            rowIcons.forEach { option ->
+              AppIconTile(
+                option = option,
+                isSelected = (appIconType == option.type),
+                onClick = { handleIconChange(option.type) },
+                modifier = Modifier.weight(1f),
+              )
             }
-
-          Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = shape,
-            colors =
-              CardDefaults.cardColors(
-                containerColor =
-                  if (appIconType == option.type)
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-                  else MaterialTheme.colorScheme.surfaceContainerHigh,
-              ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-          ) {
-            AppIconRow(
-              option = option,
-              isSelected = (appIconType == option.type),
-              onClick = { handleIconChange(option.type) },
-            )
-          }
-
-          if (index < icons.size - 1) {
-            Spacer(modifier = Modifier.height(2.dp))
+            repeat(3 - rowIcons.size) { Spacer(Modifier.weight(1f)) }
           }
         }
       }
@@ -259,5 +231,73 @@ fun AppIconRow(option: AppIconOption, isSelected: Boolean, onClick: () -> Unit) 
 
     Spacer(modifier = Modifier.width(8.dp))
     RadioButton(selected = isSelected, onClick = onClick)
+  }
+}
+
+/** One icon in the picker grid. The launcher icon is drawn with its safe-zone crop, so artwork stays inside the box. */
+@Composable
+fun AppIconTile(
+  option: AppIconOption,
+  isSelected: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val context = LocalContext.current
+  val bitmap =
+    remember(option.iconRes) {
+      ContextCompat.getDrawable(context, option.iconRes)
+        ?.toBitmap(width = 324, height = 324)
+        ?.asImageBitmap()
+    }
+  val shape = RoundedCornerShape(22.dp)
+  Column(
+    modifier =
+      modifier
+        .clip(shape)
+        .background(
+          if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+          else MaterialTheme.colorScheme.surfaceContainerHigh,
+        )
+        .then(
+          if (isSelected)
+            Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, shape)
+          else Modifier,
+        )
+        .clickable(onClick = onClick)
+        .padding(vertical = 14.dp, horizontal = 8.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Box(
+      modifier = Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)),
+      contentAlignment = Alignment.Center,
+    ) {
+      if (bitmap != null) {
+        // An adaptive icon is a 108dp canvas of which only the middle 72dp is shown on a phone.
+        Image(
+          bitmap = bitmap,
+          contentDescription = option.title,
+          contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+          modifier =
+            Modifier.fillMaxSize().graphicsLayer {
+              scaleX = 1.5f
+              scaleY = 1.5f
+            },
+        )
+      }
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(
+      option.title,
+      style = MaterialTheme.typography.titleSmall,
+      fontWeight = FontWeight.Bold,
+      maxLines = 1,
+    )
+    Text(
+      option.description,
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      maxLines = 1,
+      overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+    )
   }
 }
