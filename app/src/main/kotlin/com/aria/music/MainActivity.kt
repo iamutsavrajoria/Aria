@@ -864,6 +864,7 @@ class MainActivity : ComponentActivity() {
             currentRoute == null ||
               navigationItemRoutes.contains(currentRoute) ||
               currentRoute == "profile" ||
+              currentRoute == Screens.Podcast.route ||
               currentRoute!!.startsWith("search/") ||
               currentRoute!!.startsWith("album/") ||
               currentRoute!!.startsWith("online_playlist/") ||

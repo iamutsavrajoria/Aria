@@ -1,5 +1,11 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.glassCard
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -316,6 +322,14 @@ fun StorageSettings(
 
     Spacer(modifier = Modifier.height(16.dp))
 
+    StorageUsageCard(
+      downloads = downloadCacheSize,
+      songs = playerCacheSize,
+      images = imageCacheSize,
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
     Material3SettingsGroup(
       scrollState = scrollState,
       title = stringResource(R.string.storage),
@@ -425,4 +439,82 @@ fun StorageSettings(
       }
     },
   )
+}
+
+/** Total space Aria uses, split into downloads, song cache and image cache. */
+@Composable
+private fun StorageUsageCard(downloads: Long, songs: Long, images: Long) {
+  val shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+  val colors =
+    listOf(
+      MaterialTheme.colorScheme.primary,
+      MaterialTheme.colorScheme.tertiary,
+      MaterialTheme.colorScheme.secondary,
+    )
+  val parts = listOf("Downloads" to downloads, "Songs" to songs, "Images" to images)
+  val total = parts.sumOf { it.second }
+  androidx.compose.foundation.layout.Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .glassCard(shape)
+        .padding(horizontal = 20.dp, vertical = 18.dp),
+  ) {
+    androidx.compose.foundation.layout.Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+    ) {
+      Text("Used by Aria", style = MaterialTheme.typography.titleMedium)
+      Text(
+        formatFileSize(total),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+      )
+    }
+    Spacer(Modifier.height(12.dp))
+    androidx.compose.foundation.layout.Row(
+      modifier =
+        Modifier.fillMaxWidth()
+          .height(10.dp)
+          .clip(androidx.compose.foundation.shape.RoundedCornerShape(5.dp)),
+      horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(3.dp),
+    ) {
+      if (total <= 0L) {
+        androidx.compose.foundation.layout.Box(
+          Modifier.weight(1f)
+            .height(10.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        )
+      } else {
+        parts.forEachIndexed { i, (_, size) ->
+          if (size > 0L) {
+            androidx.compose.foundation.layout.Box(
+              Modifier.weight(size.toFloat())
+                .height(10.dp)
+                .background(colors[i]),
+            )
+          }
+        }
+      }
+    }
+    Spacer(Modifier.height(12.dp))
+    androidx.compose.foundation.layout.Row(
+      horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
+    ) {
+      parts.forEachIndexed { i, (name, size) ->
+        androidx.compose.foundation.layout.Row(
+          verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+          androidx.compose.foundation.layout.Box(
+            Modifier.size(8.dp).background(colors[i], androidx.compose.foundation.shape.CircleShape),
+          )
+          Spacer(Modifier.width(6.dp))
+          Text(
+            "$name ${formatFileSize(size)}",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+    }
+  }
 }
