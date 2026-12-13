@@ -371,6 +371,18 @@ class MainActivity : ComponentActivity() {
       handleDeepLinkIntent(intent, navController)
       handleRecognitionIntent(intent, navController)
       handleAssistantSearchIntent(intent, navController)
+      // Screenshot capture (this branch only): jump straight to a screen in debug builds.
+      if (BuildConfig.DEBUG) {
+        intent.getStringExtra("shot_route")?.let { route ->
+          runCatching {
+              navController.navigate(route) {
+                popUpTo(navController.graph.startDestinationId)
+                launchSingleTop = true
+              }
+            }
+            .onFailure { Timber.e(it, "shot_route failed: %s", route) }
+        }
+      }
     } else {
       pendingIntent = intent
     }

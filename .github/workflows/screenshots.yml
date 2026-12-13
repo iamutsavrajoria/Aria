@@ -1,0 +1,78 @@
+name: Screenshots
+
+# Runs only on the screenshots branch. Builds the debug app, opens each screen on
+# an emulator and commits the pictures back to this branch.
+on:
+  push:
+    branches: [ "screenshots" ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+
+    - uses: actions/setup-java@v6
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: gradle
+
+    - name: Setup Android NDK
+      run: |
+        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+        $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;28.2.13676358" || true
+
+    - name: Build debug APK
+      run: |
+        chmod +x gradlew
+        ./gradlew assembleUniversalFossDebug
+
+    - name: Allow the emulator to use hardware acceleration
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+
+    - name: Capture screenshots
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 34
+        target: google_apis
+        arch: x86_64
+        profile: pixel_6
+        cores: 4
+        ram-size: 4096M
+        disable-animations: true
+        emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+        script: |
+          adb install -g "$(find app/build/outputs/apk -name '*.apk' -path '*debug*' | head -1)"
+          python3 tools/screenshots/capture.py
+
+    - name: Keep a copy of the pictures
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: screenshots
+        path: tools/screenshots/output
+
+    - name: Commit the pictures to this branch
+      if: always()
+      run: |
+        [ -d tools/screenshots/output ] || exit 0
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add -f tools/screenshots/output
+        git commit -m "Screenshots from run ${{ github.run_number }}" || exit 0
+        git push origin HEAD:screenshots
