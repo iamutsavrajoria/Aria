@@ -1092,18 +1092,6 @@ fun ArtistScreen(
           }
         }
 
-        androidx.compose.material3.FloatingActionButton(
-          modifier = Modifier.padding(16.dp).glassIfOn(CircleShape),
-          containerColor = if (com.aria.music.ui.component.useGlassSurfaces()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.primaryContainer,
-          elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-          onClick = onPlayAllClick,
-        ) {
-          Icon(
-            painter = painterResource(R.drawable.play),
-            contentDescription = "Play All",
-            modifier = Modifier.size(32.dp),
-          )
-        }
       }
     }
 

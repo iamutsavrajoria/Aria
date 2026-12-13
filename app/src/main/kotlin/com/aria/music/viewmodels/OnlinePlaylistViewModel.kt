@@ -47,7 +47,7 @@ constructor(
   val playlistSongs = MutableStateFlow<List<SongItem>>(emptyList())
   val relatedItems = MutableStateFlow<List<YTItem>>(emptyList())
 
-  private val _isLoading = MutableStateFlow(true)
+  private val _isLoading = MutableStateFlow(cache[playlistId] == null)
   val isLoading = _isLoading.asStateFlow()
 
   private val _error = MutableStateFlow<String?>(null)
@@ -65,12 +65,18 @@ constructor(
   private var proactiveLoadJob: Job? = null
 
   init {
+    cache[playlistId]?.let {
+      playlist.value = it.playlist
+      playlistSongs.value = it.songs
+      relatedItems.value = it.related
+      continuation = it.continuation
+    }
     fetchInitialPlaylistData()
   }
 
   private fun fetchInitialPlaylistData() {
     viewModelScope.launch(Dispatchers.IO) {
-      _isLoading.value = true
+      if (playlist.value == null) _isLoading.value = true
       _error.value = null
       continuation = null
       proactiveLoadJob?.cancel()
@@ -83,6 +89,8 @@ constructor(
           relatedItems.value = playlistPage.related ?: emptyList()
           continuation = playlistPage.songsContinuation
           _isLoading.value = false
+          if (cache.size > 30) cache.clear()
+          cache[playlistId] = CachedPlaylist(playlistPage.playlist, playlistSongs.value, relatedItems.value, continuation)
           if (continuation != null) {
             startProactiveBackgroundLoading()
           }
@@ -215,7 +223,16 @@ constructor(
     proactiveLoadJob?.cancel()
   }
 
+  private class CachedPlaylist(
+    val playlist: PlaylistItem,
+    val songs: List<SongItem>,
+    val related: List<YTItem>,
+    val continuation: String?,
+  )
+
   private companion object {
+    val cache = java.util.concurrent.ConcurrentHashMap<String, CachedPlaylist>()
+
     /** Songs loaded without the user scrolling; enough for typical playlists and shuffle. */
     const val PROACTIVE_LOAD_LIMIT = 200
     /** Cap for [loadAllSongs], as personal mixes never run out of pages. */

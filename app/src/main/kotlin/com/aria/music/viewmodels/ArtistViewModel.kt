@@ -92,6 +92,8 @@ constructor(
       .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
   init {
+    // Shown straight away on a return visit; the fresh page replaces it when it arrives.
+    cache[artistId]?.let { artistPage = it }
 
     viewModelScope.launch {
       context.dataStore.data
@@ -141,6 +143,7 @@ constructor(
               .filter { section -> section.items.isNotEmpty() }
 
           artistPage = page.copy(sections = filteredSections)
+          artistPage?.let { if (cache.size > 30) cache.clear(); cache[artistId] = it }
 
           val topSongsSection =
             page.sections.find { it.items.firstOrNull() is com.music.innertube.models.SongItem }
@@ -168,5 +171,9 @@ constructor(
         }
         .onFailure { reportException(it) }
     }
+  }
+
+  private companion object {
+    val cache = java.util.concurrent.ConcurrentHashMap<String, ArtistPage>()
   }
 }
