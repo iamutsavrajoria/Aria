@@ -1,5 +1,7 @@
 package com.aria.app.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -116,7 +118,7 @@ fun ExtensionSettingsScreen(
             description = { Text("Search extensions before YouTube Music") },
             icon = painterResource(R.drawable.extension),
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = preferExtensionAudio,
                 onCheckedChange = onPreferExtensionAudioChange,
                 modifier = Modifier.scale(0.8f),
@@ -251,7 +253,7 @@ fun ExtensionSettingsScreen(
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                  Switch(
+                  AriaSwitch(
                     checked = addon.enabled,
                     onCheckedChange = { viewModel.toggleAddon(addon.id, it) },
                     modifier = Modifier.scale(0.8f),

@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+
 import com.aria.music.ui.component.GlassIconButton
 
 import androidx.compose.foundation.layout.Column
@@ -785,7 +787,7 @@ fun AiSettings(
               title = { Text(stringResource(R.string.ai_recommendations)) },
               description = { Text(stringResource(R.string.ai_recommendations_desc)) },
               trailingContent = {
-                Switch(checked = aiRecommendations, onCheckedChange = { aiRecommendations = it })
+                AriaSwitch(checked = aiRecommendations, onCheckedChange = { aiRecommendations = it })
               },
               onClick = { aiRecommendations = !aiRecommendations },
             ),
@@ -798,7 +800,7 @@ fun AiSettings(
               title = { Text("Create from Taste") },
               description = { Text("Daily update of a playlist from your taste history") },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = createFromTasteDaily,
                   onCheckedChange = { createFromTasteDaily = it },
                 )

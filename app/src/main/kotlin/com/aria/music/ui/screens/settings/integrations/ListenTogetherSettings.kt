@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings.integrations
 
+import com.aria.music.ui.component.AriaSwitch
+
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -382,7 +384,7 @@ fun ListenTogetherSettings(
               title = { Text(stringResource(R.string.listen_together_auto_approval)) },
               description = { Text(stringResource(R.string.listen_together_auto_approval_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = autoApproval,
                   onCheckedChange = { autoApproval = it },
                   enabled = roomState == null || role != RoomRole.GUEST,

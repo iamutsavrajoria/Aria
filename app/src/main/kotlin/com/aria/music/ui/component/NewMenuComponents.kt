@@ -1,5 +1,6 @@
 package com.aria.music.ui.component
 
+import androidx.compose.ui.draw.alpha
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.basicMarquee
@@ -143,7 +144,7 @@ fun NewActionGrid(actions: List<NewAction>, modifier: Modifier = Modifier, colum
     chunks.forEach { rowIndexedActions ->
       Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
         rowIndexedActions.forEach { (index, action) ->
           var performAction by remember { mutableStateOf(false) }
@@ -155,36 +156,34 @@ fun NewActionGrid(actions: List<NewAction>, modifier: Modifier = Modifier, colum
 
           val bgColor =
             if (action.backgroundColor != Color.Unspecified) action.backgroundColor
-            else MaterialTheme.colorScheme.surfaceVariant
+            else MaterialTheme.colorScheme.surfaceContainerHigh
           val contentCol =
             if (action.contentColor != Color.Unspecified) action.contentColor
             else MaterialTheme.colorScheme.onSurfaceVariant
 
-          ToggleButton(
-            checked = false,
-            onCheckedChange = { performAction = true },
-            enabled = action.enabled,
-            shapes =
-              when {
-                actions.size == 1 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                index == actions.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-              },
-            colors =
-              ToggleButtonDefaults.toggleButtonColors(
-                containerColor = bgColor,
-                contentColor = contentCol,
-                disabledContainerColor = bgColor.copy(alpha = 0.5f),
-                disabledContentColor = contentCol.copy(alpha = 0.5f),
-              ),
-            modifier = Modifier.weight(1f).semantics { role = Role.Button },
+          Column(
+            modifier =
+              Modifier.weight(1f)
+                .glassCard(RoundedCornerShape(20.dp), bgColor)
+                .alpha(if (action.enabled) 1f else 0.5f)
+                .clickable(enabled = action.enabled) { performAction = true }
+                .semantics { role = Role.Button }
+                .padding(vertical = 14.dp, horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
           ) {
-            action.icon()
-            Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+            Box(modifier = Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+              androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalContentColor provides contentCol,
+              ) {
+                action.icon()
+              }
+            }
+            Spacer(Modifier.height(8.dp))
             Text(
               text = action.text,
               style = MaterialTheme.typography.labelMedium,
+              color = contentCol,
+              textAlign = TextAlign.Center,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )

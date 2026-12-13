@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens
 
+import com.aria.music.ui.component.AriaSwitch
+
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -217,7 +219,7 @@ fun SettingDialoge(
                 title = { Text("Use Account for Browsing") },
                 icon = painterResource(R.drawable.add_circle),
                 trailingContent = {
-                  Switch(
+                  AriaSwitch(
                     checked = useLoginForBrowse,
                     onCheckedChange = {
                       com.music.innertube.YouTube.useLoginForBrowse = it
@@ -243,7 +245,7 @@ fun SettingDialoge(
                 title = { Text("YouTube Music Sync") },
                 icon = painterResource(R.drawable.cached),
                 trailingContent = {
-                  Switch(
+                  AriaSwitch(
                     checked = ytmSync,
                     onCheckedChange = onYtmSyncChange,
                     modifier = Modifier.scale(0.8f),

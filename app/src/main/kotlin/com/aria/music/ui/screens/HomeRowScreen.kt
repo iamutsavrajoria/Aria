@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens
 
+import com.aria.music.ui.component.AriaSwitch
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -249,7 +251,7 @@ fun HomeRowScreen(navController: NavController, rowId: String) {
                 .padding(start = 20.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
           ) {
             Text(if (isPod) "Show on Podcasts" else "Show on Home", fontWeight = FontWeight.Medium)
-            Switch(
+            AriaSwitch(
               checked = onHome,
               onCheckedChange = {
                 if (isPod) setPodOffRaw((if (it) podOff - rowId else podOff + rowId).joinToString(","))

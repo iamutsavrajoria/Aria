@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -146,7 +148,7 @@ fun PrivacySettings(
             title = { Text(stringResource(R.string.pause_listen_history)) },
             description = { Text(stringResource(R.string.pause_listen_history_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = pauseListenHistory,
                 onCheckedChange = onPauseListenHistoryChange,
                 thumbContent = {
@@ -186,7 +188,7 @@ fun PrivacySettings(
             title = { Text(stringResource(R.string.pause_search_history)) },
             description = { Text(stringResource(R.string.pause_search_history_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = pauseSearchHistory,
                 onCheckedChange = onPauseSearchHistoryChange,
                 thumbContent = {
@@ -226,7 +228,7 @@ fun PrivacySettings(
             title = { Text(stringResource(R.string.disable_screenshot)) },
             description = { Text(stringResource(R.string.disable_screenshot_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = disableScreenshot,
                 onCheckedChange = onDisableScreenshotChange,
                 thumbContent = {

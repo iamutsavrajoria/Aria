@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -60,7 +62,7 @@ fun MusicFlowSettings(
       icon = painterResource(icon),
       title = { Text(stringResource(title)) },
       description = { Text(stringResource(description)) },
-      trailingContent = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
+      trailingContent = { AriaSwitch(checked = checked, onCheckedChange = onCheckedChange) },
       onClick = { onCheckedChange(!checked) },
     )
   }

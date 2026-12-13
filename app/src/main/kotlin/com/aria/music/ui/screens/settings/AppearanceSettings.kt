@@ -1,5 +1,8 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+import com.aria.music.ui.component.AriaSlider
+
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -452,7 +455,7 @@ fun AppearanceSettings(
           modifier = Modifier.padding(bottom = 16.dp),
         )
 
-        Slider(
+        AriaSlider(
           value = tempTextSize,
           onValueChange = { tempTextSize = it },
           valueRange = 16f..36f,
@@ -510,7 +513,7 @@ fun AppearanceSettings(
           modifier = Modifier.padding(bottom = 16.dp),
         )
 
-        Slider(
+        AriaSlider(
           value = tempLineSpacing,
           onValueChange = { tempLineSpacing = it },
           valueRange = 1.0f..4.0f,
@@ -1165,7 +1168,7 @@ fun AppearanceSettings(
               title = { Text(stringResource(R.string.album_art_theme_recoloring)) },
               description = { Text(stringResource(R.string.album_art_theme_recoloring_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = albumArtThemeRecoloring,
                   onCheckedChange = onAlbumArtThemeRecoloringChange,
                   thumbContent = {
@@ -1209,7 +1212,7 @@ fun AppearanceSettings(
               title = { Text(stringResource(R.string.enable_high_refresh_rate)) },
               description = { Text(stringResource(R.string.enable_high_refresh_rate_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = enableHighRefreshRate,
                   onCheckedChange = onEnableHighRefreshRateChange,
                   thumbContent = {
@@ -1275,7 +1278,7 @@ fun AppearanceSettings(
             icon = painterResource(R.drawable.apple_music_me),
             title = { Text("Apple Music Inspired") },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = !useNewPlayerDesign,
                 onCheckedChange = { isChecked ->
                   onUseNewPlayerDesignChange(!isChecked)
@@ -1310,7 +1313,7 @@ fun AppearanceSettings(
               title = { Text("Hide volume slider") },
               description = { Text("Hide the volume slider on the Apple Music player") },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = hidePlayerSlider,
                   onCheckedChange = onHidePlayerSliderChange,
                   thumbContent = {
@@ -1355,7 +1358,7 @@ fun AppearanceSettings(
               title = { Text(stringResource(R.string.hide_player_thumbnail)) },
               description = { Text(stringResource(R.string.hide_player_thumbnail_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = hidePlayerThumbnail,
                   onCheckedChange = onHidePlayerThumbnailChange,
                   thumbContent = {
@@ -1396,7 +1399,7 @@ fun AppearanceSettings(
               title = { Text(stringResource(R.string.crop_album_art)) },
               description = { Text(stringResource(R.string.crop_album_art_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = cropAlbumArt,
                   onCheckedChange = onCropAlbumArtChange,
                   thumbContent = {
@@ -1452,7 +1455,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.wavy_play_pause)) },
             description = { Text(stringResource(R.string.wavy_play_pause_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = wavyPlayPause,
                 onCheckedChange = onWavyPlayPauseChange,
                 thumbContent = {
@@ -1473,7 +1476,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.enable_swipe_thumbnail)) },
             description = { Text(stringResource(R.string.enable_swipe_thumbnail_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = swipeThumbnail,
                 onCheckedChange = onSwipeThumbnailChange,
                 thumbContent = {
@@ -1496,7 +1499,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.aria_canvas)) },
             description = { Text(stringResource(R.string.aria_canvas_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = canvasThumbnailAnimation,
                 onCheckedChange = onCanvasThumbnailAnimationChange,
                 thumbContent = {
@@ -1519,7 +1522,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.rotating_thumbnail)) },
             description = { Text(stringResource(R.string.rotating_thumbnail_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = rotatingThumbnail,
                 onCheckedChange = onRotatingThumbnailChange,
                 thumbContent = {
@@ -1543,7 +1546,7 @@ fun AppearanceSettings(
             trailingContent = {
               val (disc, setDisc) =
                 rememberPreference(com.aria.music.constants.DiscThumbnailKey, defaultValue = false)
-              Switch(checked = disc, onCheckedChange = setDisc)
+              AriaSwitch(checked = disc, onCheckedChange = setDisc)
             },
             onClick = {},
           ),
@@ -1554,7 +1557,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_comment_button)) },
             description = { Text(stringResource(R.string.show_comment_button_description)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = showCommentButton,
                 onCheckedChange = onShowCommentButtonChange,
                 thumbContent = {
@@ -1577,7 +1580,7 @@ fun AppearanceSettings(
             title = { Text("Show codec on player") },
             description = { Text("Display audio codec information below the timeline") },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = showCodecOnPlayer,
                 onCheckedChange = onShowCodecOnPlayerChange,
                 thumbContent = {
@@ -1660,7 +1663,7 @@ fun AppearanceSettings(
             modifier = Modifier.padding(bottom = 16.dp),
           )
 
-          Slider(
+          AriaSlider(
             value = tempSensitivity,
             onValueChange = { tempSensitivity = it },
             valueRange = 0f..1f,
@@ -1733,7 +1736,7 @@ fun AppearanceSettings(
               title = { Text(stringResource(R.string.apple_music_lyrics_blur)) },
               description = { Text(stringResource(R.string.apple_music_lyrics_blur_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = appleMusicLyricsBlur,
                   onCheckedChange = onAppleMusicLyricsBlurChange,
                   thumbContent = {
@@ -1757,7 +1760,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.standard_lyrics_blur)) },
             description = { Text(stringResource(R.string.apple_music_lyrics_blur_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = lyricsStandardBlur,
                 onCheckedChange = onLyricsStandardBlurChange,
                 thumbContent = {
@@ -1794,7 +1797,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.lyrics_click_change)) },
             description = { Text(stringResource(R.string.lyrics_click_change_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = lyricsClick,
                 onCheckedChange = onLyricsClickChange,
                 thumbContent = {
@@ -1815,7 +1818,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.lyrics_auto_scroll)) },
             description = { Text(stringResource(R.string.lyrics_auto_scroll_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = lyricsScroll,
                 onCheckedChange = onLyricsScrollChange,
                 thumbContent = {
@@ -1838,7 +1841,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.lyrics_swipe_to_change_song)) },
             description = { Text(stringResource(R.string.lyrics_swipe_to_change_song_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = swipeLyrics,
                 onCheckedChange = onSwipeLyricsChange,
                 thumbContent = {
@@ -1859,7 +1862,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.lyrics_thumbnail_play_pause)) },
             description = { Text(stringResource(R.string.lyrics_thumbnail_play_pause_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = enableLyricsThumbnailPlayPause,
                 onCheckedChange = onEnableLyricsThumbnailPlayPauseChange,
                 thumbContent = {
@@ -1885,7 +1888,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.hide_status_bar_on_fullscreen)) },
             description = { Text(stringResource(R.string.hide_status_bar_on_fullscreen_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = hideStatusBarOnFullscreen,
                 onCheckedChange = onHideStatusBarOnFullscreenChange,
                 thumbContent = {
@@ -1953,7 +1956,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.swipe_song_to_add)) },
             description = { Text(stringResource(R.string.swipe_song_to_add_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = swipeToSong,
                 onCheckedChange = onSwipeToSongChange,
                 thumbContent = {
@@ -1981,7 +1984,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.swipe_song_to_remove)) },
             description = { Text(stringResource(R.string.swipe_song_to_remove_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = swipeToRemoveSong,
                 onCheckedChange = onSwipeToRemoveSongChange,
                 thumbContent = {
@@ -2004,7 +2007,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.listen_together_in_top_bar)) },
             description = { Text(stringResource(R.string.listen_together_in_top_bar_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = listenTogetherInTopBar,
                 onCheckedChange = onListenTogetherInTopBarChange,
                 thumbContent = {
@@ -2058,7 +2061,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_liked_playlist)) },
             description = { Text(stringResource(R.string.show_liked_playlist_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = showLikedPlaylist,
                 onCheckedChange = onShowLikedPlaylistChange,
                 thumbContent = {
@@ -2081,7 +2084,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_downloaded_playlist)) },
             description = { Text(stringResource(R.string.show_downloaded_playlist_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = showDownloadedPlaylist,
                 onCheckedChange = onShowDownloadedPlaylistChange,
                 thumbContent = {
@@ -2104,7 +2107,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.action_exported)) },
             description = { Text(stringResource(R.string.action_exported_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = showExportedPlaylist,
                 onCheckedChange = onShowExportedPlaylistChange,
                 thumbContent = {
@@ -2127,7 +2130,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_top_playlist)) },
             description = { Text(stringResource(R.string.show_top_playlist_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = showTopPlaylist,
                 onCheckedChange = onShowTopPlaylistChange,
                 thumbContent = {
@@ -2150,7 +2153,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_bottom_playlist)) },
             description = { Text(stringResource(R.string.show_bottom_playlist_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = showBottomPlaylist,
                 onCheckedChange = onShowBottomPlaylistChange,
                 thumbContent = {
@@ -2173,7 +2176,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_cached_playlist)) },
             description = { Text(stringResource(R.string.show_cached_playlist_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = showCachedPlaylist,
                 onCheckedChange = onShowCachedPlaylistChange,
                 thumbContent = {

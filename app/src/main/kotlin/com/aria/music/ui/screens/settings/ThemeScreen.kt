@@ -6,6 +6,8 @@
 
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+
 import com.aria.music.ui.component.GlassIconButton
 
 import androidx.compose.animation.AnimatedVisibility
@@ -305,7 +307,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
                   color = MaterialTheme.colorScheme.onSurface,
                 )
               }
-              Switch(
+              AriaSwitch(
                 checked = isDynamic,
                 onCheckedChange = { checked ->
                   if (checked) {

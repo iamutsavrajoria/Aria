@@ -247,7 +247,7 @@ fun AppNavigationRail(
                     title = { Text(shuffleContentDescription) },
                     icon = painterResource(shuffleIconRes),
                     trailingContent = {
-                      Switch(checked = shuffleEnabled, onCheckedChange = { onShuffleClick() })
+                      AriaSwitch(checked = shuffleEnabled, onCheckedChange = { onShuffleClick() })
                     },
                     onClick = onShuffleClick,
                   ),
