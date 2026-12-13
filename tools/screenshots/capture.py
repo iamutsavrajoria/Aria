@@ -87,6 +87,13 @@ def back(wait=1.5):
     time.sleep(wait)
 
 
+def clear_popups():
+    """Closes boxes that would cover a screenshot: emulator "not responding" and the app's update offer."""
+    for _ in range(3):
+        if not (tap("Wait", wait=2) or tap("Don't show again", wait=2)):
+            return
+
+
 def alive():
     return PKG in shell("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'")
 
@@ -101,6 +108,7 @@ def go(route, wait=4):
         launch()
     shell(f"am start -n {MAIN} --es shot_route {shlex.quote(route)}")
     time.sleep(wait)
+    clear_popups()
 
 
 def shot(folder, name):
@@ -140,13 +148,18 @@ def need(ok, what):
 
 
 def first_run(folder):
-    launch(15)
+    launch(30)
+    if find("Version v", exact=False):
+        shot(folder, "update-available")
+    clear_popups()
     shot(folder, "welcome")
-    if tap("Continue without signing in", wait=5):
-        shot(folder, "pick-a-look")
-        tap("Dark", wait=5)
-    else:
-        failed.append(f"{folder}/welcome: skip button not found")
+    if not tap("Continue without signing in", wait=6):
+        swipe(0.5, 0.8, 0.5, 0.3)
+        if not tap("Continue without signing in", wait=6):
+            raise SystemExit("stopped: could not get past the welcome screen")
+    clear_popups()
+    shot(folder, "pick-a-look")
+    need(tap("Dark", wait=6), "the Dark choice")
 
 
 ROUTES = [
@@ -258,6 +271,7 @@ def widgets():
         adb("logcat", "-c")
         shell(f"am start -S -W -n {GALLERY} --ei index {index}")
         time.sleep(5)
+        tap("Wait", wait=2)
         log = adb("logcat", "-d", "-s", "WidgetGallery")
         match = re.search(r"count=(\d+) name=\S*\.(\w+) bound=(\w+)", log)
         if not match:
@@ -282,9 +296,11 @@ def main():
     adb("wait-for-device")
     shell("settings put secure immersive_mode_confirmations confirmed")
     shell("cmd uimode night yes")
+    shell("settings put global hide_error_dialogs 1")
+    time.sleep(60)  # let the emulator finish starting up
 
     set_screen(1080, 2400, 420)
-    step("phone/first-run", lambda: first_run("phone"))
+    first_run("phone")
     library_tabs("phone")
     routes("phone", ROUTES)
     detail_pages("phone")
