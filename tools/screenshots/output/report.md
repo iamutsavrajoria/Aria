@@ -1,0 +1,202 @@
+# Screenshot run
+
+Captured: 158
+
+## Not captured
+
+- phone/welcome: skip button not found
+- phone/library-playlists: could not find the Playlists tab
+- phone/library-songs: could not find the Songs tab
+- phone/library-albums: could not find the Albums tab
+- phone/library-artists: could not find the Artists tab
+- phone/library-podcasts: could not find the Podcasts tab
+- phone/album: could not find the Albums filter
+- phone/menu-album: could not find the Albums filter
+- phone/artist: could not find the Artists filter
+- phone/menu-artist: could not find the Artists filter
+- phone/online-playlist: could not find the Community playlists filter
+- phone/menu-online-playlist: could not find the Community playlists filter
+- phone/mini-player: could not find the Songs filter
+- phone/now-playing: could not find the mini player
+- phone/queue: could not find the Queue button
+- phone/lyrics: could not find the Lyrics button
+- phone/sleep-timer: could not find the Sleep timer button
+- phone/player-menu: could not find the More button
+- tablet/library-playlists: could not find the Playlists tab
+- tablet/library-songs: could not find the Songs tab
+- tablet/library-albums: could not find the Albums tab
+- tablet/library-artists: could not find the Artists tab
+- tablet/library-podcasts: could not find the Podcasts tab
+- tablet/album: could not find the Albums filter
+- tablet/menu-album: could not find the Albums filter
+- tablet/artist: could not find the Artists filter
+- tablet/menu-artist: could not find the Artists filter
+- tablet/online-playlist: could not find the Community playlists filter
+- tablet/menu-online-playlist: could not find the Community playlists filter
+- tablet/mini-player: could not find the Songs filter
+- tablet/now-playing: could not find the mini player
+- tablet/queue: could not find the Queue button
+- tablet/lyrics: could not find the Lyrics button
+- tablet/sleep-timer: could not find the Sleep timer button
+- tablet/player-menu: could not find the More button
+
+## Captured
+
+- phone/welcome
+- phone/home
+- phone/podcasts
+- phone/search_input
+- phone/library
+- phone/listen_together
+- phone/listen_together_from_topbar
+- phone/listen_together-chat
+- phone/history
+- phone/stats
+- phone/profile
+- phone/local_songs
+- phone/wrapped
+- phone/mood_and_genres
+- phone/account
+- phone/new_release
+- phone/new_release-2
+- phone/charts_screen
+- phone/music_flow
+- phone/music_flow-2
+- phone/recognition
+- phone/recognition_history
+- phone/generate
+- phone/uptime
+- phone/update
+- phone/equalizer
+- phone/equalizer-2
+- phone/login
+- phone/blocked_artists
+- phone/disliked_songs
+- phone/home_row-pod_top_shows
+- phone/auto_playlist-liked
+- phone/auto_playlist-downloaded
+- phone/cache_playlist-cached
+- phone/top_playlist-50
+- phone/top_playlist-50-2
+- phone/bottom_playlist-50
+- phone/ambient_settings
+- phone/settings
+- phone/settings-account
+- phone/settings-account-2
+- phone/settings-integrations
+- phone/settings-appearance
+- phone/settings-appearance-theme
+- phone/settings-appearance-haptics
+- phone/settings-appearance-app_icon
+- phone/settings-appearance-home_layout
+- phone/settings-appearance-font
+- phone/settings-appearance-liquidglass
+- phone/settings-listening_summary
+- phone/settings-content
+- phone/settings-ai
+- phone/settings-player
+- phone/settings-equalizer
+- phone/settings-privacy
+- phone/settings-backup_restore
+- phone/settings-music_flow
+- phone/settings-extensions
+- phone/settings-discord
+- phone/settings-lastfm
+- phone/settings-discord-experimental
+- phone/settings-spotify_import
+- phone/settings-spotify_import-2
+- phone/settings-integrations-listen_together
+- phone/settings-update
+- phone/settings-aria_connect
+- phone/settings-about
+- phone/settings-changelog
+- phone/settings-commits
+- phone/settings-navidrome_login
+- phone/settings-navidrome_dashboard
+- phone/settings-navidrome_dashboard-2
+- phone/settings-jellyfin_login
+- phone/settings-jellyfin_dashboard
+- phone/settings-jellyfin_dashboard-2
+- phone/settings-spotify_login
+- phone/search-results
+- phone/queue-swiped
+- widgets/AriaModernWidgetReceiver
+- widgets/AriaShowcaseWidgetReceiver
+- widgets/AriaSlimWidgetReceiver
+- widgets/AriaSquareWidgetReceiver
+- widgets/AriaVinylWidgetReceiver
+- widgets/MusicRecognizerWidgetReceiver
+- widgets/PlaylistWidgetReceiver
+- tablet/home
+- tablet/podcasts
+- tablet/search_input
+- tablet/library
+- tablet/listen_together
+- tablet/listen_together_from_topbar
+- tablet/listen_together-chat
+- tablet/history
+- tablet/stats
+- tablet/profile
+- tablet/local_songs
+- tablet/wrapped
+- tablet/mood_and_genres
+- tablet/mood_and_genres-2
+- tablet/account
+- tablet/new_release
+- tablet/charts_screen
+- tablet/music_flow
+- tablet/recognition
+- tablet/recognition_history
+- tablet/generate
+- tablet/uptime
+- tablet/update
+- tablet/equalizer
+- tablet/blocked_artists
+- tablet/disliked_songs
+- tablet/home_row-pod_top_shows
+- tablet/auto_playlist-liked
+- tablet/auto_playlist-liked-2
+- tablet/auto_playlist-downloaded
+- tablet/cache_playlist-cached
+- tablet/cache_playlist-cached-2
+- tablet/top_playlist-50
+- tablet/bottom_playlist-50
+- tablet/bottom_playlist-50-2
+- tablet/ambient_settings
+- tablet/settings
+- tablet/settings-account
+- tablet/settings-integrations
+- tablet/settings-appearance
+- tablet/settings-appearance-theme
+- tablet/settings-appearance-theme-2
+- tablet/settings-appearance-haptics
+- tablet/settings-appearance-app_icon
+- tablet/settings-appearance-home_layout
+- tablet/settings-appearance-font
+- tablet/settings-appearance-liquidglass
+- tablet/settings-listening_summary
+- tablet/settings-content
+- tablet/settings-ai
+- tablet/settings-player
+- tablet/settings-equalizer
+- tablet/settings-privacy
+- tablet/settings-backup_restore
+- tablet/settings-music_flow
+- tablet/settings-extensions
+- tablet/settings-discord
+- tablet/settings-lastfm
+- tablet/settings-lastfm-2
+- tablet/settings-discord-experimental
+- tablet/settings-spotify_import
+- tablet/settings-integrations-listen_together
+- tablet/settings-update
+- tablet/settings-aria_connect
+- tablet/settings-about
+- tablet/settings-changelog
+- tablet/settings-commits
+- tablet/settings-navidrome_login
+- tablet/settings-navidrome_dashboard
+- tablet/settings-jellyfin_login
+- tablet/settings-jellyfin_dashboard
+- tablet/search-results
+- tablet/queue-swiped
