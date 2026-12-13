@@ -18,6 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.aria.music.ui.component.glassIfOn
+import com.aria.music.ui.component.useGlassSurfaces
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -44,10 +47,10 @@ fun UpdateInfoDialog(onDismiss: () -> Unit) {
 
   BasicAlertDialog(onDismissRequest = onDismiss) {
     Surface(
-      modifier = Modifier.padding(horizontal = 24.dp).widthIn(max = 320.dp),
+      modifier = Modifier.padding(horizontal = 24.dp).widthIn(max = 320.dp).glassIfOn(androidx.compose.foundation.shape.RoundedCornerShape(30.dp)),
       shape = cardShape,
-      color = MaterialTheme.colorScheme.surfaceContainerHigh,
-      tonalElevation = 8.dp,
+      color = if (useGlassSurfaces()) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+      tonalElevation = if (useGlassSurfaces()) 0.dp else 8.dp,
     ) {
       Column(
         modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),
@@ -56,7 +59,7 @@ fun UpdateInfoDialog(onDismiss: () -> Unit) {
         Surface(
           modifier = Modifier.padding(horizontal = 0.dp),
           shape = blockShape,
-          color = MaterialTheme.colorScheme.surfaceContainer,
+          color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (useGlassSurfaces()) 0.35f else 1f),
         ) {
           Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
@@ -107,7 +110,7 @@ fun UpdateInfoDialog(onDismiss: () -> Unit) {
         Surface(
           modifier = Modifier,
           shape = blockShape,
-          color = MaterialTheme.colorScheme.surfaceContainerLow,
+          color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = if (useGlassSurfaces()) 0.35f else 1f),
         ) {
           Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),

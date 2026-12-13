@@ -1100,7 +1100,7 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(Unit) {
           val prefs = context.dataStore.data.first()
           val lastOpened = prefs[com.aria.music.constants.LastOpenedVersionCodeKey] ?: -1
-          if (lastOpened < BuildConfig.VERSION_CODE) {
+          if (lastOpened < 0) {
             showWelcomeDialog = true
           }
         }
@@ -1962,15 +1962,24 @@ class MainActivity : ComponentActivity() {
             )
           }
           if (showWelcomeDialog) {
-            WelcomeDialog(
-              onDismissRequest = {
-                showWelcomeDialog = false
-                coroutineScope.launch {
-                  context.dataStore.edit {
-                    it[com.aria.music.constants.LastOpenedVersionCodeKey] =
-                      BuildConfig.VERSION_CODE
-                  }
+            val finishWelcome = {
+              showWelcomeDialog = false
+              coroutineScope.launch {
+                context.dataStore.edit {
+                  it[com.aria.music.constants.LastOpenedVersionCodeKey] = BuildConfig.VERSION_CODE
                 }
+              }
+              Unit
+            }
+            WelcomeDialog(
+              onDismissRequest = finishWelcome,
+              onConnectYouTube = {
+                finishWelcome()
+                navController.navigate("login")
+              },
+              onConnectSpotify = {
+                finishWelcome()
+                navController.navigate("settings/spotify_login")
               },
             )
           }

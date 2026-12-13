@@ -8,6 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.aria.music.ui.component.glassIfOn
+import com.aria.music.ui.component.useGlassSurfaces
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -54,10 +57,10 @@ fun UpdateAvailableDialog(
 
   BasicAlertDialog(onDismissRequest = onDismiss) {
     Surface(
-      modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+      modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().glassIfOn(androidx.compose.foundation.shape.RoundedCornerShape(30.dp)),
       shape = cardShape,
-      color = MaterialTheme.colorScheme.surfaceContainerHigh,
-      tonalElevation = 8.dp,
+      color = if (useGlassSurfaces()) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+      tonalElevation = if (useGlassSurfaces()) 0.dp else 8.dp,
     ) {
       Column(
         modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),
@@ -65,7 +68,7 @@ fun UpdateAvailableDialog(
       ) {
         Surface(
           shape = blockShape,
-          color = MaterialTheme.colorScheme.surfaceContainer,
+          color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (useGlassSurfaces()) 0.35f else 1f),
         ) {
           Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
@@ -112,7 +115,7 @@ fun UpdateAvailableDialog(
           Surface(
             modifier = Modifier.weight(1f, fill = false),
             shape = blockShape,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = if (useGlassSurfaces()) 0.35f else 1f),
           ) {
             Column(
               modifier =
