@@ -1,0 +1,265 @@
+# Screenshot run
+
+Captured: 222
+
+## Not captured
+
+- phone/library-playlists: could not find the Playlists tab
+- phone/library-songs: could not find the Songs tab
+- phone/library-albums: could not find the Albums tab
+- phone/library-artists: could not find the Artists tab
+- phone/library-podcasts: could not find the Podcasts tab
+- phone/album: could not find the Albums filter
+- phone/menu-album: could not find the Albums filter
+- phone/artist: could not find the Artists filter
+- phone/menu-artist: could not find the Artists filter
+- phone/online-playlist: could not find the Community playlists filter
+- phone/menu-online-playlist: could not find the Community playlists filter
+- phone/mini-player: could not find the Songs filter
+- phone/now-playing: could not find the mini player
+- phone/queue: could not find the Queue button
+- phone/lyrics: could not find the Lyrics button
+- phone/sleep-timer: could not find the Sleep timer button
+- phone/queue-swiped: the app closed or crashed
+- tablet/library-playlists: could not find the Playlists tab
+- tablet/library-songs: could not find the Songs tab
+- tablet/library-albums: could not find the Albums tab
+- tablet/library-artists: could not find the Artists tab
+- tablet/library-podcasts: could not find the Podcasts tab
+- tablet/album: could not find the Albums filter
+- tablet/menu-album: could not find the Albums filter
+- tablet/artist: could not find the Artists filter
+- tablet/menu-artist: could not find the Artists filter
+- tablet/online-playlist: could not find the Community playlists filter
+- tablet/menu-online-playlist: could not find the Community playlists filter
+- tablet/mini-player: could not find the Songs filter
+- tablet/now-playing: could not find the mini player
+- tablet/queue: could not find the Queue button
+- tablet/lyrics: could not find the Lyrics button
+- tablet/sleep-timer: could not find the Sleep timer button
+- tablet/queue-swiped: the app closed or crashed
+
+## Captured
+
+- phone/welcome
+- phone/pick-a-look
+- phone/home
+- phone/home-2
+- phone/home-3
+- phone/podcasts
+- phone/podcasts-2
+- phone/search_input
+- phone/library
+- phone/library-2
+- phone/listen_together
+- phone/listen_together-2
+- phone/listen_together_from_topbar
+- phone/listen_together_from_topbar-2
+- phone/listen_together-chat
+- phone/listen_together-chat-2
+- phone/history
+- phone/history-2
+- phone/stats
+- phone/stats-2
+- phone/profile
+- phone/local_songs
+- phone/local_songs-2
+- phone/wrapped
+- phone/mood_and_genres
+- phone/mood_and_genres-2
+- phone/account
+- phone/account-2
+- phone/new_release
+- phone/new_release-2
+- phone/charts_screen
+- phone/music_flow
+- phone/music_flow-2
+- phone/recognition
+- phone/recognition-2
+- phone/recognition_history
+- phone/recognition_history-2
+- phone/generate
+- phone/uptime
+- phone/uptime-2
+- phone/update
+- phone/update-2
+- phone/equalizer
+- phone/equalizer-2
+- phone/login
+- phone/login-2
+- phone/blocked_artists
+- phone/disliked_songs
+- phone/disliked_songs-2
+- phone/home_row-pod_top_shows
+- phone/auto_playlist-liked
+- phone/auto_playlist-liked-2
+- phone/auto_playlist-downloaded
+- phone/cache_playlist-cached
+- phone/cache_playlist-cached-2
+- phone/top_playlist-50
+- phone/top_playlist-50-2
+- phone/bottom_playlist-50
+- phone/ambient_settings
+- phone/ambient_settings-2
+- phone/settings
+- phone/settings-2
+- phone/settings-account
+- phone/settings-account-2
+- phone/settings-integrations
+- phone/settings-integrations-2
+- phone/settings-integrations-3
+- phone/settings-appearance
+- phone/settings-appearance-2
+- phone/settings-appearance-3
+- phone/settings-appearance-theme
+- phone/settings-appearance-haptics
+- phone/settings-appearance-haptics-2
+- phone/settings-appearance-app_icon
+- phone/settings-appearance-app_icon-2
+- phone/settings-appearance-app_icon-3
+- phone/settings-appearance-home_layout
+- phone/settings-appearance-font
+- phone/settings-appearance-font-2
+- phone/settings-appearance-liquidglass
+- phone/settings-appearance-liquidglass-2
+- phone/settings-listening_summary
+- phone/settings-listening_summary-2
+- phone/settings-listening_summary-3
+- phone/settings-content
+- phone/settings-ai
+- phone/settings-ai-2
+- phone/settings-player
+- phone/settings-player-2
+- phone/settings-equalizer
+- phone/settings-equalizer-2
+- phone/settings-equalizer-3
+- phone/settings-privacy
+- phone/settings-backup_restore
+- phone/settings-backup_restore-2
+- phone/settings-backup_restore-3
+- phone/settings-music_flow
+- phone/settings-music_flow-2
+- phone/settings-music_flow-3
+- phone/settings-extensions
+- phone/settings-extensions-2
+- phone/settings-extensions-3
+- phone/settings-discord
+- phone/settings-lastfm
+- phone/settings-lastfm-2
+- phone/settings-discord-experimental
+- phone/settings-discord-experimental-2
+- phone/settings-spotify_import
+- phone/settings-spotify_import-2
+- phone/settings-spotify_import-3
+- phone/settings-integrations-listen_together
+- phone/settings-update
+- phone/settings-update-2
+- phone/settings-aria_connect
+- phone/settings-aria_connect-2
+- phone/settings-about
+- phone/settings-about-2
+- phone/settings-about-3
+- phone/settings-changelog
+- phone/settings-commits
+- phone/settings-commits-2
+- phone/settings-navidrome_login
+- phone/settings-navidrome_login-2
+- phone/settings-navidrome_dashboard
+- phone/settings-navidrome_dashboard-2
+- phone/settings-jellyfin_login
+- phone/settings-jellyfin_login-2
+- phone/settings-jellyfin_login-3
+- phone/settings-jellyfin_dashboard
+- phone/settings-spotify_login
+- phone/settings-spotify_login-2
+- phone/settings-spotify_login-3
+- phone/search-results
+- phone/player-menu
+- phone/queue-swiped
+- widgets/AriaModernWidgetReceiver
+- widgets/AriaShowcaseWidgetReceiver
+- widgets/AriaSlimWidgetReceiver
+- widgets/AriaSquareWidgetReceiver
+- widgets/AriaVinylWidgetReceiver
+- widgets/MusicRecognizerWidgetReceiver
+- widgets/PlaylistWidgetReceiver
+- tablet/home
+- tablet/home-2
+- tablet/home-3
+- tablet/home-4
+- tablet/podcasts
+- tablet/podcasts-2
+- tablet/search_input
+- tablet/library
+- tablet/listen_together
+- tablet/listen_together_from_topbar
+- tablet/listen_together-chat
+- tablet/history
+- tablet/stats
+- tablet/profile
+- tablet/local_songs
+- tablet/wrapped
+- tablet/mood_and_genres
+- tablet/account
+- tablet/new_release
+- tablet/charts_screen
+- tablet/music_flow
+- tablet/recognition
+- tablet/recognition-2
+- tablet/recognition_history
+- tablet/generate
+- tablet/uptime
+- tablet/update
+- tablet/equalizer
+- tablet/blocked_artists
+- tablet/disliked_songs
+- tablet/home_row-pod_top_shows
+- tablet/auto_playlist-liked
+- tablet/auto_playlist-downloaded
+- tablet/cache_playlist-cached
+- tablet/top_playlist-50
+- tablet/bottom_playlist-50
+- tablet/ambient_settings
+- tablet/settings
+- tablet/settings-2
+- tablet/settings-account
+- tablet/settings-integrations
+- tablet/settings-appearance
+- tablet/settings-appearance-theme
+- tablet/settings-appearance-haptics
+- tablet/settings-appearance-haptics-2
+- tablet/settings-appearance-app_icon
+- tablet/settings-appearance-home_layout
+- tablet/settings-appearance-home_layout-2
+- tablet/settings-appearance-font
+- tablet/settings-appearance-liquidglass
+- tablet/settings-listening_summary
+- tablet/settings-content
+- tablet/settings-ai
+- tablet/settings-player
+- tablet/settings-equalizer
+- tablet/settings-privacy
+- tablet/settings-privacy-2
+- tablet/settings-backup_restore
+- tablet/settings-music_flow
+- tablet/settings-extensions
+- tablet/settings-extensions-2
+- tablet/settings-discord
+- tablet/settings-lastfm
+- tablet/settings-discord-experimental
+- tablet/settings-spotify_import
+- tablet/settings-integrations-listen_together
+- tablet/settings-update
+- tablet/settings-aria_connect
+- tablet/settings-aria_connect-2
+- tablet/settings-about
+- tablet/settings-about-2
+- tablet/settings-changelog
+- tablet/settings-commits
+- tablet/settings-navidrome_login
+- tablet/settings-navidrome_dashboard
+- tablet/settings-jellyfin_login
+- tablet/settings-jellyfin_dashboard
+- tablet/search-results
+- tablet/player-menu
+- tablet/queue-swiped
