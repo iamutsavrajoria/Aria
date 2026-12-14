@@ -475,13 +475,28 @@ constructor(
 
   val podcasts = followed.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
+  /** Last loaded podcast content, kept while the app runs so the tab fills instantly on re-open. */
+  private object PodcastCache {
+    @Volatile var topShows: List<PlaylistItem> = emptyList()
+    @Volatile var topEpisodes: List<SongItem> = emptyList()
+    @Volatile var recEpisodes: List<SongItem> = emptyList()
+    @Volatile var recShows: List<PlaylistItem> = emptyList()
+  }
+
   val exploreSections = MutableStateFlow<List<HomePage.Section>>(emptyList())
 
   /** Chart-like shows and episodes from YouTube's podcast shelves, not yet followed. */
-  val topShows = MutableStateFlow<List<PlaylistItem>>(emptyList())
-  val topEpisodes = MutableStateFlow<List<SongItem>>(emptyList())
-  val recEpisodes = MutableStateFlow<List<SongItem>>(emptyList())
-  val recShows = MutableStateFlow<List<PlaylistItem>>(emptyList())
+  val topShows = MutableStateFlow(PodcastCache.topShows)
+  val topEpisodes = MutableStateFlow(PodcastCache.topEpisodes)
+  val recEpisodes = MutableStateFlow(PodcastCache.recEpisodes)
+  val recShows = MutableStateFlow(PodcastCache.recShows)
+
+  init {
+    viewModelScope.launch { topShows.collect { if (it.isNotEmpty()) PodcastCache.topShows = it } }
+    viewModelScope.launch { topEpisodes.collect { if (it.isNotEmpty()) PodcastCache.topEpisodes = it } }
+    viewModelScope.launch { recEpisodes.collect { if (it.isNotEmpty()) PodcastCache.recEpisodes = it } }
+    viewModelScope.launch { recShows.collect { if (it.isNotEmpty()) PodcastCache.recShows = it } }
+  }
   val loadFailed = MutableStateFlow(false)
   private var suggestionsFor = ""
   private var sectionsArePodcast = false

@@ -8,6 +8,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -159,6 +160,24 @@ fun FloatingMiniPlayer(
         }
         .then(modifier)
         .clipToBounds()
+        .pointerInput(isLanRemote) {
+          // Swiping the mini player down stops the music, clears the queue and removes the bar.
+          var total = 0f
+          detectVerticalDragGestures(
+            onDragStart = { total = 0f },
+            onDragCancel = { total = 0f },
+            onVerticalDrag = { _, dragAmount -> total += dragAmount },
+            onDragEnd = {
+              if (total > 36.dp.toPx() && !isLanRemote) {
+                playerConnection.service.clearAutomix()
+                playerConnection.player.stop()
+                playerConnection.player.clearMediaItems()
+                playerConnection.service.clearPersistedQueueFiles()
+              }
+              total = 0f
+            },
+          )
+        }
         .then(
           if (swipeEnabled) {
             Modifier.pointerInput(Unit) {

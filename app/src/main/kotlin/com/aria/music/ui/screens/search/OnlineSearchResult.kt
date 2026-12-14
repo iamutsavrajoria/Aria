@@ -432,8 +432,47 @@ fun OnlineSearchResult(
               spotifyShown.map { songKey(it.name, it.artists.firstOrNull()?.name.orEmpty()) }.toSet()
             val summaries =
               if (searchSource == "spotify") emptyList() else searchSummary?.summaries.orEmpty()
+            // The artist a search is about comes first: an exact or near-exact name match is the
+            // top result, and a song search shows the song's artist as the second result.
+            fun normName(v: String) = v.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
+            val allYtItems = searchSummary?.summaries.orEmpty().flatMap { it.items }
+            val allArtists = allYtItems.filterIsInstance<ArtistItem>()
+            val q = normName(query.text)
+            val queryArtist =
+              if (searchSource == "spotify" || q.length < 2) null
+              else
+                allArtists.firstOrNull { normName(it.title) == q }
+                  ?: allArtists.firstOrNull {
+                    val n = normName(it.title)
+                    n.length >= 3 && (n.startsWith(q) || q.startsWith(n))
+                  }
+            val firstSongArtist =
+              spotifyShown.firstOrNull()?.artists?.firstOrNull()?.name
+                ?: (allYtItems.firstOrNull { it is SongItem } as? SongItem)
+                  ?.artists
+                  ?.firstOrNull()
+                  ?.name
+            val songArtist =
+              if (searchSource == "spotify" || queryArtist != null || firstSongArtist == null) null
+              else allArtists.firstOrNull { normName(it.title) == normName(firstSongArtist) }
+            val promotedId = (queryArtist ?: songArtist)?.id
+            if (queryArtist != null) {
+              item(key = "top_artist_title") { NavigationTitle("Top result") }
+              item(key = "top_artist") { ytItemContent(queryArtist, 0, 1) }
+            }
+            if (songArtist != null && spotifyShown.isEmpty()) {
+              item(key = "song_artist_title") { NavigationTitle("Artist") }
+              item(key = "song_artist") { ytItemContent(songArtist, 0, 1) }
+            }
+            val injectArtist: (@Composable LazyItemScope.() -> Unit)? =
+              if (songArtist != null && spotifyShown.isNotEmpty()) {
+                { ytItemContent(songArtist, 0, 1) }
+              } else null
             if (searchSource != "youtube") {
-              spotifyResultsSection(spotifyShown) { index ->
+              spotifyResultsSection(
+                spotifyShown,
+                injectAfterFirst = injectArtist,
+              ) { index ->
                 spotifyViewModel.playTracks(
                   title = query.text,
                   tracks = spotifyShown,
@@ -447,10 +486,11 @@ fun OnlineSearchResult(
               val shownItems =
                 if (searchSource == "all")
                   summary.items.filterNot {
-                    it is SongItem &&
-                      songKey(it.title, it.artists.firstOrNull()?.name.orEmpty()) in spotifyKeys
+                    (it is SongItem &&
+                      songKey(it.title, it.artists.firstOrNull()?.name.orEmpty()) in spotifyKeys) ||
+                      (promotedId != null && it.id == promotedId)
                   }
-                else summary.items
+                else summary.items.filterNot { promotedId != null && it.id == promotedId }
               if (shownItems.isNotEmpty()) {
                 item { NavigationTitle(summary.title) }
                 itemsIndexed(
@@ -531,11 +571,13 @@ private fun songKey(title: String, artist: String): String =
 /** Songs from Spotify, in the same row style as the YouTube results. */
 private fun androidx.compose.foundation.lazy.LazyListScope.spotifyResultsSection(
   tracks: List<com.aria.music.spotify.models.SpotifyTrack>,
+  injectAfterFirst: (@Composable androidx.compose.foundation.lazy.LazyItemScope.() -> Unit)? = null,
   onPlay: (Int) -> Unit,
 ) {
   if (tracks.isEmpty()) return
   item(key = "spotify_title") { NavigationTitle("Songs from Spotify") }
   itemsIndexed(tracks.take(8), key = { _, t -> "spotify_${t.id}" }) { index, track ->
+    Column {
     androidx.compose.foundation.layout.Row(
       verticalAlignment = Alignment.CenterVertically,
       modifier =
@@ -568,6 +610,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.spotifyResultsSection
           overflow = TextOverflow.Ellipsis,
         )
       }
+    }
+    if (index == 0) injectAfterFirst?.invoke(this@itemsIndexed)
     }
   }
 }
