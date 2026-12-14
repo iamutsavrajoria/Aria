@@ -697,31 +697,6 @@ fun PlayerSettings(
             ),
           )
           if (automixCrossfade) {
-            add(
-              Material3SettingsItem(
-                isHighlighted = highlightKey == stringResource(R.string.automix_debug),
-                icon = painterResource(R.drawable.bug_report),
-                title = { Text(stringResource(R.string.automix_debug)) },
-                description = { Text(stringResource(R.string.automix_debug_desc)) },
-                trailingContent = {
-                  AriaSwitch(
-                    checked = automixDebugOverlay,
-                    onCheckedChange = onAutomixDebugOverlayChange,
-                    thumbContent = {
-                      Icon(
-                        painter =
-                          painterResource(
-                            id = if (automixDebugOverlay) R.drawable.check else R.drawable.close,
-                          ),
-                        contentDescription = null,
-                        modifier = Modifier.size(SwitchDefaults.IconSize),
-                      )
-                    },
-                  )
-                },
-                onClick = { onAutomixDebugOverlayChange(!automixDebugOverlay) },
-              ),
-            )
           }
 
           add(
@@ -793,32 +768,6 @@ fun PlayerSettings(
           )
           add(
             Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.skip_silence_instant)),
-              icon = painterResource(R.drawable.skip_next),
-              title = { Text(stringResource(R.string.skip_silence_instant)) },
-              description = { Text(stringResource(R.string.skip_silence_instant_desc)) },
-              trailingContent = {
-                AriaSwitch(
-                  checked = skipSilenceInstant,
-                  onCheckedChange = { onSkipSilenceInstantChange(it) },
-                  enabled = skipSilence,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id = if (skipSilenceInstant) R.drawable.check else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              onClick = { if (skipSilence) onSkipSilenceInstantChange(!skipSilenceInstant) },
-            ),
-          )
-          add(
-            Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.audio_normalization)),
               icon = painterResource(R.drawable.volume_up),
               title = { Text(stringResource(R.string.audio_normalization)) },
@@ -863,86 +812,6 @@ fun PlayerSettings(
                 )
               },
               onClick = { onVarispeedChange(!varispeed) },
-            ),
-          )
-          add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.audio_loudness_preset)),
-              icon = painterResource(R.drawable.volume_up),
-              title = { Text(stringResource(R.string.audio_loudness_preset)) },
-              description = {
-                Text(
-                  when (audioLoudnessPreset) {
-                    com.aria.music.constants.AudioLoudnessPreset.QUIET ->
-                      stringResource(R.string.loudness_preset_quiet)
-                    com.aria.music.constants.AudioLoudnessPreset.NORMAL ->
-                      stringResource(R.string.loudness_preset_normal)
-                    com.aria.music.constants.AudioLoudnessPreset.LOUD ->
-                      stringResource(R.string.loudness_preset_loud)
-                    com.aria.music.constants.AudioLoudnessPreset.AGGRESSIVE ->
-                      stringResource(R.string.loudness_preset_aggressive)
-                  },
-                )
-              },
-              onClick = { showLoudnessPresetDialog = true },
-            ),
-          )
-          add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.spatial_audio)),
-              icon = painterResource(R.drawable.graphic_eq),
-              title = { Text(stringResource(R.string.spatial_audio)) },
-              description = { Text(stringResource(R.string.spatial_audio_desc)) },
-              trailingContent = {
-                AriaSwitch(
-                  checked = spatialAudio,
-                  onCheckedChange = onSpatialAudioChange,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id = if (spatialAudio) R.drawable.check else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              onClick = { onSpatialAudioChange(!spatialAudio) },
-            ),
-          )
-          add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.audio_offload)),
-              icon = painterResource(R.drawable.graphic_eq),
-              title = { Text(stringResource(R.string.audio_offload)) },
-              description = {
-                Text(
-                  if (crossfadeEnabled) stringResource(R.string.audio_offload_disabled_by_crossfade)
-                  else stringResource(R.string.audio_offload_description),
-                )
-              },
-              trailingContent = {
-                AriaSwitch(
-                  checked = if (crossfadeEnabled) false else audioOffload,
-                  onCheckedChange = onAudioOffloadChange,
-                  enabled = !crossfadeEnabled,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id =
-                            if (!crossfadeEnabled && audioOffload) R.drawable.check
-                            else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              onClick = { if (!crossfadeEnabled) onAudioOffloadChange(!audioOffload) },
             ),
           )
 
@@ -1044,31 +913,6 @@ fun PlayerSettings(
               ),
             )
           }
-          add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.seek_seconds_addup)),
-              icon = painterResource(R.drawable.arrow_forward),
-              title = { Text(stringResource(R.string.seek_seconds_addup)) },
-              description = { Text(stringResource(R.string.seek_seconds_addup_description)) },
-              trailingContent = {
-                AriaSwitch(
-                  checked = seekExtraSeconds,
-                  onCheckedChange = onSeekExtraSeconds,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id = if (seekExtraSeconds) R.drawable.check else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              onClick = { onSeekExtraSeconds(!seekExtraSeconds) },
-            ),
-          )
           add(
             Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.aria_equalizer)),
@@ -1357,28 +1201,7 @@ fun PlayerSettings(
             },
             onClick = { onLanSyncEnabledChange(!lanSyncEnabled) },
           ),
-          Material3SettingsItem(
-            isHighlighted =
-              (highlightKey == stringResource(R.string.pause_music_when_media_is_muted)),
-            icon = painterResource(R.drawable.volume_off_pause),
-            title = { Text(stringResource(R.string.pause_music_when_media_is_muted)) },
-            description = { Text(stringResource(R.string.pause_music_when_media_is_muted_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = pauseOnMute,
-                onCheckedChange = onPauseOnMuteChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(id = if (pauseOnMute) R.drawable.check else R.drawable.close),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onPauseOnMuteChange(!pauseOnMute) },
-          ),
+          
           Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.resume_on_bluetooth_connect)),
             icon = painterResource(R.drawable.bluetooth),
@@ -1402,31 +1225,7 @@ fun PlayerSettings(
             },
             onClick = { onResumeOnBluetoothConnectChange(!resumeOnBluetoothConnect) },
           ),
-          Material3SettingsItem(
-            isHighlighted =
-              (highlightKey == stringResource(R.string.autoplay_on_automotive_connect)),
-            icon = painterResource(R.drawable.auto_play),
-            title = { Text(stringResource(R.string.autoplay_on_automotive_connect)) },
-            description = { Text(stringResource(R.string.autoplay_on_automotive_connect_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = autoplayOnAutomotiveConnect,
-                onCheckedChange = onAutoplayOnAutomotiveConnectChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id =
-                          if (autoplayOnAutomotiveConnect) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onAutoplayOnAutomotiveConnectChange(!autoplayOnAutomotiveConnect) },
-          ),
+          
           Material3SettingsItem(
             isHighlighted =
               (highlightKey == stringResource(R.string.keep_screen_on_when_player_is_expanded)),

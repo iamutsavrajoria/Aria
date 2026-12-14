@@ -115,6 +115,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -779,11 +780,19 @@ fun BottomSheetPlayer(
     }
   }
 
+  // A bright album colour behind white text made the player unreadable: when the gradient is
+  // light, the text and buttons switch to dark.
+  val brightGradient =
+    playerBackground == PlayerBackgroundStyle.GRADIENT &&
+      gradientColors.isNotEmpty() &&
+      gradientColors.take(3).map { it.luminance() }.average() * 0.8 > 0.5
+
   val TextBackgroundColor by
     animateColorAsState(
       targetValue =
         when {
           isLocalMedia -> Color.White
+          brightGradient -> Color(0xFF111111)
           playerBackground == PlayerBackgroundStyle.DEFAULT ->
             MaterialTheme.colorScheme.onBackground
           else -> Color.White
@@ -796,6 +805,7 @@ fun BottomSheetPlayer(
       targetValue =
         when {
           isLocalMedia -> Color.Black
+          brightGradient -> Color.White
           playerBackground == PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.surface
           else -> Color.Black
         },

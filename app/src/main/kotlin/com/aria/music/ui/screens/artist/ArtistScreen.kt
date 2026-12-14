@@ -215,7 +215,25 @@ fun ArtistScreen(
       state = lazyListState,
       contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
     ) {
-      if (artistPage == null && !showLocal) {
+      if (artistPage == null && !showLocal && viewModel.loadFailed) {
+        item(key = "load_failed") {
+          Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth().padding(top = 160.dp, start = 24.dp, end = 24.dp),
+          ) {
+            Text(
+              "Couldn't load this artist. Check your connection and try again.",
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            androidx.compose.material3.Button(onClick = { viewModel.fetchArtistsFromYTM() }) {
+              Text("Retry")
+            }
+          }
+        }
+      }
+      if (artistPage == null && !showLocal && !viewModel.loadFailed) {
         item(key = "shimmer") {
           ShimmerHost(modifier = Modifier.offset { IntOffset(x = 0, y = headerOffset) }) {
             Box(

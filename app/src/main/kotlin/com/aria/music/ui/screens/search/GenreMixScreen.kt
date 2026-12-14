@@ -62,6 +62,15 @@ import java.net.URLEncoder
 private val SpotifyGreen = Color(0xFF1DB954)
 private val YouTubeRed = Color(0xFFFF4E45)
 
+private class GenreCached(
+  val ytSongs: List<SongItem>,
+  val spSongs: List<SpotifyTrack>,
+  val playlists: List<GenrePlaylist>,
+)
+
+/** Last result of each genre page, kept while the app runs so a revisit shows it straight away. */
+private val genreCache = java.util.concurrent.ConcurrentHashMap<String, GenreCached>()
+
 private class GenrePlaylist(
   val id: String,
   val name: String,
@@ -85,15 +94,25 @@ fun GenreMixScreen(
   spotifyViewModel: SpotifyHomeViewModel = hiltViewModel(),
 ) {
   val playerConnection = LocalPlayerConnection.current ?: return
-  var ytSongs by remember { mutableStateOf<List<SongItem>>(emptyList()) }
-  var spSongs by remember { mutableStateOf<List<SpotifyTrack>>(emptyList()) }
-  var playlists by remember { mutableStateOf<List<GenrePlaylist>>(emptyList()) }
-  var loading by remember { mutableStateOf(true) }
+  val cacheKey = "$src|$query"
+  val cached = remember(cacheKey) { genreCache[cacheKey] }
+  var ytSongs by remember { mutableStateOf(cached?.ytSongs.orEmpty()) }
+  var spSongs by remember { mutableStateOf(cached?.spSongs.orEmpty()) }
+  var playlists by remember { mutableStateOf(cached?.playlists.orEmpty()) }
+  var loading by remember { mutableStateOf(cached == null) }
+  var reloadKey by remember { mutableStateOf(0) }
   val source = if (src == "spotify") "spotify" else "all"
   var showAllLists by remember { mutableStateOf(false) }
   var showAll by remember { mutableStateOf(false) }
 
-  LaunchedEffect(query) {
+  LaunchedEffect(loading) {
+    if (!loading && (ytSongs.isNotEmpty() || playlists.isNotEmpty())) {
+      genreCache[cacheKey] = GenreCached(ytSongs, spSongs, playlists)
+    }
+  }
+
+  LaunchedEffect(query, reloadKey) {
+   if (ytSongs.isEmpty() && spSongs.isEmpty() && playlists.isEmpty()) loading = true
    try {
     val words =
       title.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 2 }
@@ -491,6 +510,14 @@ fun GenreMixScreen(
           modifier = Modifier.padding(16.dp),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+      }
+      item {
+        androidx.compose.material3.Button(
+          onClick = { reloadKey++ },
+          modifier = Modifier.padding(horizontal = 16.dp),
+        ) {
+          Text("Retry")
+        }
       }
     }
     item { Spacer(Modifier.height(120.dp)) }

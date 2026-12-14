@@ -1002,15 +1002,6 @@ fun ContentSettings(
             ),
           )
           if (proxyEnabled) {
-            add(
-              Material3SettingsItem(
-                isHighlighted = (highlightKey == stringResource(R.string.config_proxy)),
-                icon = painterResource(R.drawable.settings),
-                title = { Text(stringResource(R.string.config_proxy)) },
-                description = { Text(stringResource(R.string.config_proxy_desc)) },
-                onClick = { showProxyConfigurationDialog = true },
-              ),
-            )
           }
         },
     )
@@ -1156,13 +1147,7 @@ fun ContentSettings(
               }
             },
           ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.top_length)),
-            icon = painterResource(R.drawable.trending_up),
-            title = { Text(stringResource(R.string.top_length)) },
-            description = { Text(lengthTop) },
-            onClick = { showTopLengthDialog = true },
-          ),
+          
           Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.set_quick_picks)),
             icon = painterResource(R.drawable.home_outlined),

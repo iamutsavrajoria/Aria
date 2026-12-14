@@ -15,6 +15,7 @@ import java.nio.ByteOrder
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,9 +46,54 @@ object MusicRecognitionService {
 
   private const val QUIET_PEAK = 400
 
+  private var appContext: Context? = null
+  private var watchingNetwork = false
+  private val pendingScope = kotlinx.coroutines.CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob())
+
+  private fun pendingFile() = appContext?.let { java.io.File(it.filesDir, "pending_recognition.pcm") }
+
+  /** Keeps the newest audio when there was no connection, to be identified once back online. */
+  private fun savePending(pcm: ByteArray) {
+    runCatching { pendingFile()?.writeBytes(pcm) }
+    watchNetwork()
+  }
+
+  private fun watchNetwork() {
+    val ctx = appContext ?: return
+    if (watchingNetwork) return
+    watchingNetwork = true
+    runCatching {
+      val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+      cm.registerDefaultNetworkCallback(
+        object : android.net.ConnectivityManager.NetworkCallback() {
+          override fun onAvailable(network: android.net.Network) {
+            pendingScope.launch { retryPending() }
+          }
+        },
+      )
+    }
+  }
+
+  /** Identifies a recording saved while offline. A found song is posted like a normal result. */
+  private suspend fun retryPending() {
+    val file = pendingFile()?.takeIf { it.exists() } ?: return
+    val pcm = runCatching { file.readBytes() }.getOrNull() ?: return
+    val result = runCatching { lookup(pcm) }
+    when {
+      result.getOrNull() != null -> {
+        file.delete()
+        _recognitionStatus.value = result.getOrNull()!!
+      }
+      (result.exceptionOrNull()?.message ?: "").contains("No match", ignoreCase = true) ->
+        file.delete()
+      else -> Unit // still no connection: keep the recording for the next time
+    }
+  }
+
   @SuppressLint("MissingPermission")
   suspend fun recognize(context: Context): RecognitionStatus =
     withContext(Dispatchers.IO) {
+      appContext = context.applicationContext
       if (!hasRecordPermission(context)) {
         return@withContext RecognitionStatus.Error("Microphone permission not granted")
       }
@@ -147,8 +193,13 @@ object MusicRecognitionService {
         RecognitionStatus.NoMatch(
           "Couldn't hear much. Hold the phone closer to the speaker and turn the volume up.",
         )
-      failure != null ->
-        RecognitionStatus.Error(failure?.message ?: "Couldn't reach the recognition service")
+      failure != null -> {
+        val all = out.toByteArray()
+        savePending(if (all.size > windowBytes) all.copyOfRange(all.size - windowBytes, all.size) else all)
+        RecognitionStatus.Error(
+          "Couldn't reach the recognition service. This recording is saved and will be identified when you're back online.",
+        )
+      }
       else -> RecognitionStatus.NoMatch("No match found. Try again closer to the music, with less background noise.")
     }
   }

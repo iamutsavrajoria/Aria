@@ -1205,31 +1205,6 @@ fun AppearanceSettings(
               onClick = { navController.navigate("settings/appearance/liquidglass") },
             ),
           )
-          add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.enable_high_refresh_rate)),
-              icon = painterResource(R.drawable.speed),
-              title = { Text(stringResource(R.string.enable_high_refresh_rate)) },
-              description = { Text(stringResource(R.string.enable_high_refresh_rate_desc)) },
-              trailingContent = {
-                AriaSwitch(
-                  checked = enableHighRefreshRate,
-                  onCheckedChange = onEnableHighRefreshRateChange,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id = if (enableHighRefreshRate) R.drawable.check else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              onClick = { onEnableHighRefreshRateChange(!enableHighRefreshRate) },
-            ),
-          )
         },
     )
 
@@ -1730,29 +1705,7 @@ fun AppearanceSettings(
             onClick = { showLyricsAnimationStyleDialog = true },
           ),
           if (lyricsAnimationStyle == LyricsAnimationStyle.aria_1) {
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.apple_music_lyrics_blur)),
-              icon = painterResource(R.drawable.lyrics),
-              title = { Text(stringResource(R.string.apple_music_lyrics_blur)) },
-              description = { Text(stringResource(R.string.apple_music_lyrics_blur_desc)) },
-              trailingContent = {
-                AriaSwitch(
-                  checked = appleMusicLyricsBlur,
-                  onCheckedChange = onAppleMusicLyricsBlurChange,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id = if (appleMusicLyricsBlur) R.drawable.check else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              onClick = { onAppleMusicLyricsBlurChange(!appleMusicLyricsBlur) },
-            )
+            
           } else null,
           Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.standard_lyrics_blur)),
@@ -2038,13 +1991,7 @@ fun AppearanceSettings(
             },
             onClick = { showGridSizeDialog = true },
           ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.display_density)),
-            icon = painterResource(R.drawable.grid_view),
-            title = { Text(stringResource(R.string.display_density)) },
-            description = { Text(DensityScale.fromValue(densityScale).label) },
-            onClick = { showDensityScaleDialog = true },
-          ),
+          
         ),
     )
 

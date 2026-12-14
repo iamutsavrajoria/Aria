@@ -152,30 +152,6 @@ fun SettingsScreen(
       }
 
 
-      if (
-        aiLyricsText.lowercase().contains(searchLower) ||
-          aiLyricsDesc.lowercase().contains(searchLower)
-      ) {
-        add(
-          "Your music" to Material3SettingsItem(
-            isHighlighted = (highlightKey == aiLyricsText),
-            customIcon = {
-              Text(
-                text = "Ai",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                color =
-                  if (highlightKey == aiLyricsText) MaterialTheme.colorScheme.onSurface
-                  else MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            },
-            title = { Text(aiLyricsText) },
-            description = { Text(aiLyricsDesc) },
-            onClick = { navController.navigate("settings/ai") },
-          ),
-        )
-      }
-
       if ("listening summary".contains(searchLower)) {
         add(
           "Your music" to Material3SettingsItem(

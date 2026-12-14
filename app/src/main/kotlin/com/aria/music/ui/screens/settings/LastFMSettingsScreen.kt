@@ -373,52 +373,8 @@ fun LastFMSettingsScreen(navController: NavController) {
               enabled = isLoggedIn,
               icon = painterResource(R.drawable.queue_music),
             ),
-            Material3SettingsItem(
-              title = { Text(stringResource(R.string.lastfm_now_playing)) },
-              description = { Text(stringResource(R.string.lastfm_now_playing_desc)) },
-              trailingContent = {
-                AriaSwitch(
-                  checked = useNowPlaying,
-                  onCheckedChange = onUseNowPlayingChange,
-                  enabled = isLoggedIn && lastfmScrobbling,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id = if (useNowPlaying) R.drawable.check else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              enabled = isLoggedIn && lastfmScrobbling,
-              icon = painterResource(R.drawable.play),
-            ),
-            Material3SettingsItem(
-              title = { Text(stringResource(R.string.last_fm_send_likes)) },
-              description = { stringResource(R.string.last_fm_send_likes_description) },
-              trailingContent = {
-                AriaSwitch(
-                  checked = useSendLikes,
-                  onCheckedChange = onUseSendLikes,
-                  enabled = isLoggedIn,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id = if (useSendLikes) R.drawable.check else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              enabled = isLoggedIn,
-              icon = painterResource(R.drawable.thumb_up_like),
-            ),
+            
+            
           ),
       )
 
@@ -623,31 +579,9 @@ fun LastFMSettingsScreen(navController: NavController) {
         title = stringResource(R.string.scrobbling_configuration),
         items =
           listOf(
-            Material3SettingsItem(
-              title = { Text(stringResource(R.string.scrobble_min_track_duration)) },
-              description = { Text(makeTimeString((minTrackDuration * 1000).toLong())) },
-              onClick = { showMinTrackDurationDialog = true },
-              icon = painterResource(R.drawable.timer),
-            ),
-            Material3SettingsItem(
-              title = { Text(stringResource(R.string.scrobble_delay_percent)) },
-              description = {
-                Text(
-                  stringResource(
-                    R.string.sensitivity_percentage,
-                    (scrobbleDelayPercent * 100).roundToInt(),
-                  ),
-                )
-              },
-              onClick = { showScrobbleDelayPercentDialog = true },
-              icon = painterResource(R.drawable.timer),
-            ),
-            Material3SettingsItem(
-              title = { Text(stringResource(R.string.scrobble_delay_minutes)) },
-              description = { Text(makeTimeString((scrobbleDelaySeconds * 1000).toLong())) },
-              onClick = { showScrobbleDelaySecondsDialog = true },
-              icon = painterResource(R.drawable.timer),
-            ),
+            
+            
+            
           ),
       )
     }

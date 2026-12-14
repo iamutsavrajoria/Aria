@@ -47,6 +47,7 @@ constructor(
 ) : ViewModel() {
   val artistId = savedStateHandle.get<String>("artistId")!!
   var artistPage by mutableStateOf<ArtistPage?>(null)
+  var loadFailed by mutableStateOf(false)
 
   private val _artistVideoUrl = MutableStateFlow<String?>(null)
   val artistVideoUrl: StateFlow<String?> = _artistVideoUrl
@@ -123,6 +124,7 @@ constructor(
 
   fun fetchArtistsFromYTM() {
     if (artistId.startsWith("LOCAL_ARTIST_")) return
+    loadFailed = false
     viewModelScope.launch {
       val hideExplicit = context.dataStore.get(HideExplicitKey, false)
       val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
@@ -171,7 +173,10 @@ constructor(
             }
           }
         }
-        .onFailure { reportException(it) }
+        .onFailure {
+          reportException(it)
+          if (artistPage == null) loadFailed = true
+        }
     }
   }
 
