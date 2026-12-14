@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+
 import com.aria.music.ui.component.GlassIconButton
 
 import androidx.compose.foundation.layout.Arrangement
@@ -355,7 +357,7 @@ fun AccountSettingsScreen(
                 title = { Text(stringResource(R.string.more_content)) },
                 description = { Text(stringResource(R.string.more_content_desc)) },
                 trailingContent = {
-                  Switch(
+                  AriaSwitch(
                     checked = useLoginForBrowse,
                     onCheckedChange = {
                       YouTube.useLoginForBrowse = it
@@ -385,7 +387,7 @@ fun AccountSettingsScreen(
                 title = { Text(stringResource(R.string.yt_sync)) },
                 description = { Text(stringResource(R.string.yt_sync_desc)) },
                 trailingContent = {
-                  Switch(
+                  AriaSwitch(
                     checked = ytmSync,
                     onCheckedChange = onYtmSyncChange,
                     thumbContent = {

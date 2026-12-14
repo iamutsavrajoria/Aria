@@ -514,7 +514,7 @@ fun FloatingToolbarOverflowMenuButton(
                       title = { Text(stringResource(R.string.shuffle)) },
                       icon = painterResource(shuffleIconRes),
                       trailingContent = {
-                        Switch(
+                        AriaSwitch(
                           checked = shuffleEnabled,
                           onCheckedChange = { onShuffleClick() },
                           modifier = Modifier.scale(0.8f),

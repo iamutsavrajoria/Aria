@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.equalizer.axion
 
+import com.aria.music.ui.component.AriaSwitch
+
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -74,7 +76,7 @@ fun AxionEqScreen(onBackClick: () -> Unit, viewModel: AxionEqViewModel = hiltVie
               title = { Text(stringResource(R.string.eq_enable_title)) },
               description = { Text(stringResource(R.string.eq_enable_summary)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = enabled,
                   onCheckedChange = { viewModel.setEnabled(it) },
                   thumbContent = {

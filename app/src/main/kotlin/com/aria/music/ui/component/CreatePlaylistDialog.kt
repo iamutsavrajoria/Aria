@@ -125,7 +125,7 @@ fun CreatePlaylistDialog(
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
-          Switch(
+          AriaSwitch(
             checked = syncedPlaylist,
             onCheckedChange = {
               val isYtmSyncEnabled = context.isSyncEnabled()

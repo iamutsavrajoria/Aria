@@ -1,5 +1,8 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+import com.aria.music.ui.component.AriaSlider
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -149,7 +152,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_global_enabled)) },
             description = { Text(stringResource(R.string.liquid_glass_performance_warning)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = globalEnabled,
                 onCheckedChange = onGlobalEnabledChange,
                 enabled = true,
@@ -181,7 +184,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.floating_nav_bar)) },
             description = { Text(stringResource(R.string.floating_nav_bar_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = useFloatingNavBar,
                 onCheckedChange = onUseFloatingNavBarChange,
                 thumbContent = {
@@ -236,7 +239,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_chromatic_aberration)) },
             description = { Text(stringResource(R.string.liquid_glass_chromatic_aberration_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = chromaticAberration,
                 onCheckedChange = onChromaticAberrationChange,
                 thumbContent = {
@@ -258,7 +261,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_depth_effect)) },
             description = { Text(stringResource(R.string.liquid_glass_depth_effect_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = depthEffect,
                 onCheckedChange = onDepthEffectChange,
                 thumbContent = {
@@ -314,7 +317,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_player)) },
             description = { Text(stringResource(R.string.liquid_glass_player_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = playerEnabled,
                 onCheckedChange = onPlayerEnabledChange,
                 thumbContent = {
@@ -336,7 +339,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_mini_player)) },
             description = { Text(stringResource(R.string.liquid_glass_mini_player_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = miniPlayerEnabled,
                 onCheckedChange = onMiniPlayerEnabledChange,
                 thumbContent = {
@@ -358,7 +361,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_nav_bar)) },
             description = { Text(stringResource(R.string.liquid_glass_nav_bar_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = navBarEnabled,
                 onCheckedChange = onNavBarEnabledChange,
                 thumbContent = {
@@ -428,7 +431,7 @@ fun GlassEffectSettings(
           style = MaterialTheme.typography.bodyLarge,
           modifier = Modifier.padding(bottom = 16.dp),
         )
-        Slider(
+        AriaSlider(
           value = tempValue,
           onValueChange = { tempValue = it },
           valueRange = 0f..2f,
@@ -480,7 +483,7 @@ fun GlassEffectSettings(
           style = MaterialTheme.typography.bodyLarge,
           modifier = Modifier.padding(bottom = 16.dp),
         )
-        Slider(
+        AriaSlider(
           value = tempValue,
           onValueChange = { tempValue = it },
           valueRange = 0f..100f,
@@ -532,7 +535,7 @@ fun GlassEffectSettings(
           style = MaterialTheme.typography.bodyLarge,
           modifier = Modifier.padding(bottom = 16.dp),
         )
-        Slider(
+        AriaSlider(
           value = tempValue,
           onValueChange = { tempValue = it },
           valueRange = 0f..1f,
@@ -584,7 +587,7 @@ fun GlassEffectSettings(
           style = MaterialTheme.typography.bodyLarge,
           modifier = Modifier.padding(bottom = 16.dp),
         )
-        Slider(
+        AriaSlider(
           value = tempValue,
           onValueChange = { tempValue = it },
           valueRange = 0f..1f,
@@ -636,7 +639,7 @@ fun GlassEffectSettings(
           style = MaterialTheme.typography.bodyLarge,
           modifier = Modifier.padding(bottom = 16.dp),
         )
-        Slider(
+        AriaSlider(
           value = tempValue,
           onValueChange = { tempValue = it },
           valueRange = 0f..1f,

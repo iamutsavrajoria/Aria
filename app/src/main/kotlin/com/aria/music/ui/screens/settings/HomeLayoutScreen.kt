@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+
 import com.aria.music.ui.component.GlassIconButton
 
 import androidx.compose.foundation.layout.Arrangement
@@ -127,7 +129,7 @@ fun HomeLayoutScreen(navController: NavController) {
             GlassIconButton(enabled = index < mine.lastIndex, onClick = { move(1) }) {
               Icon(painterResource(R.drawable.expand_more), contentDescription = "Move down")
             }
-            Switch(
+            AriaSwitch(
               checked = entry.enabled,
               onCheckedChange = { on ->
                 save(entries.map { if (it.id == entry.id) it.copy(enabled = on) else it })

@@ -1,5 +1,9 @@
 package com.aria.music.ui.component
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,51 +27,37 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun Material3MenuGroup(items: List<Material3MenuItemData>, modifier: Modifier = Modifier) {
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+  // One rounded card per group, rows split by thin dividers; frosted when glass is on.
+  Column(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .glassCard(RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceContainer),
+  ) {
     items.forEachIndexed { index, item ->
-      val shape =
-        when {
-          items.size == 1 -> RoundedCornerShape(24.dp)
-          index == 0 ->
-            RoundedCornerShape(
-              topStart = 24.dp,
-              topEnd = 24.dp,
-              bottomStart = 6.dp,
-              bottomEnd = 6.dp,
-            )
-          index == items.size - 1 ->
-            RoundedCornerShape(
-              topStart = 6.dp,
-              topEnd = 6.dp,
-              bottomStart = 24.dp,
-              bottomEnd = 24.dp,
-            )
-          else -> RoundedCornerShape(6.dp)
-        }
-
-      val content =
-        @Composable {
-          if (item.customComposable != null) {
-            item.customComposable.invoke()
-          } else {
-            Material3MenuItemRow(item = item)
-          }
-        }
-
-      Card(
+      if (index > 0) {
+        androidx.compose.material3.HorizontalDivider(
+          modifier = Modifier.padding(horizontal = 16.dp),
+          color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+        )
+      }
+      val rowTint = item.cardColors?.containerColor
+      Box(
         modifier =
-          Modifier.fillMaxWidth().animateContentSize().let { mod ->
-            if (item.onClick != null) mod.clickable(onClick = item.onClick) else mod
-          },
-        shape = shape,
-        colors =
-          item.cardColors
-            ?: CardDefaults.cardColors(
-              containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-            ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+          Modifier.fillMaxWidth()
+            .animateContentSize()
+            .let { mod ->
+              if (rowTint != null && rowTint != androidx.compose.ui.graphics.Color.Unspecified)
+                mod.background(rowTint)
+              else mod
+            }
+            .let { mod -> if (item.onClick != null) mod.clickable(onClick = item.onClick) else mod },
       ) {
-        content()
+        if (item.customComposable != null) {
+          item.customComposable.invoke()
+        } else {
+          Material3MenuItemRow(item = item)
+        }
       }
     }
   }
@@ -80,8 +70,16 @@ private fun Material3MenuItemRow(item: Material3MenuItemData) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     item.icon?.let { icon ->
-      icon()
-      Spacer(modifier = Modifier.width(16.dp))
+      Box(
+        modifier =
+          Modifier.size(40.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+        contentAlignment = Alignment.Center,
+      ) {
+        icon()
+      }
+      Spacer(modifier = Modifier.width(14.dp))
     }
 
     Column(modifier = Modifier.weight(1f)) {

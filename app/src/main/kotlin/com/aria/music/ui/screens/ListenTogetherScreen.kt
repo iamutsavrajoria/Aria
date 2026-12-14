@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens
 
+import com.aria.music.ui.component.AriaSwitch
+
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -1297,7 +1299,7 @@ private fun ParticipantControlCard(
             Text(stringResource(R.string.listen_together_allow_participant_control_desc))
           },
           trailingContent = {
-            Switch(
+            AriaSwitch(
               checked = allowParticipantControl,
               onCheckedChange = onAllowParticipantControlChange,
             )

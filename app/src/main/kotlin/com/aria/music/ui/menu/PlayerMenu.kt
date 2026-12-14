@@ -437,6 +437,40 @@ fun PlayerMenu(
       ),
   ) {
     item {
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        coil3.compose.AsyncImage(
+          model = mediaMetadata.thumbnailUrl,
+          contentDescription = null,
+          contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+          modifier =
+            Modifier.size(64.dp)
+              .clip(RoundedCornerShape(14.dp))
+              .background(MaterialTheme.colorScheme.surfaceVariant),
+        )
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = mediaMetadata.title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          Text(
+            text = mediaMetadata.artists.joinToString { it.name },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+      }
+    }
+
+    item {
       val startingRadioText = stringResource(R.string.starting_radio)
       NewActionGrid(
         actions =
@@ -497,7 +531,7 @@ fun PlayerMenu(
             ),
           ),
         columns = if (isListenTogetherGuest) 2 else 3,
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 16.dp),
+        modifier = Modifier.padding(horizontal = 0.dp, vertical = 16.dp),
       )
     }
 

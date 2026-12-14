@@ -1,5 +1,7 @@
 package com.aria.music.ui.menu
 
+import com.aria.music.ui.component.AriaSwitch
+
 import android.app.SearchManager
 import android.content.Intent
 import android.content.res.Configuration
@@ -431,7 +433,7 @@ fun LyricsMenu(
                     }
                   },
                   trailingContent = {
-                    Switch(
+                    AriaSwitch(
                       checked = autoTranslate,
                       onCheckedChange = { newCheckedState ->
                         autoTranslate = newCheckedState
@@ -488,7 +490,7 @@ fun LyricsMenu(
                   }
                 },
                 trailingContent = {
-                  Switch(
+                  AriaSwitch(
                     checked = isChecked,
                     onCheckedChange = { newCheckedState ->
                       isChecked = newCheckedState

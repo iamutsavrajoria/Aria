@@ -1,5 +1,7 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+
 import android.app.Activity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -119,7 +121,7 @@ fun HapticsSettings(
             title = { Text(stringResource(R.string.enable_haptics)) },
             description = { Text(stringResource(R.string.enable_haptics_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = enableHaptics,
                 onCheckedChange = onEnableHapticsChange,
                 thumbContent = {
@@ -164,7 +166,7 @@ fun HapticsSettings(
               title = { Text(stringResource(R.string.haptic_click_feedback)) },
               description = { Text(stringResource(R.string.haptic_click_feedback_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = enableClickHaptics,
                   onCheckedChange = onEnableClickHapticsChange,
                   thumbContent = {
@@ -189,7 +191,7 @@ fun HapticsSettings(
               title = { Text(stringResource(R.string.haptic_long_press_feedback)) },
               description = { Text(stringResource(R.string.haptic_long_press_feedback_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = enableLongPressHaptics,
                   onCheckedChange = onEnableLongPressHapticsChange,
                   thumbContent = {
@@ -215,7 +217,7 @@ fun HapticsSettings(
               title = { Text(stringResource(R.string.haptic_scroll_edge_feedback)) },
               description = { Text(stringResource(R.string.haptic_scroll_edge_feedback_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = enableScrollEdgeHaptics,
                   onCheckedChange = onEnableScrollEdgeHapticsChange,
                   thumbContent = {
@@ -240,7 +242,7 @@ fun HapticsSettings(
               title = { Text(stringResource(R.string.haptic_slider_feedback)) },
               description = { Text(stringResource(R.string.haptic_slider_feedback_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = enableSliderHaptics,
                   onCheckedChange = onEnableSliderHapticsChange,
                   thumbContent = {

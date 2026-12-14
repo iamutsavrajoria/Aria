@@ -2,6 +2,8 @@
 
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+
 import com.aria.music.ui.component.GlassIconButton
 
 import androidx.activity.compose.BackHandler
@@ -951,7 +953,7 @@ private fun DiscordAccountGroupCard(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                Switch(
+                AriaSwitch(
                   checked = discordRpcEnabled,
                   onCheckedChange = { isChecked ->
                     onDiscordRpcEnabledChange(isChecked)
@@ -1042,7 +1044,7 @@ private fun DiscordAccountGroupCard(
 
                 Spacer(modifier = Modifier.width(4.dp))
 
-                Switch(
+                AriaSwitch(
                   checked = discordRpcEnabled,
                   onCheckedChange = { isChecked ->
                     onDiscordRpcEnabledChange(isChecked)

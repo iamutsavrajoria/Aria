@@ -1,5 +1,8 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+import com.aria.music.ui.component.AriaSlider
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -401,7 +404,7 @@ fun PlayerSettings(
                 )
               },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = dataSaverEnabled,
                   onCheckedChange = onDataSaverEnabledChange,
                   thumbContent = {
@@ -436,7 +439,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.show_seek_buttons)) },
               description = { Text(stringResource(R.string.show_seek_buttons_desc)) },
               trailingContent = {
-                Switch(checked = showSeekButtons, onCheckedChange = onShowSeekButtonsChange)
+                AriaSwitch(checked = showSeekButtons, onCheckedChange = onShowSeekButtonsChange)
               },
               onClick = { onShowSeekButtonsChange(!showSeekButtons) },
             ),
@@ -493,7 +496,7 @@ fun PlayerSettings(
               title = { Text("Download with metadata") },
               description = { Text("Downloads lyrics when downloading a song") },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = downloadWithMetadata,
                   onCheckedChange = onDownloadWithMetadataChange,
                   thumbContent = {
@@ -524,7 +527,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.download_on_wifi_only)) },
               description = { Text(stringResource(R.string.download_on_wifi_only_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = downloadOnWifiOnly,
                   onCheckedChange = onDownloadOnWifiOnlyChange,
                   thumbContent = {
@@ -569,7 +572,7 @@ fun PlayerSettings(
               description = { Text(stringResource(R.string.crossfade_desc)) },
               showBadge = true,
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = crossfadeEnabled,
                   onCheckedChange = {
                     if (!crossfadeEnabled) {
@@ -616,7 +619,7 @@ fun PlayerSettings(
                         crossfadeDuration.toInt(),
                       ),
                     )
-                    Slider(
+                    AriaSlider(
                       value = crossfadeDuration,
                       onValueChange = onCrossfadeDurationChange,
                       valueRange = 1f..15f,
@@ -633,7 +636,7 @@ fun PlayerSettings(
                 title = { Text(stringResource(R.string.crossfade_gapless)) },
                 description = { Text(stringResource(R.string.crossfade_gapless_desc)) },
                 trailingContent = {
-                  Switch(
+                  AriaSwitch(
                     checked = crossfadeGapless,
                     onCheckedChange = onCrossfadeGaplessChange,
                     thumbContent = {
@@ -660,7 +663,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.automix)) },
               description = { Text(stringResource(R.string.automix_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = automixCrossfade,
                   onCheckedChange = {
                     onAutomixCrossfadeChange(it)
@@ -701,7 +704,7 @@ fun PlayerSettings(
                 title = { Text(stringResource(R.string.automix_debug)) },
                 description = { Text(stringResource(R.string.automix_debug_desc)) },
                 trailingContent = {
-                  Switch(
+                  AriaSwitch(
                     checked = automixDebugOverlay,
                     onCheckedChange = onAutomixDebugOverlayChange,
                     thumbContent = {
@@ -728,7 +731,7 @@ fun PlayerSettings(
               title = { Text("Bit-Perfect USB-DAC Output") },
               description = { Text("Direct UAC1/UAC2 driver bypassing Android OS mixer") },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = enableBitPerfectUsbDac,
                   onCheckedChange = onEnableBitPerfectUsbDacChange,
                   thumbContent = {
@@ -753,7 +756,7 @@ fun PlayerSettings(
               icon = painterResource(R.drawable.history),
               title = { Text(stringResource(R.string.history_duration)) },
               description = {
-                Slider(
+                AriaSlider(
                   value = historyDuration,
                   onValueChange = { onHistoryDurationChange(it.roundToInt().toFloat()) },
                   valueRange = 1f..100f,
@@ -770,7 +773,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.skip_silence)) },
               description = { Text(stringResource(R.string.skip_silence_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = skipSilence,
                   onCheckedChange = onSkipSilenceChange,
                   thumbContent = {
@@ -795,7 +798,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.skip_silence_instant)) },
               description = { Text(stringResource(R.string.skip_silence_instant_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = skipSilenceInstant,
                   onCheckedChange = { onSkipSilenceInstantChange(it) },
                   enabled = skipSilence,
@@ -821,7 +824,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.audio_normalization)) },
               description = { Text(stringResource(R.string.audio_normalization_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = audioNormalization,
                   onCheckedChange = onAudioNormalizationChange,
                   thumbContent = {
@@ -846,7 +849,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.varispeed)) },
               description = { Text(stringResource(R.string.varispeed_description)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = varispeed,
                   onCheckedChange = onVarispeedChange,
                   thumbContent = {
@@ -891,7 +894,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.spatial_audio)) },
               description = { Text(stringResource(R.string.spatial_audio_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = spatialAudio,
                   onCheckedChange = onSpatialAudioChange,
                   thumbContent = {
@@ -921,7 +924,7 @@ fun PlayerSettings(
                 )
               },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = if (crossfadeEnabled) false else audioOffload,
                   onCheckedChange = onAudioOffloadChange,
                   enabled = !crossfadeEnabled,
@@ -950,7 +953,7 @@ fun PlayerSettings(
               title = { Text("Preload Next Song") },
               description = { Text("Cache the next song for gapless playback") },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = preloadNextSongEnabled,
                   onCheckedChange = onPreloadNextSongEnabledChange,
                   thumbContent = {
@@ -976,7 +979,7 @@ fun PlayerSettings(
                 icon = painterResource(R.drawable.library_music),
                 title = { Text("Preload Limit") },
                 description = {
-                  Slider(
+                  AriaSlider(
                     value = preloadNextSongLimit.toFloat(),
                     onValueChange = { onPreloadNextSongLimitChange(it.roundToInt()) },
                     valueRange = 1f..10f,
@@ -994,7 +997,7 @@ fun PlayerSettings(
                 title = { Text("Preload Lyrics") },
                 description = { Text("Also cache lyrics for the preloaded songs") },
                 trailingContent = {
-                  Switch(
+                  AriaSwitch(
                     checked = preloadLyricsEnabled,
                     onCheckedChange = onPreloadLyricsEnabledChange,
                     thumbContent = {
@@ -1022,7 +1025,7 @@ fun PlayerSettings(
                 title = { Text(stringResource(R.string.google_cast)) },
                 description = { Text(stringResource(R.string.google_cast_description)) },
                 trailingContent = {
-                  Switch(
+                  AriaSwitch(
                     checked = enableGoogleCast,
                     onCheckedChange = onEnableGoogleCastChange,
                     thumbContent = {
@@ -1048,7 +1051,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.seek_seconds_addup)) },
               description = { Text(stringResource(R.string.seek_seconds_addup_description)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = seekExtraSeconds,
                   onCheckedChange = onSeekExtraSeconds,
                   thumbContent = {
@@ -1091,7 +1094,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.persistent_queue)) },
             description = { Text(stringResource(R.string.persistent_queue_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = persistentQueue,
                 onCheckedChange = onPersistentQueueChange,
                 thumbContent = {
@@ -1114,7 +1117,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.auto_load_more)) },
             description = { Text(stringResource(R.string.auto_load_more_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = autoLoadMore,
                 onCheckedChange = onAutoLoadMoreChange,
                 thumbContent = {
@@ -1137,7 +1140,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.auto_download_on_like)) },
             description = { Text(stringResource(R.string.auto_download_on_like_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = autoDownloadOnLike,
                 onCheckedChange = onAutoDownloadOnLikeChange,
                 thumbContent = {
@@ -1160,7 +1163,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.enable_similar_content)) },
             description = { Text(stringResource(R.string.similar_content_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = similarContentEnabled,
                 onCheckedChange = similarContentEnabledChange,
                 thumbContent = {
@@ -1183,7 +1186,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.persistent_shuffle_title)) },
             description = { Text(stringResource(R.string.persistent_shuffle_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = persistentShuffleAcrossQueues,
                 onCheckedChange = onPersistentShuffleAcrossQueuesChange,
                 thumbContent = {
@@ -1207,7 +1210,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.remember_shuffle_and_repeat)) },
             description = { Text(stringResource(R.string.remember_shuffle_and_repeat_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = rememberShuffleAndRepeat,
                 onCheckedChange = onRememberShuffleAndRepeatChange,
                 thumbContent = {
@@ -1230,7 +1233,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.shuffle_playlist_first)) },
             description = { Text(stringResource(R.string.shuffle_playlist_first_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = shufflePlaylistFirst,
                 onCheckedChange = onShufflePlaylistFirstChange,
                 thumbContent = {
@@ -1254,7 +1257,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.prevent_duplicate_tracks_in_queue)) },
             description = { Text(stringResource(R.string.prevent_duplicate_tracks_in_queue_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = preventDuplicateTracksInQueue,
                 onCheckedChange = onPreventDuplicateTracksInQueueChange,
                 thumbContent = {
@@ -1278,7 +1281,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.auto_skip_next_on_error)) },
             description = { Text(stringResource(R.string.auto_skip_next_on_error_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = autoSkipNextOnError,
                 onCheckedChange = onAutoSkipNextOnErrorChange,
                 thumbContent = {
@@ -1311,7 +1314,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.stop_music_on_task_clear)) },
             description = { Text(stringResource(R.string.stop_music_on_task_clear_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = stopMusicOnTaskClear,
                 onCheckedChange = onStopMusicOnTaskClearChange,
                 thumbContent = {
@@ -1337,7 +1340,7 @@ fun PlayerSettings(
               )
             },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = lanSyncEnabled,
                 onCheckedChange = onLanSyncEnabledChange,
                 thumbContent = {
@@ -1361,7 +1364,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.pause_music_when_media_is_muted)) },
             description = { Text(stringResource(R.string.pause_music_when_media_is_muted_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = pauseOnMute,
                 onCheckedChange = onPauseOnMuteChange,
                 thumbContent = {
@@ -1382,7 +1385,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.resume_on_bluetooth_connect)) },
             description = { Text(stringResource(R.string.resume_on_bluetooth_connect_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = resumeOnBluetoothConnect,
                 onCheckedChange = onResumeOnBluetoothConnectChange,
                 thumbContent = {
@@ -1406,7 +1409,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.autoplay_on_automotive_connect)) },
             description = { Text(stringResource(R.string.autoplay_on_automotive_connect_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = autoplayOnAutomotiveConnect,
                 onCheckedChange = onAutoplayOnAutomotiveConnectChange,
                 thumbContent = {
@@ -1433,7 +1436,7 @@ fun PlayerSettings(
               Text(stringResource(R.string.keep_screen_on_when_player_is_expanded_desc))
             },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = keepScreenOn,
                 onCheckedChange = onKeepScreenOnChange,
                 thumbContent = {
@@ -1456,7 +1459,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.export_desc)) },
             description = { Text("Show 'Export as MP3' in menus") },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = enableExportAsMp3,
                 onCheckedChange = onEnableExportAsMp3Change,
                 thumbContent = {

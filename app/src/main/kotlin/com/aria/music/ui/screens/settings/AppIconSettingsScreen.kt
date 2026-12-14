@@ -267,23 +267,16 @@ fun AppIconTile(
         .padding(vertical = 14.dp, horizontal = 8.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    Box(
-      modifier = Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)),
-      contentAlignment = Alignment.Center,
-    ) {
-      if (bitmap != null) {
-        // An adaptive icon is a 108dp canvas of which only the middle 72dp is shown on a phone.
-        Image(
-          bitmap = bitmap,
-          contentDescription = option.title,
-          contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-          modifier =
-            Modifier.fillMaxSize().graphicsLayer {
-              scaleX = 1.5f
-              scaleY = 1.5f
-            },
-        )
-      }
+    // The adaptive icon drawable is already masked to the launcher shape, so it is shown as is.
+    if (bitmap != null) {
+      Image(
+        bitmap = bitmap,
+        contentDescription = option.title,
+        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+        modifier = Modifier.size(68.dp),
+      )
+    } else {
+      Spacer(Modifier.size(68.dp))
     }
     Spacer(Modifier.height(8.dp))
     Text(

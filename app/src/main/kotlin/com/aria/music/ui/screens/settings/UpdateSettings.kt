@@ -154,7 +154,7 @@ fun UpdateSettings(
             title = { Text("Show update popup") },
             description = { Text("Ask when a new version is out") },
             trailingContent = {
-              androidx.compose.material3.Switch(
+              com.aria.music.ui.component.AriaSwitch(
                 checked = !popupHidden,
                 onCheckedChange = {
                   popupHidden = !it

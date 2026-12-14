@@ -1,5 +1,8 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+import com.aria.music.ui.component.AriaSlider
+
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -325,7 +328,7 @@ fun ContentSettings(
             horizontalArrangement = Arrangement.SpaceBetween,
           ) {
             Text(stringResource(R.string.enable_authentication))
-            Switch(
+            AriaSwitch(
               checked = authEnabled,
               onCheckedChange = {
                 authEnabled = it
@@ -593,7 +596,7 @@ fun ContentSettings(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Text(tempLength.toInt().toString())
-          Slider(
+          AriaSlider(
             value = tempLength,
             onValueChange = { tempLength = it },
             valueRange = 1f..100f,
@@ -706,7 +709,7 @@ fun ContentSettings(
               )
             },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = forceOpus,
                 onCheckedChange = onForceOpusChange,
                 thumbContent = {
@@ -729,7 +732,7 @@ fun ContentSettings(
               Text("Use QUIC over UDP for zero-latency streaming (Restart required)")
             },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = enableCronet,
                 onCheckedChange = onEnableCronetChange,
                 thumbContent = {
@@ -787,7 +790,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.hide_explicit)) },
             description = { Text(stringResource(R.string.hide_explicit_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = hideExplicit,
                 onCheckedChange = onHideExplicitChange,
                 thumbContent = {
@@ -810,7 +813,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.hide_video_songs)) },
             description = { Text(stringResource(R.string.hide_video_songs_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = hideVideoSongs,
                 onCheckedChange = onHideVideoSongsChange,
                 thumbContent = {
@@ -833,7 +836,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.hide_youtube_shorts)) },
             description = { Text(stringResource(R.string.hide_youtube_shorts_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = hideYoutubeShorts,
                 onCheckedChange = onHideYoutubeShortsChange,
                 thumbContent = {
@@ -856,7 +859,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.content_sponsor_block)) },
             description = { Text(stringResource(R.string.content_sponsor_block_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = sponsorBlockEnabled,
                 onCheckedChange = onSponsorBlockEnabledChange,
                 thumbContent = {
@@ -889,7 +892,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.show_album_canvas)) },
             description = { Text(stringResource(R.string.show_album_canvas_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = albumCanvasEnabled,
                 onCheckedChange = onAlbumCanvasEnabledChange,
                 thumbContent = {
@@ -980,7 +983,7 @@ fun ContentSettings(
               title = { Text(stringResource(R.string.enable_proxy)) },
               description = { Text(stringResource(R.string.enable_proxy_desc)) },
               trailingContent = {
-                Switch(
+                AriaSwitch(
                   checked = proxyEnabled,
                   onCheckedChange = onProxyEnabledChange,
                   thumbContent = {
@@ -1025,7 +1028,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.lyrics_romanization)) },
             description = { Text(stringResource(R.string.lyrics_romanization_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked =
                   lyricsRomanizeJapanese &&
                     lyricsRomanizeKorean &&
@@ -1085,7 +1088,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.lyrics_romanize_as_main)) },
             description = { Text(stringResource(R.string.lyrics_romanize_as_main_desc)) },
             trailingContent = {
-              Switch(
+              AriaSwitch(
                 checked = lyricsRomanizeAsMain,
                 onCheckedChange = onLyricsRomanizeAsMainChange,
                 thumbContent = {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.async
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -98,6 +100,27 @@ fun GenreMixScreen(
         .ifEmpty { listOf(title.lowercase()) }
     fun matches(name: String) = words.any { name.lowercase().contains(it) }
 
+    if (src == "spotify") {
+      // Spotify genres are a plain playlist grid, like the YouTube Music ones. Both lookups run
+      // at the same time and no tracks are fetched, so the page opens in one round trip.
+      val (r0, cat0) =
+        kotlinx.coroutines.coroutineScope {
+          val a = async { Spotify.search(query, types = listOf("playlist"), limit = 30, offset = 0).getOrNull() }
+          val b =
+            async {
+              if (category.isNotBlank()) Spotify.categoryPlaylists(category, 40).getOrNull().orEmpty()
+              else emptyList()
+            }
+          a.await() to b.await()
+        }
+      val found =
+        (cat0.ifEmpty { r0?.playlists?.items.orEmpty() })
+          .filter { it.id.isNotBlank() }
+          .distinctBy { it.id }
+      playlists = found.map { GenrePlaylist(it.id, it.name, it.images.firstOrNull()?.url, true) }
+      loading = false
+      return@LaunchedEffect
+    }
     var ytLists = emptyList<GenrePlaylist>()
     if (src != "spotify") {
     val featured =
@@ -234,7 +257,7 @@ fun GenreMixScreen(
         }
       }
     }
-    item {
+    if (src != "spotify") item {
       Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
@@ -328,7 +351,44 @@ fun GenreMixScreen(
         }
       }
     }
-    if (shownPlaylists.isNotEmpty()) {
+    if (src == "spotify") {
+      items(shownPlaylists.chunked(2)) { pair ->
+        Row(
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+          pair.forEach { p ->
+            Column(
+              Modifier.weight(1f).clickable {
+                navController.navigate(
+                  "spotify_playlist/${p.id}?title=${URLEncoder.encode(p.name, "UTF-8")}&cover=${URLEncoder.encode(p.cover.orEmpty(), "UTF-8")}",
+                )
+              },
+            ) {
+              AsyncImage(
+                model = p.cover,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier =
+                  Modifier.fillMaxWidth()
+                    .aspectRatio(1f)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+              )
+              Text(
+                p.name,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 8.dp),
+              )
+            }
+          }
+          if (pair.size == 1) Spacer(Modifier.weight(1f))
+        }
+      }
+    } else if (shownPlaylists.isNotEmpty()) {
       item {
         Row(
           verticalAlignment = Alignment.CenterVertically,

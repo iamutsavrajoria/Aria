@@ -1,5 +1,7 @@
 package com.aria.app.ui.screens
 
+import com.aria.music.ui.component.AriaSwitch
+
 import com.aria.music.ui.component.GlassIconButton
 
 import androidx.compose.animation.AnimatedVisibility
@@ -289,7 +291,7 @@ fun ListeningSummaryScreen(
               style = MaterialTheme.typography.titleMedium,
               color = contentColor,
             )
-            Switch(checked = showDailyBreakdown, onCheckedChange = { showDailyBreakdown = it })
+            AriaSwitch(checked = showDailyBreakdown, onCheckedChange = { showDailyBreakdown = it })
           }
         }
       }

@@ -1,5 +1,7 @@
 package com.aria.music.ui.utils
 
+import com.aria.music.ui.component.AriaSlider
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -185,7 +187,7 @@ fun ShowOffsetDialog(songProvider: () -> SongEntity?) {
         Icon(painter = painterResource(R.drawable.remove), contentDescription = "Decrease")
       }
 
-      Slider(
+      AriaSlider(
         value = lyricsOffset.toFloat(),
         onValueChange = { newValue ->
           val rounded = (newValue / 100).toInt() * 100

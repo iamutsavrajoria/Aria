@@ -1,5 +1,8 @@
 package com.aria.music.ui.screens.settings
 
+import com.aria.music.ui.component.AriaSwitch
+import com.aria.music.ui.component.AriaSlider
+
 import com.aria.music.ui.component.GlassIconButton
 
 import androidx.compose.foundation.layout.*
@@ -46,7 +49,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
             description = { Text("Display the album artwork") },
             icon = painterResource(R.drawable.image),
             trailingContent = {
-              Switch(checked = showArt, onCheckedChange = { showArt = it })
+              AriaSwitch(checked = showArt, onCheckedChange = { showArt = it })
             },
             onClick = { showArt = !showArt },
           ),
@@ -58,7 +61,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
                 description = { Text("${(artScale * 100).toInt()}%") },
                 icon = painterResource(R.drawable.image),
                 trailingContent = {
-                  Slider(
+                  AriaSlider(
                     value = artScale,
                     onValueChange = { artScale = it },
                     valueRange = 0.3f..1.0f,
@@ -75,7 +78,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text("${spacing.toInt()} dp") },
               icon = painterResource(R.drawable.image),
               trailingContent = {
-                Slider(
+                AriaSlider(
                   value = spacing,
                   onValueChange = { spacing = it },
                   valueRange = 0f..100f,
@@ -89,7 +92,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text("Display the current song title") },
               icon = painterResource(R.drawable.music_note),
               trailingContent = {
-                Switch(checked = showTitle, onCheckedChange = { showTitle = it })
+                AriaSwitch(checked = showTitle, onCheckedChange = { showTitle = it })
               },
               onClick = { showTitle = !showTitle },
             ),
@@ -98,7 +101,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text("Display the current artist name") },
               icon = painterResource(R.drawable.person),
               trailingContent = {
-                Switch(checked = showArtist, onCheckedChange = { showArtist = it })
+                AriaSwitch(checked = showArtist, onCheckedChange = { showArtist = it })
               },
               onClick = { showArtist = !showArtist },
             ),
@@ -107,7 +110,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text("Display synchronized lyrics if available") },
               icon = painterResource(R.drawable.lyrics),
               trailingContent = {
-                Switch(checked = showLyrics, onCheckedChange = { showLyrics = it })
+                AriaSwitch(checked = showLyrics, onCheckedChange = { showLyrics = it })
               },
               onClick = { showLyrics = !showLyrics },
             ),
@@ -126,7 +129,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text("${lyricsTextSize.toInt()} sp") },
               icon = painterResource(R.drawable.lyrics),
               trailingContent = {
-                Slider(
+                AriaSlider(
                   value = lyricsTextSize,
                   onValueChange = { lyricsTextSize = it },
                   valueRange = 12f..48f,
@@ -140,7 +143,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text(String.format("%.1f", lyricsLineSpacing)) },
               icon = painterResource(R.drawable.lyrics),
               trailingContent = {
-                Slider(
+                AriaSlider(
                   value = lyricsLineSpacing,
                   onValueChange = { lyricsLineSpacing = it },
                   valueRange = 0.5f..2.5f,
