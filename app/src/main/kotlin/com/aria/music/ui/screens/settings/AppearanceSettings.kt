@@ -1704,9 +1704,6 @@ fun AppearanceSettings(
             },
             onClick = { showLyricsAnimationStyleDialog = true },
           ),
-          if (lyricsAnimationStyle == LyricsAnimationStyle.aria_1) {
-            
-          } else null,
           Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.standard_lyrics_blur)),
             icon = painterResource(R.drawable.lyrics),
