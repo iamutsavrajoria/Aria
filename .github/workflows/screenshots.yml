@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [ phone-settings, phone-detail, tablet-screens, tablet-settings, tablet-detail ]
+        part: [ phone-screens, phone-settings, phone-detail, tablet-screens, tablet-settings, tablet-detail ]
     steps:
     - uses: actions/checkout@v7
     - uses: actions/download-artifact@v7

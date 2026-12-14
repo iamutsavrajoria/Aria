@@ -364,11 +364,6 @@ def set_screen(width, height, density):
     time.sleep(5)
 
 
-# Already captured on the phone in an earlier run, so not repeated.
-PHONE_DONE = ROUTES[:ROUTES.index("settings")] + ["settings", "settings/account", "settings/integrations",
-                                                  "settings/appearance"]
-
-
 def main():
     part = os.environ["SHOT_PART"]
     device, group = part.split("-", 1)
@@ -388,10 +383,10 @@ def main():
     settings = [r for r in ROUTES if r.startswith("settings") and r != "settings/spotify_login"]
     others = [r for r in ROUTES if not r.startswith("settings")]
     if group == "settings":
-        routes(device, [r for r in settings if device == "tablet" or r not in PHONE_DONE])
+        routes(device, settings)
     elif group == "screens":
         library_tabs(device)
-        routes(device, [r for r in others if r != "login"])
+        routes(device, [r for r in others if device == "phone" or r != "login"])
     elif group == "detail":
         detail_pages(device)
         player(device)
