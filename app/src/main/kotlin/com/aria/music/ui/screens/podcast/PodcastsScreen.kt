@@ -43,8 +43,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -237,24 +240,92 @@ private fun PodChip(label: String, icon: Int, selected: Boolean, onClick: () -> 
   }
 }
 
-/** The featured new episodes, one wide card at a time with dots below. */
+private val TapeLabelColors =
+  listOf(
+    Color(0xFFCDBBEB),
+    Color(0xFFB9E3D8),
+    Color(0xFFF0C4CC),
+    Color(0xFFF3DDB0),
+    Color(0xFFBFD7F0),
+  )
+
+/**
+ * The featured episodes as cassette tapes you swipe through. The panel behind takes on the
+ * current cover, blurred, like the disc carousel on the music tab. Tapping a tape plays it.
+ */
 @Composable
 private fun EpisodeHero(episodes: List<SongItem>) {
   val playerConnection = LocalPlayerConnection.current
   val pager = rememberPagerState { episodes.size }
-  Column {
-    HorizontalPager(
-      state = pager,
-      contentPadding = PaddingValues(horizontal = 16.dp),
-      pageSpacing = 12.dp,
-    ) { page ->
-      val e = episodes[page]
-      Box(
-        modifier =
-          Modifier.fillMaxWidth()
-            .height(190.dp)
-            .clip(RoundedCornerShape(22.dp))
-            .clickable {
+  val progress by com.aria.music.utils.PodcastProgress.entries.collectAsState()
+  val playing by
+    (playerConnection?.isPlaying ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) })
+      .collectAsState()
+  val nowId by
+    (playerConnection?.mediaMetadata
+        ?: remember {
+          kotlinx.coroutines.flow.MutableStateFlow<com.aria.music.models.MediaMetadata?>(null)
+        })
+      .collectAsState()
+  val spin = androidx.compose.animation.core.rememberInfiniteTransition(label = "reels")
+  val reelAngle by
+    spin.animateFloat(
+      initialValue = 0f,
+      targetValue = 360f,
+      animationSpec =
+        androidx.compose.animation.core.infiniteRepeatable(
+          androidx.compose.animation.core.tween(
+            5000,
+            easing = androidx.compose.animation.core.LinearEasing,
+          ),
+        ),
+      label = "angle",
+    )
+  val current = episodes[pager.currentPage.coerceIn(0, episodes.lastIndex)]
+
+  Column(modifier = Modifier.padding(vertical = 8.dp)) {
+    Box(
+      modifier =
+        Modifier.padding(horizontal = 16.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(28.dp))
+          .background(MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+      // The current cover, blurred, behind the tapes.
+      androidx.compose.animation.Crossfade(
+        targetState = current.thumbnail,
+        animationSpec = androidx.compose.animation.core.tween(600),
+        modifier = Modifier.matchParentSize(),
+        label = "tapePanel",
+      ) { url ->
+        AsyncImage(
+          model = url,
+          contentDescription = null,
+          contentScale = ContentScale.Crop,
+          modifier =
+            Modifier.fillMaxSize()
+              .blur(14.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded)
+              .graphicsLayer { alpha = 0.3f },
+        )
+      }
+      Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.surface.copy(alpha = 0.22f)))
+
+      Column {
+        HorizontalPager(
+          state = pager,
+          contentPadding = PaddingValues(horizontal = 28.dp),
+          pageSpacing = 14.dp,
+          modifier = Modifier.padding(top = 20.dp),
+        ) { page ->
+          val e = episodes[page]
+          val label = TapeLabelColors[(e.artists.firstOrNull()?.name ?: e.title).hashCode().let { kotlin.math.abs(it) } % TapeLabelColors.size]
+          val spinning = playing && nowId?.id == e.id
+          Tape(
+            show = e.artists.firstOrNull()?.name.orEmpty(),
+            title = e.title,
+            label = label,
+            angle = if (spinning) reelAngle else 0f,
+            onClick = {
               playerConnection?.playQueue(
                 ListQueue(
                   title = "New episodes",
@@ -263,43 +334,145 @@ private fun EpisodeHero(episodes: List<SongItem>) {
                 ),
               )
             },
-      ) {
-        AsyncImage(
-          model = e.thumbnail,
-          contentDescription = null,
-          contentScale = ContentScale.Crop,
-          modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        )
-        Box(
-          Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)))),
-        )
-        Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-          Text(e.artists.firstOrNull()?.name.orEmpty(), color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelLarge)
-          Text(e.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+          )
         }
-        Box(
-          contentAlignment = Alignment.Center,
-          modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.5f)),
+        Spacer(Modifier.height(12.dp))
+        Text(
+          text = current.title,
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.Bold,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.padding(horizontal = 28.dp),
+        )
+        val entry = progress[current.id]
+        val subtitle =
+          when {
+            entry?.remainingMs != null && entry.isInProgress ->
+              "${(entry.remainingMs!! / 60000).coerceAtLeast(1)} min left of ${entry.durationMs / 60000} min"
+            current.duration != null -> "${(current.duration!! / 60).coerceAtLeast(1)} min"
+            else -> ""
+          }
+        if (subtitle.isNotEmpty()) {
+          Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 28.dp),
+          )
+        }
+        Row(
+          horizontalArrangement = Arrangement.Center,
+          modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 14.dp),
         ) {
-          Icon(painterResource(R.drawable.play), contentDescription = "Play", tint = Color.White, modifier = Modifier.size(20.dp))
+          repeat(episodes.size) { i ->
+            Box(
+              Modifier.padding(horizontal = 3.dp)
+                .size(if (i == pager.currentPage) 8.dp else 6.dp)
+                .clip(CircleShape)
+                .background(
+                  if (i == pager.currentPage) MaterialTheme.colorScheme.primary
+                  else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
+                ),
+            )
+          }
         }
       }
     }
-    Row(
-      horizontalArrangement = Arrangement.Center,
-      modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp),
+  }
+}
+
+/** One cassette: coloured label with the show and episode, two reels, and the plate below. */
+@Composable
+private fun Tape(show: String, title: String, label: Color, angle: Float, onClick: () -> Unit) {
+  val body = MaterialTheme.colorScheme.surfaceContainerHighest
+  Box(
+    modifier =
+      Modifier.fillMaxWidth()
+        .height(176.dp)
+        .clip(RoundedCornerShape(22.dp))
+        .background(body)
+        .clickable(onClick = onClick),
+  ) {
+    // Label
+    Box(
+      modifier =
+        Modifier.align(Alignment.TopCenter)
+          .padding(top = 12.dp, start = 14.dp, end = 14.dp)
+          .fillMaxWidth()
+          .height(118.dp)
+          .clip(RoundedCornerShape(12.dp))
+          .background(label),
     ) {
-      repeat(episodes.size) { i ->
-        Box(
-          Modifier.padding(horizontal = 3.dp)
-            .size(if (i == pager.currentPage) 8.dp else 6.dp)
-            .clip(CircleShape)
-            .background(
-              if (i == pager.currentPage) MaterialTheme.colorScheme.primary
-              else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
-            ),
+      Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)) {
+        Text(
+          show,
+          color = Color(0xFF1D1B22),
+          fontWeight = FontWeight.Bold,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          style = MaterialTheme.typography.titleMedium,
         )
+        Text(
+          title,
+          color = Color(0xFF1D1B22).copy(alpha = 0.75f),
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          style = MaterialTheme.typography.bodySmall,
+        )
+      }
+      // Reel window
+      Box(
+        modifier =
+          Modifier.align(Alignment.BottomCenter)
+            .padding(bottom = 8.dp, start = 12.dp, end = 12.dp)
+            .fillMaxWidth()
+            .height(52.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .background(Color(0xFF1B1722)),
+      ) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+          val r = size.height * 0.42f
+          listOf(size.width * 0.2f, size.width * 0.8f).forEach { cx ->
+            val c = androidx.compose.ui.geometry.Offset(cx, size.height / 2f)
+            drawCircle(Color(0xFF6E5F45), r, c)
+            rotate(angle, c) {
+              drawCircle(Color(0xFFEDE7D8), r * 0.55f, c)
+              drawCircle(Color(0xFF1B1722), r * 0.18f, c)
+              repeat(3) { k ->
+                val a = Math.toRadians((k * 120.0) - 90.0)
+                drawLine(
+                  Color(0xFF1B1722),
+                  c,
+                  androidx.compose.ui.geometry.Offset(
+                    c.x + (r * 0.5f * kotlin.math.cos(a)).toFloat(),
+                    c.y + (r * 0.5f * kotlin.math.sin(a)).toFloat(),
+                  ),
+                  strokeWidth = r * 0.14f,
+                )
+              }
+            }
+          }
+        }
+      }
+    }
+    // Bottom plate with its two screws
+    Box(
+      modifier =
+        Modifier.align(Alignment.BottomCenter)
+          .fillMaxWidth(0.58f)
+          .height(30.dp)
+          .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
+          .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)),
+    ) {
+      Row(
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxSize(),
+      ) {
+        repeat(2) {
+          Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface))
+        }
       }
     }
   }

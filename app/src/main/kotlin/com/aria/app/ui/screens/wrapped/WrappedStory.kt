@@ -262,9 +262,15 @@ fun WrappedScreen(
             Button(
               onClick = {
                 scope.launch {
-                  runCatching { shareRecapImage(context, data) }
+                  // The same four recap cards the Wrapped page shares, drawn straight to bitmaps.
+                  runCatching { WrappedShareHelper.shareWrappedSummary(context, data) }
                     .onFailure {
-                      Toast.makeText(context, "Couldn't create the image", Toast.LENGTH_SHORT).show()
+                      Toast.makeText(
+                          context,
+                          "Couldn't share: ${it.message ?: "unknown error"}",
+                          Toast.LENGTH_LONG,
+                        )
+                        .show()
                     }
                 }
               },

@@ -87,27 +87,12 @@ fun WelcomeDialog(
 
 @Composable
 private fun AriaMark() {
-  Box(
-    modifier =
-      Modifier.size(88.dp)
-        .clip(RoundedCornerShape(24.dp))
-        .background(Brush.linearGradient(listOf(Color(0xFF8E5CF7), Color(0xFF5B2FD6)))),
-    contentAlignment = Alignment.Center,
-  ) {
-    Canvas(Modifier.size(44.dp)) {
-      val heights = listOf(0.35f, 0.7f, 1f, 0.6f, 0.3f)
-      val barW = size.width / 9f
-      heights.forEachIndexed { i, h ->
-        val barH = size.height * h
-        drawRoundRect(
-          color = Color.White,
-          topLeft = Offset(i * barW * 2f, (size.height - barH) / 2f),
-          size = Size(barW, barH),
-          cornerRadius = CornerRadius(barW / 2f),
-        )
-      }
-    }
-  }
+  // The app's own logo, the same artwork as the default launcher icon.
+  androidx.compose.foundation.Image(
+    painter = painterResource(R.drawable.icon),
+    contentDescription = "Aria",
+    modifier = Modifier.size(88.dp).clip(RoundedCornerShape(24.dp)),
+  )
 }
 
 @Composable
