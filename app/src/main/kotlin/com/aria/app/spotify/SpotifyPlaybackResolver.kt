@@ -15,6 +15,12 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import timber.log.Timber
 
+private val VERSION_WORDS =
+  listOf(
+    "live", "cover", "karaoke", "instrumental", "remix", "sped up", "slowed", "reverb", "8d",
+    "tribute", "parody", "nightcore", "bass boosted",
+  )
+
 @Singleton
 open class SpotifyPlaybackResolver @Inject constructor() {
   private val trackCache =
@@ -131,6 +137,23 @@ open class SpotifyPlaybackResolver @Inject constructor() {
             candidate.duration?.let { abs(it - track.durationMs / 1000) <= 5 } == true
         if (titleSim < 0.25) {
           if (artistMatch && durationClose && relaxedSong == null) relaxedSong = candidate
+          continue
+        }
+        // Same title, different artist is the classic wrong pick (many songs share a name).
+        // Only accept it as a last resort when the title is identical and the length agrees.
+        if (!artistMatch && track.artists.any { it.name.isNotBlank() }) {
+          if (titleSim >= 0.9 && durationClose && relaxedSong == null) relaxedSong = candidate
+          continue
+        }
+        // Skip alternate versions (live, cover, remix, slowed...) unless the track itself is one.
+        val wantedTitle = track.name.lowercase()
+        val candidateTitle = candidate.title.lowercase()
+        if (
+          VERSION_WORDS.any { w ->
+            val re = Regex("\\b" + Regex.escape(w) + "\\b")
+            re.containsMatchIn(candidateTitle) && !re.containsMatchIn(wantedTitle)
+          }
+        ) {
           continue
         }
 

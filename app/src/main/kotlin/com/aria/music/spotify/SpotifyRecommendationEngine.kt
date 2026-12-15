@@ -293,8 +293,22 @@ object SpotifyRecommendationEngine {
         Timber.d("$TAG: Source USER_TOP: ${topTrackPool.size} tracks in pool")
         Timber.d("$TAG: Total candidates: ${candidates.size}")
 
+        // --- Drop songs that have nothing to do with the seed ---
+        // The user's top tracks and genre neighbours were added whatever they sounded like, which
+        // is why unrelated songs turned up. When we know the seed's genres, keep only candidates
+        // that share one (or come from the seed artist / album), as long as enough remain.
+        val related =
+            if (seedGenres.isEmpty()) candidates
+            else
+                candidates.filter {
+                    it.bucket == Bucket.SEED_ARTIST ||
+                        it.bucket == Bucket.SAME_ALBUM ||
+                        it.genreOverlap > 0f
+                }
+        val pool = if (related.size >= 20) related else candidates
+
         // --- Rank and diversify ---
-        diversify(candidates.sortedByDescending { it.finalScore }, limit)
+        diversify(pool.sortedByDescending { it.finalScore }, limit)
     }
 
     /**
