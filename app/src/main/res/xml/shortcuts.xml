@@ -8,7 +8,7 @@
         <intent
             android:action="com.aria.music.action.SEARCH"
             android:targetClass="com.aria.music.MainActivity"
-            android:targetPackage="com.ariamusic.app" />
+            android:targetPackage="app.aria.music" />
     </shortcut>
     <shortcut
         android:enabled="true"
@@ -18,6 +18,6 @@
         <intent
             android:action="com.aria.music.action.LIBRARY"
             android:targetClass="com.aria.music.MainActivity"
-            android:targetPackage="com.ariamusic.app" />
+            android:targetPackage="app.aria.music" />
     </shortcut>
 </shortcuts>

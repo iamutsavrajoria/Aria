@@ -23,7 +23,7 @@ android {
   ndkVersion = "28.2.13676358"
 
   defaultConfig {
-    applicationId = "com.ariamusic.app"
+    applicationId = "app.aria.music"
     minSdk = 26
     targetSdk = 36
     // CI sets ARIA_VERSION_CODE to the build number, so every build is an installable update
