@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButtonColors
@@ -69,8 +70,7 @@ fun IconButton(
   Box(
     modifier =
       modifier
-        .minimumInteractiveComponentSize()
-        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+        .size(40.dp)
         .clip(CircleShape)
         .background(color = colors.containerColor)
         .combinedClickable(
@@ -79,7 +79,7 @@ fun IconButton(
           enabled = enabled,
           role = Role.Button,
           interactionSource = interactionSource,
-          indication = ripple(bounded = false, radius = 24.dp),
+          indication = ripple(bounded = false, radius = 20.dp),
         ),
     contentAlignment = Alignment.Center,
   ) {

@@ -214,7 +214,7 @@ fun LibrarySpotifyScreen(
           SpotifyConnectBanner(
             isRefreshing = uiState.isLoading,
             onConnect = {
-              navController.navigate("settings/spotify_import")
+              navController.navigate("settings/spotify_login")
             },
             onRefresh = {
               coroutineScope.launch {

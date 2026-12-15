@@ -40,12 +40,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/account",
     ),
     SearchableSetting(
-      stringResource(R.string.advanced_login),
-      stringResource(R.string.advanced_login_desc),
-      "Account",
-      "settings/account",
-    ),
-    SearchableSetting(
       stringResource(R.string.ai_api_key),
       stringResource(R.string.ai_api_key_desc),
       "AI Lyrics Translation",
@@ -1361,18 +1355,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/appearance",
     ),
     SearchableSetting(
-      stringResource(R.string.token_hidden),
-      stringResource(R.string.token_hidden_desc),
-      "Account",
-      "settings/account",
-    ),
-    SearchableSetting(
-      stringResource(R.string.token_shown),
-      stringResource(R.string.token_shown_desc),
-      "Account",
-      "settings/account",
-    ),
-    SearchableSetting(
       stringResource(R.string.top_length),
       stringResource(R.string.top_length_desc),
       "Content",
@@ -1414,7 +1396,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "Account",
       "settings/account",
     ),
-    SearchableSetting("Import from Spotify", null, "Backup & Restore", "settings/spotify_import"),
     SearchableSetting(
       "Import from local file",
       null,
@@ -1442,12 +1423,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     SearchableSetting(
       stringResource(R.string.discord_integration),
       stringResource(R.string.discord_integration_desc),
-      "Account",
-      "settings/account",
-    ),
-    SearchableSetting(
-      stringResource(R.string.lastfm_integration),
-      stringResource(R.string.lastfm_integration_desc),
       "Account",
       "settings/account",
     ),
@@ -1496,42 +1471,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     SearchableSetting("Button 2 Label", null, "Discord", "settings/discord/experimental"),
     SearchableSetting("Button 2 URL Source", null, "Discord", "settings/discord/experimental"),
     SearchableSetting("Button 2 Custom URL", null, "Discord", "settings/discord/experimental"),
-    SearchableSetting(
-      stringResource(R.string.enable_scrobbling),
-      stringResource(R.string.enable_scrobbling_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
-    SearchableSetting(
-      stringResource(R.string.lastfm_now_playing),
-      stringResource(R.string.lastfm_now_playing_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
-    SearchableSetting(
-      stringResource(R.string.last_fm_send_likes),
-      stringResource(R.string.last_fm_send_likes_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
-    SearchableSetting(
-      stringResource(R.string.scrobble_min_track_duration),
-      stringResource(R.string.scrobble_min_track_duration_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
-    SearchableSetting(
-      stringResource(R.string.scrobble_delay_percent),
-      stringResource(R.string.scrobble_delay_percent_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
-    SearchableSetting(
-      stringResource(R.string.scrobble_delay_minutes),
-      stringResource(R.string.scrobble_delay_minutes_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
     SearchableSetting("Import", null, "Backup & Restore", "settings/backup_restore"),
     SearchableSetting(
       "DeepL ${stringResource(R.string.ai_api_key)}",
@@ -1937,7 +1876,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     SearchableSetting("Add another account", null, "Account", "settings/account"),
     SearchableSetting("Edit Discord Profile", null, "Discord", "settings/discord"),
     SearchableSetting(stringResource(R.string.preview), null, "Discord", "settings/discord"),
-    SearchableSetting(stringResource(R.string.not_logged_in), null, "LastFM", "settings/lastfm"),
 
     // App Icon Settings
     SearchableSetting(
@@ -2484,18 +2422,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/appearance/app_icon",
         ),
         // Cloud & Self-Hosted Media Servers
-        SearchableSetting(
-          "Subsonic / Navidrome",
-          "Connect and sync your self-hosted Navidrome or Subsonic server",
-          "Account",
-          "settings/navidrome_login",
-        ),
-        SearchableSetting(
-          "Jellyfin",
-          "Connect and stream from your self-hosted Jellyfin media server",
-          "Account",
-          "settings/jellyfin_login",
-        ),
         // Extensions
         SearchableSetting(
           "Extensions",

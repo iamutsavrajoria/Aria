@@ -68,7 +68,7 @@ fun FloatingHeaderButton(
     modifier =
       modifier
         .padding(horizontal = 8.dp)
-        .size(48.dp)
+        .size(42.dp)
         .floatingChip(CircleShape)
         .clickable(role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
   ) {
@@ -76,7 +76,7 @@ fun FloatingHeaderButton(
       painter = painterResource(iconRes),
       contentDescription = contentDescription,
       tint = floatingChipContentColor(),
-      modifier = Modifier.size(24.dp),
+      modifier = Modifier.size(22.dp),
     )
   }
 }

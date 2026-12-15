@@ -270,7 +270,7 @@ private fun CircleButton(icon: Int, description: String, onClick: () -> Unit) {
   IconButton(
     onClick = onClick,
     // A frosted look, not the live backdrop glass: this page is its own backdrop.
-    modifier = Modifier.size(44.dp).glassCard(CircleShape),
+    modifier = Modifier.size(40.dp).glassCard(CircleShape),
   ) {
     Icon(painterResource(icon), contentDescription = description, tint = glassCardContentColor())
   }

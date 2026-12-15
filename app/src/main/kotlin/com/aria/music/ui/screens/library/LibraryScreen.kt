@@ -387,7 +387,7 @@ fun LibraryScreen(navController: NavController) {
           modifier =
             Modifier.clickable {
               showImportMenu = false
-              navController.navigate("settings/spotify_import")
+              navController.navigate("settings/spotify_login")
             },
         )
         androidx.compose.material3.ListItem(

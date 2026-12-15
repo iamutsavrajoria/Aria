@@ -225,7 +225,7 @@ fun AppearanceSettings(
   }
 
   val (useNewPlayerDesign, onUseNewPlayerDesignChange) =
-    rememberPreference(UseNewPlayerDesignKey, defaultValue = true)
+    rememberPreference(UseNewPlayerDesignKey, defaultValue = false)
   val (showCodecOnPlayer, onShowCodecOnPlayerChange) =
     rememberPreference(com.aria.music.constants.ShowCodecOnPlayerKey, defaultValue = false)
   val (hidePlayerSlider, onHidePlayerSliderChange) =
@@ -235,7 +235,7 @@ fun AppearanceSettings(
   val (cropAlbumArt, onCropAlbumArtChange) =
     rememberPreference(CropAlbumArtKey, defaultValue = false)
   val (playerBackground, onPlayerBackgroundChange) =
-    rememberEnumPreference(PlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.BLUR)
+    rememberEnumPreference(PlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.APPLE_MUSIC)
   val (miniPlayerBackground, onMiniPlayerBackgroundChange) =
     rememberEnumPreference(
       MiniPlayerBackgroundStyleKey,
@@ -322,14 +322,8 @@ fun AppearanceSettings(
     rememberPreference(ShowLikedPlaylistKey, defaultValue = true)
   val (showDownloadedPlaylist, onShowDownloadedPlaylistChange) =
     rememberPreference(ShowDownloadedPlaylistKey, defaultValue = true)
-  val (showExportedPlaylist, onShowExportedPlaylistChange) =
-    rememberPreference(ShowExportedPlaylistKey, defaultValue = true)
   val (showTopPlaylist, onShowTopPlaylistChange) =
     rememberPreference(ShowTopPlaylistKey, defaultValue = true)
-  val (showBottomPlaylist, onShowBottomPlaylistChange) =
-    rememberPreference(ShowBottomPlaylistKey, defaultValue = true)
-  val (showCachedPlaylist, onShowCachedPlaylistChange) =
-    rememberPreference(ShowCachedPlaylistKey, defaultValue = true)
   val (showCommentButton, onShowCommentButtonChange) =
     rememberPreference(ShowCommentButtonKey, defaultValue = false)
 
@@ -2046,29 +2040,6 @@ fun AppearanceSettings(
             onClick = { onShowDownloadedPlaylistChange(!showDownloadedPlaylist) },
           ),
           Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.action_exported)),
-            icon = painterResource(R.drawable.download),
-            title = { Text(stringResource(R.string.action_exported)) },
-            description = { Text(stringResource(R.string.action_exported_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = showExportedPlaylist,
-                onCheckedChange = onShowExportedPlaylistChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (showExportedPlaylist) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onShowExportedPlaylistChange(!showExportedPlaylist) },
-          ),
-          Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.show_top_playlist)),
             icon = painterResource(R.drawable.trending_up),
             title = { Text(stringResource(R.string.show_top_playlist)) },
@@ -2090,52 +2061,6 @@ fun AppearanceSettings(
               )
             },
             onClick = { onShowTopPlaylistChange(!showTopPlaylist) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.show_bottom_playlist)),
-            icon = painterResource(R.drawable.trending_down),
-            title = { Text(stringResource(R.string.show_bottom_playlist)) },
-            description = { Text(stringResource(R.string.show_bottom_playlist_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = showBottomPlaylist,
-                onCheckedChange = onShowBottomPlaylistChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (showBottomPlaylist) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onShowBottomPlaylistChange(!showBottomPlaylist) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.show_cached_playlist)),
-            icon = painterResource(R.drawable.cached),
-            title = { Text(stringResource(R.string.show_cached_playlist)) },
-            description = { Text(stringResource(R.string.show_cached_playlist_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = showCachedPlaylist,
-                onCheckedChange = onShowCachedPlaylistChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (showCachedPlaylist) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onShowCachedPlaylistChange(!showCachedPlaylist) },
           ),
         ),
     )

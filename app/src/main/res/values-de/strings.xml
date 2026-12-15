@@ -447,9 +447,9 @@
     <string name="hours_label">Stunden</string>
     <string name="minutes_label">Minuten</string>
     <string name="seconds_label">Sekunden</string>
-    <string name="liquid_glass">Liquid Glass (Beta)</string>
+    <string name="liquid_glass">Liquid Glass</string>
     <string name="player_background_liquid_glass">Liquid Glass</string>
-    <string name="liquid_glass_settings">Liquid Glass (Beta)</string>
+    <string name="liquid_glass_settings">Liquid Glass</string>
     <string name="liquid_glass_global_enabled">Liquid Glass aktivieren</string>
     <string name="liquid_glass_effects">Effekte</string>
     <string name="liquid_glass_appearance">Erscheinungsbild</string>

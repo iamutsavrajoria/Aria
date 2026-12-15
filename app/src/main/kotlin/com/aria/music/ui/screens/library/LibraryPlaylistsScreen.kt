@@ -217,10 +217,10 @@ fun LibraryPlaylistsScreen(
 
   val (showLiked) = rememberPreference(ShowLikedPlaylistKey, true)
   val (showDownloaded) = rememberPreference(ShowDownloadedPlaylistKey, true)
-  val (showExported) = rememberPreference(ShowExportedPlaylistKey, true)
+  val showExported = false
   val (showTop) = rememberPreference(ShowTopPlaylistKey, true)
-  val (showBottom) = rememberPreference(ShowBottomPlaylistKey, true)
-  val (showCached) = rememberPreference(ShowCachedPlaylistKey, true)
+  val showBottom = false
+  val showCached = false
 
   val lazyListState = rememberLazyListState()
   val lazyGridState = rememberLazyGridState()

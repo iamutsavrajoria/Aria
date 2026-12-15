@@ -666,27 +666,16 @@ fun NavGraphBuilder.navigationBuilder(
     com.aria.music.ui.screens.settings.DiscordSettings(navController, scrollBehavior)
   }
 
-  composable("settings/lastfm") {
-    com.aria.music.ui.screens.settings.LastFMSettingsScreen(navController)
-  }
-
   composable("settings/discord/experimental") {
     com.aria.music.ui.screens.settings.DiscordExperimental(navController)
   }
 
-  composable("settings/spotify_import") { SpotifyImportScreen(navController) }
-
-  composable("settings/spotify_login") { backStackEntry ->
-    val parentEntry =
-      remember(backStackEntry) {
-        runCatching { navController.getBackStackEntry("settings/spotify_import") }.getOrNull()
-      }
+  composable("settings/spotify_login") {
+    // Share the Spotify view model with the screen that opened the login so it sees the result.
+    val owner = navController.previousBackStackEntry
     val viewModel: com.aria.music.spotifyimport.SpotifyImportViewModel =
-      if (parentEntry != null) {
-        androidx.hilt.navigation.compose.hiltViewModel(parentEntry)
-      } else {
-        androidx.hilt.navigation.compose.hiltViewModel()
-      }
+      if (owner != null) androidx.hilt.navigation.compose.hiltViewModel(owner)
+      else androidx.hilt.navigation.compose.hiltViewModel()
     SpotifyLoginScreen(
       navController = navController,
       onCookiesCaptured = { spDc, spKey ->
@@ -728,56 +717,4 @@ fun NavGraphBuilder.navigationBuilder(
   composable("settings/changelog") { ChangelogScreen(navController, scrollBehavior) }
   composable("settings/commits") { CommitScreen(navController, scrollBehavior) }
   composable("generate") { GenerateScreen(navController) }
-
-  composable("settings/navidrome_login") {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val entryPoint =
-      dagger.hilt.android.EntryPointAccessors.fromApplication(
-        context.applicationContext,
-        com.aria.app.cloud.CloudEntryPoint::class.java,
-      )
-    com.aria.app.ui.screens.settings.cloud.NavidromeLoginScreen(
-      navController,
-      entryPoint.navidromeRepository(),
-    )
-  }
-
-  composable("settings/navidrome_dashboard") {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val entryPoint =
-      dagger.hilt.android.EntryPointAccessors.fromApplication(
-        context.applicationContext,
-        com.aria.app.cloud.CloudEntryPoint::class.java,
-      )
-    com.aria.app.ui.screens.settings.cloud.NavidromeDashboardScreen(
-      navController,
-      entryPoint.navidromeRepository(),
-    )
-  }
-
-  composable("settings/jellyfin_login") {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val entryPoint =
-      dagger.hilt.android.EntryPointAccessors.fromApplication(
-        context.applicationContext,
-        com.aria.app.cloud.CloudEntryPoint::class.java,
-      )
-    com.aria.app.ui.screens.settings.cloud.JellyfinLoginScreen(
-      navController,
-      entryPoint.jellyfinRepository(),
-    )
-  }
-
-  composable("settings/jellyfin_dashboard") {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val entryPoint =
-      dagger.hilt.android.EntryPointAccessors.fromApplication(
-        context.applicationContext,
-        com.aria.app.cloud.CloudEntryPoint::class.java,
-      )
-    com.aria.app.ui.screens.settings.cloud.JellyfinDashboardScreen(
-      navController,
-      entryPoint.jellyfinRepository(),
-    )
-  }
 }
