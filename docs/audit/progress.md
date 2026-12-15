@@ -20,7 +20,7 @@ Branch `audit/full-review`, auditing `main` at 948bed6 (v3.9). Resume: read this
 | 08-android-code.md | Senior Android engineer | pending |
 | 09-playback.md | Media playback | pending |
 | 10-performance.md | Performance | pending |
-| 11-security-privacy.md | Security and privacy | pending |
+| 11-security-privacy.md | Security and privacy | done (38/100) |
 | 12-qa.md | QA lead | pending |
 | 13-devops.md | DevOps and release | pending |
 | 14-compatibility.md | Compatibility | pending |
