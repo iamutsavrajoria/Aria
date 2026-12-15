@@ -9,7 +9,7 @@ Branch `audit/full-review`, auditing `main` at 948bed6 (v3.9). Resume: read this
 ## Roles
 | File | Role | Status |
 |---|---|---|
-| 00-inventory.md | Inventory, promised vs built | pending |
+| 00-inventory.md | Inventory, promised vs built | done |
 | 01-product.md | Product manager | pending |
 | 02-ux-research.md | UX researcher | pending |
 | 03-ui-design.md | UI designer | pending |
