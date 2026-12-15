@@ -1073,6 +1073,13 @@ fun BottomSheetPlayer(
 
   var isFullScreen by rememberSaveable { mutableStateOf(false) }
 
+  // Fullscreen hides the queue sheet. It used to stay on after closing the player, so the next
+  // song opened with no queue and no queue button. Leave it whenever the player closes.
+  LaunchedEffect(state.isCollapsed, state.isDismissed) {
+    if (state.isCollapsed || state.isDismissed) isFullScreen = false
+  }
+  androidx.activity.compose.BackHandler(enabled = isFullScreen) { isFullScreen = false }
+
   val hideStatusBarOnFullscreen by
     rememberPreference(HideStatusBarOnFullscreenKey, defaultValue = false)
 

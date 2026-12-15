@@ -3,7 +3,9 @@ package com.aria.music.ui.player
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -151,33 +153,59 @@ fun FloatingMiniPlayer(
   // Same structure as MiniPlayer: the drag detector sits on the outermost
   // container so the whole accessory is swipeable, and the entire content row
   // slides with the drag.
+  // Swiping down: the pill follows the finger, fades, then slides away before playback is cleared.
+  val dismissY = remember { Animatable(0f) }
+  val dismissScope = rememberCoroutineScope()
   Box(
     contentAlignment = Alignment.CenterStart,
     modifier =
-      Modifier.graphicsLayer {
+      Modifier.pointerInput(isLanRemote) {
+          var total = 0f
+          detectVerticalDragGestures(
+            onDragStart = { total = 0f },
+            onDragCancel = {
+              total = 0f
+              dismissScope.launch { dismissY.animateTo(0f, spring(stiffness = Spring.StiffnessMedium)) }
+            },
+            onVerticalDrag = { _, dragAmount ->
+              total += dragAmount
+              if (!isLanRemote) {
+                dismissScope.launch { dismissY.snapTo(total.coerceAtLeast(0f) * 0.85f) }
+              }
+            },
+            onDragEnd = {
+              val release = total
+              total = 0f
+              if (release > 36.dp.toPx() && !isLanRemote) {
+                dismissScope.launch {
+                  dismissY.animateTo(
+                    size.height * 1.6f + 80.dp.toPx(),
+                    tween(durationMillis = 220, easing = FastOutLinearInEasing),
+                  )
+                  playerConnection.service.clearAutomix()
+                  playerConnection.player.stop()
+                  playerConnection.player.clearMediaItems()
+                  playerConnection.service.clearPersistedQueueFiles()
+                  dismissY.snapTo(0f)
+                }
+              } else {
+                dismissScope.launch {
+                  dismissY.animateTo(0f, spring(stiffness = Spring.StiffnessMedium))
+                }
+              }
+            },
+          )
+        }
+        .graphicsLayer {
+          translationY = dismissY.value
+          alpha = (1f - dismissY.value / (size.height * 1.4f + 1f)).coerceIn(0f, 1f)
+        }
+        .graphicsLayer {
           scaleX = pressScale
           scaleY = pressScale
         }
         .then(modifier)
         .clipToBounds()
-        .pointerInput(isLanRemote) {
-          // Swiping the mini player down stops the music, clears the queue and removes the bar.
-          var total = 0f
-          detectVerticalDragGestures(
-            onDragStart = { total = 0f },
-            onDragCancel = { total = 0f },
-            onVerticalDrag = { _, dragAmount -> total += dragAmount },
-            onDragEnd = {
-              if (total > 36.dp.toPx() && !isLanRemote) {
-                playerConnection.service.clearAutomix()
-                playerConnection.player.stop()
-                playerConnection.player.clearMediaItems()
-                playerConnection.service.clearPersistedQueueFiles()
-              }
-              total = 0f
-            },
-          )
-        }
         .then(
           if (swipeEnabled) {
             Modifier.pointerInput(Unit) {

@@ -125,6 +125,12 @@ fun LibraryScreen(navController: NavController) {
 
   var showFabMenu by remember { mutableStateOf(false) }
   var showImportMenu by remember { mutableStateOf(false) }
+  var showSpotifyLink by remember { mutableStateOf(false) }
+  com.aria.music.ui.screens.SpotifyLinkImportHost(
+    viewModel = androidx.hilt.navigation.compose.hiltViewModel<com.aria.music.spotifyimport.SpotifyImportViewModel>(),
+    show = showSpotifyLink,
+    onDismiss = { showSpotifyLink = false },
+  )
   var showYoutubeImportDialog by remember { mutableStateOf(false) }
   var showCreatePlaylistDialog by rememberSaveable { mutableStateOf(false) }
   var showCreatePlaylistOptionsDialog by rememberSaveable { mutableStateOf(false) }
@@ -387,7 +393,7 @@ fun LibraryScreen(navController: NavController) {
           modifier =
             Modifier.clickable {
               showImportMenu = false
-              navController.navigate("settings/spotify_login")
+              showSpotifyLink = true
             },
         )
         androidx.compose.material3.ListItem(

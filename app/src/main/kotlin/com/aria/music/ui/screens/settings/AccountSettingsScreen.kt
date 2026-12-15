@@ -87,6 +87,12 @@ fun AccountSettingsScreen(
 
   val spotifyViewModel: com.aria.music.spotifyimport.SpotifyImportViewModel = hiltViewModel()
   val spotifyState by spotifyViewModel.uiState.collectAsState()
+  var showSpotifyLink by remember { mutableStateOf(false) }
+  com.aria.music.ui.screens.SpotifyLinkImportHost(
+    viewModel = spotifyViewModel,
+    show = showSpotifyLink,
+    onDismiss = { showSpotifyLink = false },
+  )
 
   var showToken by remember { mutableStateOf(false) }
   var showTokenEditor by remember { mutableStateOf(false) }
@@ -339,6 +345,12 @@ fun AccountSettingsScreen(
               onClick = {
                 if (!spotifyState.isAuthenticated) navController.navigate("settings/spotify_login")
               },
+            ),
+            Material3SettingsItem(
+              icon = painterResource(R.drawable.link),
+              title = { Text("Import playlist by link") },
+              description = { Text("Paste a Spotify playlist link to add it to your library") },
+              onClick = { showSpotifyLink = true },
             ),
           ),
       )
