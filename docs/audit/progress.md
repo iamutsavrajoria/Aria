@@ -12,7 +12,7 @@ Branch `audit/full-review`, auditing `main` at 948bed6 (v3.9). Resume: read this
 | 00-inventory.md | Inventory, promised vs built | done |
 | 01-product.md | Product manager | pending |
 | 02-ux-research.md | UX researcher | pending |
-| 03-ui-design.md | UI designer | pending |
+| 03-ui-design.md | UI designer | done (64/100) |
 | 04-theming.md | Colour and theming | pending |
 | 05-accessibility.md | Accessibility | pending |
 | 06-ux-writing.md | UX writer, localisation, RTL | pending |
