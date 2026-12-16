@@ -18,7 +18,7 @@ Branch `audit/full-review`, auditing `main` at 948bed6 (v3.9). Resume: read this
 | 06-ux-writing.md | UX writer, localisation, RTL | pending |
 | 07-architecture.md | Software architect | pending |
 | 08-android-code.md | Senior Android engineer | pending |
-| 09-playback.md | Media playback | pending |
+| 09-playback.md | Media playback | done (58/100) |
 | 10-performance.md | Performance | pending |
 | 11-security-privacy.md | Security and privacy | done (38/100) |
 | 12-qa.md | QA lead | pending |

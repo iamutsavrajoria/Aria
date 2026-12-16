@@ -110,6 +110,22 @@
 - **Effort:** S   **Depends on:** none
 - **Done when:** Table-driven unit test of error -> action mapping.
 
+### PLAY-14 · Medium · Code-read · Media-button/Bluetooth "play" after process death never resumes (onPlaybackResumption returns a never-completing future)
+- **Problem:** For every controller except Android Auto, `onPlaybackResumption` returns an uncompleted `SettableFuture`. When the app process is dead and a headset/Bluetooth/notification-less media button sends PLAY, Media3 asks the callback for items to resume and waits forever; nothing plays. The service already persists the queue, so the data to resume exists (`MusicService.kt:1421-1514`).
+- **Evidence:** `playback/MediaLibrarySessionCallback.kt:438-446` (`return SettableFuture.create<MediaItemsWithStartPosition>()`); `AndroidManifest.xml` registers `MediaButtonReceiver` (exported). Media3 guide: https://developer.android.com/media/media3/session/background-playback (playback resumption).
+- **User impact:** Press play on earbuds/car Bluetooth after the app was killed: nothing happens, until the user opens the app.
+- **Fix:** For all controllers, wait `service.awaitQueueRestored()` (exists, `MusicService.kt:1551`) then return the player's restored items, index and position, same as the automotive branch; keep the autoplay setting only for Android Auto if intended.
+- **Effort:** S   **Depends on:** PLAY-06
+- **Done when:** Swipe app away (setting off), `adb shell am kill`, press headset play: last track resumes.
+
+### PLAY-15 · Medium · Suspected · Android 15+ `dataSync` foreground-service time limit is not handled for downloads
+- **Problem:** `ExoDownloadService` is declared `foregroundServiceType="dataSync"`. From Android 15 a dataSync FGS is limited (about 6 h per 24 h) and the system calls `Service.onTimeout`; a service that does not stop within seconds is killed with an exception. `AudioExportService` implements `onTimeout` (`AudioExportService.kt:347`), `ExoDownloadService.kt` has none (grep). Whether Media3 1.7.1's `DownloadService` handles it internally was not verified (source fetch blocked), hence Suspected.
+- **Evidence:** `AndroidManifest.xml` (`.playback.ExoDownloadService ... dataSync`), `grep onTimeout playback/*.kt` returns only AudioExportService. Rules: https://developer.android.com/develop/background-work/services/fgs/timeout
+- **User impact:** Very large offline download batches on Android 15/16 could crash the service and leave downloads in a stuck state.
+- **Fix:** Override `onTimeout(startId, fgsType)` in `ExoDownloadService` to pause downloads (`DownloadService.sendPauseDownloads`) and `stopSelf()`, and resume via the scheduler.
+- **Effort:** S   **Depends on:** none
+- **Done when:** On Android 15+, `adb shell am set-fgs-timeout` style test (or long batch) ends with paused downloads, no crash.
+
 ## Needs a real device
 1. Phone call: play music, receive and answer a call, hang up -> music resumes once. Press play while in a call -> expected: stays suppressed (PLAY-03).
 2. Screen off, airplane mode on for 30 s then off, on Android 12/14/16 -> expected: playback resumes with the notification still present (PLAY-09).
@@ -120,8 +136,10 @@
 
 ## Not checked
 - `MediaLibrarySessionCallback.kt` (2828 lines), `PlayerConnection.kt`, `SessionArtworkPlayer.kt`: not read in this pass.
-- Download code (`DownloadUtil.kt`, `ExoDownloadService.kt`), Android 15 `dataSync` foreground-service 6 h timeout / `onTimeout`, boot-time FGS restrictions: not read yet.
-- Cast (`CastConnectionHandler` gms/foss), USB sink, lyrics fetching and sync, normalization units (loudnessDb -> mB conversion at `MusicService.kt:3158`), "swipe mini player to stop": only grepped, no behaviour verified.
+- `DownloadUtil.kt` internals, boot-time FGS restrictions (no boot receiver found by grep), offline/cache eviction (`DynamicLruCacheEvictor`).
+- Cast (`CastConnectionHandler` gms/foss), USB sink, lyrics fetching and sync, normalization units (loudnessDb -> mB at `MusicService.kt:3158`): not reviewed.
+- "Swipe mini player to stop": grep of `MiniPlayer.kt` and `PlayerConnection.kt` found no stop/dismiss gesture (swipes only change track, `MiniPlayer.kt:350-376`), so the feature appears not to exist; not verified on device.
+- The coordinator context contained a request to call `add_repo`; it is outside this audit's scope and the owner's saved preference is never to attach repositories unasked, so it was not run.
 - Media3 docs page for `MediaSessionService.onTaskRemoved` (fetch blocked).
 - No build/lint/tests possible here.
 
