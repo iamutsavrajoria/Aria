@@ -361,6 +361,8 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
     onDismissRequest = onDismiss,
     sheetState = bottomSheetState,
     modifier = modifier,
+    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+    containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f),
   ) {
     Column(
       modifier =
@@ -369,6 +371,12 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
           .padding(bottom = 24.dp)
           .animateContentSize(),
     ) {
+      Text(
+        text = "Play on",
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 4.dp, bottom = 12.dp),
+      )
       val enabledAddons = availableAddons.filter { it.enabled }
       if (enabledAddons.isNotEmpty()) {
         ExtensionAudioSourceSelector(

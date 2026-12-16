@@ -157,7 +157,7 @@ fun AddToPlaylistDialogOnline(
             onValueChange = { searchQuery = it },
             placeholder = {
               Text(
-                text = stringResource(R.string.search),
+                text = "Find a playlist",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
               )

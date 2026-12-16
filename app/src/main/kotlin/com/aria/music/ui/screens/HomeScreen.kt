@@ -161,6 +161,7 @@ fun HomeScreen(
   }
 
   NetworkReload(onReload = viewModel::refresh)
+  val isOffline = com.aria.music.ui.component.rememberIsOffline()
 
   val rows = rememberHomeRows(navController, snackbarHostState, viewModel, spotifyViewModel)
   // Spotify's top artists help the taste engine while Aria is still learning.
@@ -218,6 +219,17 @@ fun HomeScreen(
       modifier = Modifier.hapticScrollEdge(lazyListState),
       contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
     ) {
+      if (isOffline) {
+        item(key = "offline_banner") {
+          com.aria.music.ui.component.OfflineBanner(
+            onRetry = {
+              viewModel.refresh()
+              spotifyViewModel.refresh()
+            },
+            modifier = Modifier.animateItem(),
+          )
+        }
+      }
       item(key = "wrapped_window") { WrappedWindowCard(navController, Modifier.animateItem()) }
 
       orderedIds.forEach { id ->

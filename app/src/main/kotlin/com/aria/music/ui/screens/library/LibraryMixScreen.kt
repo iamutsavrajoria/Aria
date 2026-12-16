@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -461,11 +462,13 @@ fun LibraryMixScreen(
               key = "playlists_empty",
               contentType = CONTENT_TYPE_HEADER,
             ) {
-              Text(
-                text = stringResource(R.string.library_playlist_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+              com.aria.music.ui.component.EmptyPlaceholder(
+                icon = R.drawable.library_music,
+                text = "Your library is empty",
+                description = "Connect Spotify or YouTube Music, or add songs from your phone.",
+                actionLabel = if (source == LibrarySource.ARIA) "Connect an account" else null,
+                onAction = { navController.navigate("settings/account") },
+                modifier = Modifier.fillMaxWidth().height(320.dp),
               )
             }
           } else {
