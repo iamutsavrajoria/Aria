@@ -409,6 +409,11 @@ fun Thumbnail(
             playerConnection.player.prepare()
             playerConnection.player.play()
           },
+          skip = {
+            playerConnection.player.seekToNext()
+            playerConnection.player.prepare()
+            playerConnection.player.play()
+          },
           modifier = Modifier.fillMaxSize(),
         )
       }

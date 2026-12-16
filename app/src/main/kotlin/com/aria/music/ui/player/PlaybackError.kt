@@ -3,6 +3,7 @@ package com.aria.music.ui.player
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,7 @@ fun PlaybackError(
   error: PlaybackException,
   retry: () -> Unit,
   modifier: Modifier = Modifier,
+  skip: (() -> Unit)? = null,
 ) {
 
   val rawErrorMessage =
@@ -132,18 +134,28 @@ fun PlaybackError(
 
     Spacer(modifier = Modifier.height(16.dp))
 
-    Button(
-      onClick = retry,
-      shape = RoundedCornerShape(20.dp),
-      colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-    ) {
-      Icon(
-        painter = painterResource(R.drawable.replay),
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-      )
-      Spacer(modifier = Modifier.width(6.dp))
-      Text(text = stringResource(R.string.retry))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+      Button(
+        onClick = retry,
+        shape = RoundedCornerShape(20.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+      ) {
+        Icon(
+          painter = painterResource(R.drawable.replay),
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(text = stringResource(R.string.retry))
+      }
+      if (skip != null) {
+        androidx.compose.material3.OutlinedButton(
+          onClick = skip,
+          shape = RoundedCornerShape(20.dp),
+        ) {
+          Text(text = "Skip")
+        }
+      }
     }
   }
 }
