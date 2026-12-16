@@ -51,6 +51,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -139,6 +140,15 @@ fun RecognitionScreen(navController: NavController) {
 
   fun resetToReady() {
     com.aria.music.recognition.MusicRecognitionService.reset()
+  }
+
+  // Opening this page from the search bar's button starts listening straight away.
+  var autoStarted by rememberSaveable { mutableStateOf(false) }
+  LaunchedEffect(Unit) {
+    if (!autoStarted) {
+      autoStarted = true
+      startRecognition()
+    }
   }
 
   fun saveToHistory(result: RecognitionResult) {

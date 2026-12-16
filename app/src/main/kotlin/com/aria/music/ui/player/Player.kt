@@ -157,6 +157,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
+import com.aria.music.extensions.toggleRepeatMode
 import androidx.media3.common.Player.STATE_ENDED
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
@@ -2194,27 +2195,18 @@ fun BottomSheetPlayer(
                 )
               }
             } else {
+              val shuffleOnA by playerConnection.shuffleModeEnabled.collectAsState()
               Box(
                 modifier =
                   Modifier.size(40.dp)
-                    .playerGlassBg(textButtonColor.copy(alpha = 0.2f))
-                    .clickable {
-                      menuState.show {
-                        OldPlayerMenu(
-                          mediaMetadata = mediaMetadata,
-                          navController = navController,
-                          playerBottomSheetState = state,
-                          onShowDetailsDialog = {
-                            mediaMetadata.id.let { bottomSheetPageState.show { ShowMediaInfo(it) } }
-                          },
-                          onDismiss = menuState::dismiss,
-                        )
-                      }
-                    },
+                    .playerGlassBg(
+                      textButtonColor.copy(alpha = if (shuffleOnA) 0.45f else 0.2f),
+                    )
+                    .clickable { playerConnection.player.shuffleModeEnabled = !shuffleOnA },
               ) {
                 Icon(
-                  painter = painterResource(R.drawable.more_vert),
-                  contentDescription = null,
+                  painter = painterResource(R.drawable.shuffle),
+                  contentDescription = "Shuffle",
                   tint = glassContent(textButtonColor),
                   modifier = Modifier.align(Alignment.Center).size(24.dp),
                 )
@@ -2229,19 +2221,21 @@ fun BottomSheetPlayer(
               modifier =
                 Modifier.size(40.dp)
                   .playerGlassBg(
-                    if (isDisliked) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)
-                    else textButtonColor.copy(alpha = 0.2f),
+                    textButtonColor.copy(
+                      alpha = if (repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF) 0.45f else 0.2f,
+                    ),
                   )
-                  .clickable(onClick = onToggleDislike),
+                  .clickable { playerConnection.player.toggleRepeatMode() },
             ) {
               Icon(
                 painter =
                   painterResource(
-                    if (isDisliked) R.drawable.thumb_down_filled else R.drawable.thumb_down,
+                    if (repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) R.drawable.repeat_one
+                    else R.drawable.repeat,
                   ),
-                contentDescription = "Dislike",
-                tint = if (isDisliked) MaterialTheme.colorScheme.error else glassContent(textButtonColor),
-                modifier = Modifier.align(Alignment.Center).size(22.dp),
+                contentDescription = "Repeat",
+                tint = glassContent(textButtonColor),
+                modifier = Modifier.align(Alignment.Center).size(24.dp),
               )
             }
           }

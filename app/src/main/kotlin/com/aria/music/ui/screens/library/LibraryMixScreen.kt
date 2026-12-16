@@ -28,6 +28,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -120,7 +122,7 @@ fun LibraryMixScreen(
   val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
   val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
 
-  var viewType by rememberEnumPreference(AlbumViewTypeKey, LibraryViewType.GRID)
+  var viewType by rememberEnumPreference(AlbumViewTypeKey, LibraryViewType.LIST)
   val (sortType, onSortTypeChange) = rememberEnumPreference(MixSortTypeKey, MixSortType.CREATE_DATE)
   val (sortDescending, onSortDescendingChange) = rememberPreference(MixSortDescendingKey, true)
   val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
@@ -926,7 +928,23 @@ private fun YouTubeAccountCard(onSync: () -> Unit, modifier: Modifier = Modifier
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
-      androidx.compose.material3.TextButton(onClick = onSync) { Text("Sync") }
+      val syncSpin = remember { androidx.compose.animation.core.Animatable(0f) }
+      val syncScope = androidx.compose.runtime.rememberCoroutineScope()
+      androidx.compose.material3.IconButton(
+        onClick = {
+          onSync()
+          syncScope.launch {
+            syncSpin.animateTo(syncSpin.value + 360f, androidx.compose.animation.core.tween(700))
+          }
+        },
+      ) {
+        Icon(
+          painter = painterResource(R.drawable.cached),
+          contentDescription = "Sync",
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.graphicsLayer { rotationZ = syncSpin.value },
+        )
+      }
     }
   }
 }

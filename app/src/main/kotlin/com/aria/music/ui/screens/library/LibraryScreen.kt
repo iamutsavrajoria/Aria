@@ -191,8 +191,6 @@ fun LibraryScreen(navController: NavController) {
       Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
         filterContent()
 
-        val (viewTypeSetting, setViewTypeSetting) =
-          rememberEnumPreference(AlbumViewTypeKey, LibraryViewType.GRID)
         Row(verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
         LibrarySourceTabs(
@@ -206,25 +204,6 @@ fun LibraryScreen(navController: NavController) {
             }
           },
         )
-        }
-        androidx.compose.material3.IconButton(
-          modifier = Modifier.size(40.dp),
-          onClick = {
-            setViewTypeSetting(
-              if (viewTypeSetting == LibraryViewType.GRID) LibraryViewType.LIST
-              else LibraryViewType.GRID,
-            )
-          },
-        ) {
-          Icon(
-            painter =
-              painterResource(
-                if (viewTypeSetting == LibraryViewType.GRID) R.drawable.list
-                else R.drawable.grid_view,
-              ),
-            contentDescription = "Switch between list and grid",
-            modifier = Modifier.size(20.dp),
-          )
         }
         }
       }

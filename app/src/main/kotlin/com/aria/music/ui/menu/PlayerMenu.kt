@@ -75,6 +75,9 @@ import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import kotlinx.coroutines.launch
+import com.aria.music.models.toMediaMetadata
+import com.aria.music.extensions.toggleRepeatMode
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
@@ -201,7 +204,7 @@ fun PlayerMenu(
   var showChoosePlaylistDialog by rememberSaveable { mutableStateOf(false) }
 
   val (enableExportAsMp3) = rememberPreference(key = EnableExportAsMp3Key, defaultValue = false)
-  val (exportDirectoryUri) = rememberPreference(key = ExportDirectoryUriKey, defaultValue = "")
+  val (exportDirectoryUri) = rememberPreference(key = ExportDirectoryUriKey, defaultValue = "mediastore://music")
   val (exportingSongIds) = rememberPreference(key = ExportingSongIdsKey, defaultValue = "")
   val (exportedSongIds) = rememberPreference(key = ExportedSongIdsKey, defaultValue = "")
   val (showLyricsOnPlayer, onShowLyricsOnPlayerChange) =
@@ -658,6 +661,99 @@ fun PlayerMenu(
               Material3MenuItemData(
                 customComposable = {
                   com.aria.music.ui.component.CastButton(asMenuItem = true)
+                },
+              ),
+            )
+
+            // Shuffle, Repeat and Refetch: kept from the old menu so nothing is lost.
+            if (!isListenTogetherGuest) {
+              val shuffleOn by playerConnection.shuffleModeEnabled.collectAsState()
+              val repeatNow by playerConnection.repeatMode.collectAsState()
+              add(
+                Material3MenuItemData(
+                  title = { Text(stringResource(R.string.shuffle)) },
+                  icon = {
+                    Icon(
+                      painter = painterResource(R.drawable.shuffle),
+                      contentDescription = null,
+                      modifier = Modifier.size(24.dp),
+                      tint =
+                        if (shuffleOn) MaterialTheme.colorScheme.primary
+                        else androidx.compose.material3.LocalContentColor.current,
+                    )
+                  },
+                  onClick = { playerConnection.player.shuffleModeEnabled = !shuffleOn },
+                ),
+              )
+              add(
+                Material3MenuItemData(
+                  title = { Text(stringResource(R.string.repeat)) },
+                  icon = {
+                    Icon(
+                      painter =
+                        painterResource(
+                          if (repeatNow == Player.REPEAT_MODE_ONE) R.drawable.repeat_one
+                          else R.drawable.repeat,
+                        ),
+                      contentDescription = null,
+                      modifier = Modifier.size(24.dp),
+                      tint =
+                        if (repeatNow != Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.primary
+                        else androidx.compose.material3.LocalContentColor.current,
+                    )
+                  },
+                  onClick = { playerConnection.player.toggleRepeatMode() },
+                ),
+              )
+            }
+            val refetchCache =
+              androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel<
+                com.aria.music.viewmodels.CachePlaylistViewModel
+              >()
+            add(
+              Material3MenuItemData(
+                title = { Text(text = stringResource(R.string.refetch)) },
+                description = { Text(text = stringResource(R.string.refetch_desc)) },
+                icon = {
+                  Icon(
+                    painter = painterResource(R.drawable.sync),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                  )
+                },
+                onClick = {
+                  refetchCache.removeSongFromCache(mediaMetadata.id)
+                  androidx.media3.exoplayer.offline.DownloadService.sendRemoveDownload(
+                    context,
+                    com.aria.music.playback.ExoDownloadService::class.java,
+                    mediaMetadata.id,
+                    false,
+                  )
+                  context.startService(
+                    android.content
+                      .Intent(context, com.aria.music.playback.MusicService::class.java)
+                      .apply {
+                        action = "com.aria.music.ACTION_CLEAR_SONG_CACHE"
+                        putExtra("songId", mediaMetadata.id)
+                      },
+                  )
+                  coroutineScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    database.query { deleteFormat(mediaMetadata.id) }
+                    com.music.innertube.YouTube.queue(listOf(mediaMetadata.id)).onSuccess {
+                      val newSong = it.firstOrNull()
+                      if (newSong != null) {
+                        database.transaction {
+                          val songToUpdate = librarySong
+                          if (songToUpdate != null) {
+                            update(songToUpdate, newSong.toMediaMetadata())
+                          } else {
+                            insert(newSong.toMediaMetadata())
+                          }
+                        }
+                      }
+                    }
+                  }
+                  onDismiss()
                 },
               ),
             )

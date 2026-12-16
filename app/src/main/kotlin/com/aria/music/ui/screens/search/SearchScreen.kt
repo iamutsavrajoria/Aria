@@ -327,7 +327,7 @@ fun SearchScreen(
 
   val moodAndGenresList by moodAndGenresViewModel.moodAndGenres.collectAsState()
 
-  var searchSource by rememberEnumPreference(SearchSourceKey, SearchSource.ONLINE)
+  val searchSource = SearchSource.ONLINE
   var query by
     rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
   val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
@@ -436,7 +436,7 @@ fun SearchScreen(
     rememberPreference(com.aria.music.constants.GenreSourceKey, "")
   val genreSource =
     if (!spotifyConnected) "youtube"
-    else genreSourceRaw.ifBlank { "spotify" }
+    else genreSourceRaw.ifBlank { "youtube" }
   val onCategoryClick: (AppleMusicCategory) -> Unit = { category ->
     val matchingItem =
       moodAndGenresList
@@ -654,28 +654,6 @@ fun SearchScreen(
                   )
                 }
               }
-
-              IconButton(
-                onClick = {
-                  searchSource =
-                    if (searchSource == SearchSource.ONLINE) SearchSource.LOCAL
-                    else SearchSource.ONLINE
-                },
-                modifier = Modifier.size(36.dp),
-              ) {
-                Icon(
-                  painter =
-                    painterResource(
-                      when (searchSource) {
-                        SearchSource.LOCAL -> R.drawable.library_music
-                        SearchSource.ONLINE -> R.drawable.globe_search
-                      },
-                    ),
-                  contentDescription = "Search Source",
-                  tint = MaterialTheme.colorScheme.primary,
-                  modifier = Modifier.size(21.dp),
-                )
-              }
             }
           }
         }
@@ -719,7 +697,34 @@ fun SearchScreen(
             )
         }
       } else if (!searchActive) {
-        // Apple Music Browse Categories Grid (2 Columns)
+        // Browse categories: YouTube Music first, Spotify one swipe to the right.
+        val browsePages = if (spotifyConnected) listOf("youtube", "spotify") else listOf("youtube")
+        val browsePager = androidx.compose.foundation.pager.rememberPagerState(
+          initialPage = 0,
+          pageCount = { browsePages.size },
+        )
+        val browseScope = rememberCoroutineScope()
+        LaunchedEffect(browsePager.currentPage, browsePages.size) {
+          val src = browsePages.getOrNull(browsePager.currentPage) ?: "youtube"
+          if (src != genreSourceRaw) setGenreSource(src)
+        }
+        Column(modifier = Modifier.fillMaxSize()) {
+        if (spotifyConnected) {
+          Box(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) {
+            BrowseSourceSwitch(
+              selected = browsePages.getOrNull(browsePager.currentPage) ?: "youtube",
+              onSelect = { id ->
+                browseScope.launch { browsePager.animateScrollToPage(browsePages.indexOf(id).coerceAtLeast(0)) }
+              },
+            )
+          }
+        }
+        androidx.compose.foundation.pager.HorizontalPager(
+          state = browsePager,
+          modifier = Modifier.fillMaxSize(),
+          userScrollEnabled = browsePages.size > 1,
+        ) { browsePage ->
+        val pageSource = browsePages[browsePage]
         LazyVerticalGrid(
           columns = GridCells.Fixed(2),
           contentPadding =
@@ -733,12 +738,7 @@ fun SearchScreen(
           verticalArrangement = Arrangement.spacedBy(12.dp),
           modifier = Modifier.fillMaxSize(),
         ) {
-          if (spotifyConnected) {
-            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-              BrowseSourceSwitch(selected = genreSource, onSelect = { setGenreSource(it) })
-            }
-          }
-          if (genreSource == "spotify") {
+          if (pageSource == "spotify") {
             item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
               Text("Browse all", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
@@ -795,6 +795,8 @@ fun SearchScreen(
               }
             }
           }
+        }
+        }
         }
       }
     }
@@ -928,7 +930,7 @@ private fun BrowseSourceSwitch(selected: String, onSelect: (String) -> Unit) {
         .padding(4.dp),
     horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
-    listOf("spotify" to "Spotify", "youtube" to "YouTube Music").forEach { (id, label) ->
+    listOf("youtube" to "YouTube Music", "spotify" to "Spotify").forEach { (id, label) ->
       val on = selected == id
       Box(
         contentAlignment = Alignment.Center,

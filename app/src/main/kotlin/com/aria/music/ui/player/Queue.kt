@@ -529,7 +529,7 @@ fun Queue(
 
           Row(
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-            modifier = Modifier.width(180.dp),
+            modifier = Modifier.width(240.dp),
           ) {
             ToggleButton(
               checked = false,
@@ -600,7 +600,7 @@ fun Queue(
             ToggleButton(
               checked = downloadToggle.isDownloaded,
               onCheckedChange = { downloadToggle.toggle() },
-              shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+              shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
               modifier = Modifier.height(56.dp).weight(1f),
               colors =
                 ToggleButtonDefaults.toggleButtonColors(
@@ -613,6 +613,41 @@ fun Queue(
               Icon(
                 painter = painterResource(downloadToggle.icon),
                 contentDescription = "Download",
+                modifier = Modifier.size(28.dp),
+              )
+            }
+
+            ToggleButton(
+              checked = false,
+              onCheckedChange = {
+                menuState.show {
+                  PlayerMenu(
+                    mediaMetadata = mediaMetadata,
+                    navController = navController,
+                    playerBottomSheetState = playerBottomSheetState,
+                    isQueueLocked = locked,
+                    inSelectMode = inSelectMode,
+                    onShowDetailsDialog = {
+                      mediaMetadata?.id?.let { bottomSheetPageState.show { ShowMediaInfo(it) } }
+                    },
+                    onClearQueue = { showClearQueueDialog = true },
+                    onDismiss = menuState::dismiss,
+                  )
+                }
+              },
+              shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+              modifier = Modifier.height(56.dp).weight(1f),
+              colors =
+                ToggleButtonDefaults.toggleButtonColors(
+                  containerColor = TextBackgroundColor.copy(alpha = 0.2f),
+                  contentColor = TextBackgroundColor,
+                  checkedContainerColor = TextBackgroundColor.copy(alpha = 0.4f),
+                  checkedContentColor = TextBackgroundColor,
+                ),
+            ) {
+              Icon(
+                painter = painterResource(R.drawable.more_vert),
+                contentDescription = "More",
                 modifier = Modifier.size(28.dp),
               )
             }

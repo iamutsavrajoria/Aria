@@ -112,7 +112,7 @@ fun YouTubePlaylistMenu(
   val isPinned by database.speedDialDao.isPinned(playlist.id).collectAsState(initial = false)
 
   val (enableExportAsMp3) = rememberPreference(key = EnableExportAsMp3Key, defaultValue = false)
-  val (exportDirectoryUri) = rememberPreference(key = ExportDirectoryUriKey, defaultValue = "")
+  val (exportDirectoryUri) = rememberPreference(key = ExportDirectoryUriKey, defaultValue = "mediastore://music")
   val (exportingSongIds) = rememberPreference(key = ExportingSongIdsKey, defaultValue = "")
   val (exportedSongIds) = rememberPreference(key = ExportedSongIdsKey, defaultValue = "")
 

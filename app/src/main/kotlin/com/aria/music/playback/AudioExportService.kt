@@ -277,7 +277,45 @@ class AudioExportService : Service() {
     sourceFile: File,
   ) {
     val uri = Uri.parse(targetDirectoryUri)
-    if (uri.scheme == "file") {
+    if (uri.scheme == "mediastore") {
+      // Default: Music/Aria, written through MediaStore so no folder has to be chosen and no
+      // storage permission is needed.
+      if (android.os.Build.VERSION.SDK_INT >= 29) {
+        val values =
+          android.content.ContentValues().apply {
+            put(android.provider.MediaStore.Audio.Media.DISPLAY_NAME, "$safeTitle.mp3")
+            put(android.provider.MediaStore.Audio.Media.MIME_TYPE, "audio/mpeg")
+            put(android.provider.MediaStore.Audio.Media.RELATIVE_PATH, "Music/Aria")
+            put(android.provider.MediaStore.Audio.Media.IS_PENDING, 1)
+          }
+        val collection =
+          android.provider.MediaStore.Audio.Media.getContentUri(
+            android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY,
+          )
+        val item = contentResolver.insert(collection, values) ?: error("Unable to create output file")
+        try {
+          val output = contentResolver.openOutputStream(item, "w") ?: error("Export file is not writable")
+          output.use { copyExport(sourceFile, it) }
+          contentResolver.update(
+            item,
+            android.content.ContentValues().apply {
+              put(android.provider.MediaStore.Audio.Media.IS_PENDING, 0)
+            },
+            null,
+            null,
+          )
+        } catch (e: Exception) {
+          contentResolver.delete(item, null, null)
+          throw e
+        }
+      } else {
+        // Android 8-9: the app's own Music folder needs no permission.
+        val folder =
+          File(getExternalFilesDir(android.os.Environment.DIRECTORY_MUSIC), "Aria")
+        if (!folder.exists() && !folder.mkdirs()) error("Unable to create export directory")
+        sourceFile.copyTo(File(folder, "$safeTitle.mp3"), overwrite = true)
+      }
+    } else if (uri.scheme == "file") {
       val folder = File(uri.path ?: error("Invalid export directory"))
       if (!folder.exists() && !folder.mkdirs()) error("Unable to create export directory")
       val stagedFile = File.createTempFile("export_", ".mp3", folder)
