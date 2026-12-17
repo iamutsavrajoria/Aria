@@ -1486,29 +1486,6 @@ fun AppearanceSettings(
             onClick = { onCanvasThumbnailAnimationChange(!canvasThumbnailAnimation) },
           ),
           Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.rotating_thumbnail)),
-            icon = painterResource(R.drawable.image),
-            title = { Text(stringResource(R.string.rotating_thumbnail)) },
-            description = { Text(stringResource(R.string.rotating_thumbnail_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = rotatingThumbnail,
-                onCheckedChange = onRotatingThumbnailChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (rotatingThumbnail) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onRotatingThumbnailChange(!rotatingThumbnail) },
-          ),
-          Material3SettingsItem(
             icon = painterResource(R.drawable.graphic_eq),
             title = { Text("Disc artwork") },
             description = { Text("Show the cover as a spinning record while a song plays") },

@@ -662,13 +662,6 @@ fun NavGraphBuilder.navigationBuilder(
       scrollBehavior = scrollBehavior,
     )
   }
-  composable("settings/discord") {
-    com.aria.music.ui.screens.settings.DiscordSettings(navController, scrollBehavior)
-  }
-
-  composable("settings/discord/experimental") {
-    com.aria.music.ui.screens.settings.DiscordExperimental(navController)
-  }
 
   composable("settings/spotify_login") {
     // Share the Spotify view model with the screen that opened the login so it sees the result.

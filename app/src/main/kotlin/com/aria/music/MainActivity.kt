@@ -213,7 +213,6 @@ import com.aria.music.ui.component.shimmer.getShimmerTheme
 import com.aria.music.ui.menu.YouTubeSongMenu
 import com.aria.music.ui.player.BottomSheetPlayer
 import com.aria.music.ui.screens.Screens
-import com.aria.music.ui.screens.SettingDialoge
 import com.aria.music.ui.screens.WelcomeDialog
 import com.aria.music.ui.screens.navigationBuilder
 import com.aria.music.ui.screens.settings.DarkMode
@@ -1094,7 +1093,6 @@ class MainActivity : ComponentActivity() {
         val coroutineScope = rememberCoroutineScope()
         var sharedSong: SongItem? by remember { mutableStateOf(null) }
         val snackbarHostState = remember { SnackbarHostState() }
-        var showSettingDialoge by remember { mutableStateOf(false) }
 
         var showWelcomeDialog by remember { mutableStateOf(false) }
 
@@ -1922,17 +1920,6 @@ class MainActivity : ComponentActivity() {
               isSuccess = ringtoneUiState.isSuccess,
               onDismiss = { ringtoneViewModel.dismissProgress() },
               onOpenSettings = { ringtoneViewModel.openRingtoneSettings(this@MainActivity) },
-            )
-          }
-
-          if (showSettingDialoge) {
-            SettingDialoge(
-              onDismissRequest = { showSettingDialoge = false },
-              onNavigate = { route ->
-                showSettingDialoge = false
-                navController.navigate(route)
-              },
-              homeViewModel = homeViewModel,
             )
           }
 

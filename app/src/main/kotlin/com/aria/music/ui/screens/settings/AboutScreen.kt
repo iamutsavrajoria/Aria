@@ -152,8 +152,7 @@ fun AboutScreen(
           Text(
             "Aria has no analytics or ads. Your library, history and settings stay on this " +
               "device. The app only talks to the services you use: YouTube Music, Spotify, " +
-              "lyrics providers, and the optional features you switch on (Last.fm, " +
-              "ListenBrainz, Discord, Listen Together).",
+              "lyrics providers, and Listen Together when you use it.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

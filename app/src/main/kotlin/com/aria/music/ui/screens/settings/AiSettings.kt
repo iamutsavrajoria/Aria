@@ -792,22 +792,6 @@ fun AiSettings(
               onClick = { aiRecommendations = !aiRecommendations },
             ),
           )
-          add(
-            Material3SettingsItem(
-              icon = painterResource(R.drawable.tast),
-              tintIcon = false,
-              iconShape = androidx.compose.foundation.shape.CircleShape,
-              title = { Text("Create from Taste") },
-              description = { Text("Daily update of a playlist from your taste history") },
-              trailingContent = {
-                AriaSwitch(
-                  checked = createFromTasteDaily,
-                  onCheckedChange = { createFromTasteDaily = it },
-                )
-              },
-              onClick = { createFromTasteDaily = !createFromTasteDaily },
-            ),
-          )
         },
     )
 
