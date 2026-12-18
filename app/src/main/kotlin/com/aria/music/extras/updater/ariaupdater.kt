@@ -346,37 +346,11 @@ fun UpdateScreen(navController: NavHostController) {
                         ContextCompat.startActivity(context, installIntent, null)
                       }
                     } else {
-                      val urlToDownload =
-                        currentStatus.apkUrl
-                          ?: "https://github.com/iamutsavrajoria/Aria/releases/download/${currentStatus.version}/Aria.apk"
-
-                      val constraints =
-                        Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-
-                      val downloadRequest =
-                        OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
-                          .setInputData(
-                            workDataOf(
-                              "apk_url" to urlToDownload,
-                              "version" to currentStatus.version,
-                              "file_size" to currentStatus.size,
-                            ),
-                          )
-                          .setConstraints(constraints)
-                          .setBackoffCriteria(
-                            BackoffPolicy.EXPONENTIAL,
-                            10,
-                            java.util.concurrent.TimeUnit.SECONDS,
-                          )
-                          .addTag("update_download")
-                          .build()
-                      WorkManager.getInstance(context)
-                        .enqueueUniqueWork(
-                          "update_download",
-                          ExistingWorkPolicy.REPLACE,
-                          downloadRequest,
-                        )
-                      isDownloading = true
+                      // Updates are downloaded from the Aria website, not from GitHub.
+                      context.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse("https://ariamusicstudio.netlify.app/"))
+                          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                      )
                     }
                   },
                   modifier = Modifier.weight(1f),
