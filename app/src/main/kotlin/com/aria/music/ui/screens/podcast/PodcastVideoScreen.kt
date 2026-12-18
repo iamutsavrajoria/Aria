@@ -102,7 +102,7 @@ private fun deviceMaxVideoHeight(): Int =
         .flatMap { info ->
           info.supportedTypes
             .filter { it.equals("video/avc", ignoreCase = true) }
-            .map { info.getCapabilitiesForType(it).videoCapabilities?.supportedHeights?.upper }
+            .mapNotNull { info.getCapabilitiesForType(it).videoCapabilities?.supportedHeights?.upper }
         }
         .maxOrNull()
         ?.coerceAtMost(2160)
