@@ -186,6 +186,8 @@ fun FloatingMiniPlayer(
                   playerConnection.player.stop()
                   playerConnection.player.clearMediaItems()
                   playerConnection.service.clearPersistedQueueFiles()
+                  // Stay hidden until the pill has left the screen; resetting at once made it flash.
+                  kotlinx.coroutines.delay(400)
                   dismissY.snapTo(0f)
                 }
               } else {

@@ -59,8 +59,25 @@ import com.aria.music.viewmodels.SpotifyHomeViewModel
 
 /** The Wrapped window: monthly on days 1-5, yearly through December; hidden once it has been made. */
 @Composable
-private fun WrappedWindowCard(navController: NavController, modifier: Modifier = Modifier) {
+private fun WrappedWindowCard(
+  navController: NavController,
+  database: com.aria.music.db.MusicDatabase,
+  modifier: Modifier = Modifier,
+) {
   val context = androidx.compose.ui.platform.LocalContext.current
+  val hasHistory by
+    androidx.compose.runtime.produceState(false) {
+      value =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+          runCatching {
+              database.openHelper.readableDatabase.query("SELECT COUNT(1) FROM event").use {
+                it.moveToFirst() && it.getInt(0) >= 10
+              }
+            }
+            .getOrDefault(false)
+        }
+    }
+  if (!hasHistory) return
   val today = remember { java.time.LocalDate.now() }
   val made =
     remember {
@@ -230,7 +247,7 @@ fun HomeScreen(
           )
         }
       }
-      item(key = "wrapped_window") { WrappedWindowCard(navController, Modifier.animateItem()) }
+      item(key = "wrapped_window") { WrappedWindowCard(navController, viewModel.database, Modifier.animateItem()) }
 
       orderedIds.forEach { id ->
         if (id == "disc") {

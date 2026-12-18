@@ -52,6 +52,8 @@ data class GlassEffectConfig(
    */
   fun isEnabledFor(component: GlassComponent): Boolean =
     globalEnabled &&
+      isGlassSupported() &&
+      !com.aria.music.utils.DeviceTier.lowEnd &&
       when (component) {
         GlassComponent.PLAYER -> playerEnabled
         GlassComponent.MINI_PLAYER -> miniPlayerEnabled

@@ -228,8 +228,13 @@ fun AppearanceSettings(
     rememberPreference(UseNewPlayerDesignKey, defaultValue = false)
   val (showCodecOnPlayer, onShowCodecOnPlayerChange) =
     rememberPreference(com.aria.music.constants.ShowCodecOnPlayerKey, defaultValue = false)
-  val (hidePlayerSlider, onHidePlayerSliderChange) =
-    rememberPreference(com.aria.music.constants.HidePlayerSliderKey, defaultValue = false)
+  val (albumCanvasEnabled, onAlbumCanvasEnabledChange) =
+    rememberPreference(
+      key = com.aria.music.constants.AlbumCanvasEnabledKey,
+      defaultValue = false,
+    )
+  val (showVolumeSlider, onShowVolumeSliderChange) =
+    rememberPreference(com.aria.music.constants.ShowVolumeSliderKey, defaultValue = false)
   val (hidePlayerThumbnail, onHidePlayerThumbnailChange) =
     rememberPreference(HidePlayerThumbnailKey, defaultValue = false)
   val (cropAlbumArt, onCropAlbumArtChange) =
@@ -270,7 +275,7 @@ fun AppearanceSettings(
     rememberPreference(HideStatusBarOnFullscreenKey, defaultValue = false)
 
   val (sliderStyle, onSliderStyleChange) =
-    rememberEnumPreference(SliderStyleKey, defaultValue = SliderStyle.WAVY)
+    rememberEnumPreference(SliderStyleKey, defaultValue = SliderStyle.SLIM)
   val (squigglySlider, onSquigglySliderChange) =
     rememberPreference(SquigglySliderKey, defaultValue = false)
   val (wavyPlayPause, onWavyPlayPauseChange) =
@@ -1239,10 +1244,11 @@ fun AppearanceSettings(
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = stringResource(R.string.player),
+      title = "Player style",
       items =
-        listOfNotNull(
-          Material3SettingsItem(
+        buildList {
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == "Apple Music Inspired"),
             icon = painterResource(R.drawable.apple_music_me),
             title = { Text("Apple Music Inspired") },
@@ -1275,21 +1281,23 @@ fun AppearanceSettings(
               }
             },
           ),
-          if (!useNewPlayerDesign)
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == "Hide volume slider"),
+          )
+          if (!useNewPlayerDesign) {
+            add(
+Material3SettingsItem(
+              isHighlighted = (highlightKey == "Show volume slider"),
               icon = painterResource(R.drawable.linear_scale),
-              title = { Text("Hide volume slider") },
-              description = { Text("Hide the volume slider on the Apple Music player") },
+              title = { Text("Show volume slider") },
+              description = { Text("Show a volume slider on the player (hidden by default)") },
               trailingContent = {
                 AriaSwitch(
-                  checked = hidePlayerSlider,
-                  onCheckedChange = onHidePlayerSliderChange,
+                  checked = showVolumeSlider,
+                  onCheckedChange = onShowVolumeSliderChange,
                   thumbContent = {
                     Icon(
                       painter =
                         painterResource(
-                          id = if (hidePlayerSlider) R.drawable.check else R.drawable.close,
+                          id = if (showVolumeSlider) R.drawable.check else R.drawable.close,
                         ),
                       contentDescription = null,
                       modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -1297,10 +1305,12 @@ fun AppearanceSettings(
                   },
                 )
               },
-              onClick = { onHidePlayerSliderChange(!hidePlayerSlider) },
+              onClick = { onShowVolumeSliderChange(!showVolumeSlider) },
+            ),
             )
-          else null,
-          Material3SettingsItem(
+          }
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.player_background_style)),
             icon = painterResource(R.drawable.gradient),
             title = { Text(stringResource(R.string.player_background_style)) },
@@ -1320,8 +1330,10 @@ fun AppearanceSettings(
             },
             onClick = { showPlayerBackgroundDialog = true },
           ),
-          if (playerBackground != PlayerBackgroundStyle.APPLE_MUSIC)
-            Material3SettingsItem(
+          )
+          if (playerBackground != PlayerBackgroundStyle.APPLE_MUSIC) {
+            add(
+Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.hide_player_thumbnail)),
               icon = painterResource(R.drawable.hide_image),
               title = { Text(stringResource(R.string.hide_player_thumbnail)) },
@@ -1343,10 +1355,12 @@ fun AppearanceSettings(
                 )
               },
               onClick = { onHidePlayerThumbnailChange(!hidePlayerThumbnail) },
+            ),
             )
-          else null,
-          if (playerBackground != PlayerBackgroundStyle.APPLE_MUSIC)
-            Material3SettingsItem(
+          }
+          if (playerBackground != PlayerBackgroundStyle.APPLE_MUSIC) {
+            add(
+Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.thumbnail_corner_radius)),
               icon = painterResource(R.drawable.image),
               title = { Text(stringResource(R.string.thumbnail_corner_radius)) },
@@ -1359,10 +1373,12 @@ fun AppearanceSettings(
                 )
               },
               onClick = { showThumbnailCornerRadiusDialog = true },
+            ),
             )
-          else null,
-          if (playerBackground != PlayerBackgroundStyle.APPLE_MUSIC)
-            Material3SettingsItem(
+          }
+          if (playerBackground != PlayerBackgroundStyle.APPLE_MUSIC) {
+            add(
+Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.crop_album_art)),
               icon = painterResource(R.drawable.crop),
               title = { Text(stringResource(R.string.crop_album_art)) },
@@ -1384,9 +1400,11 @@ fun AppearanceSettings(
                 )
               },
               onClick = { onCropAlbumArtChange(!cropAlbumArt) },
+            ),
             )
-          else null,
-          Material3SettingsItem(
+          }
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.player_buttons_style)),
             icon = painterResource(R.drawable.palette),
             title = { Text(stringResource(R.string.player_buttons_style)) },
@@ -1401,7 +1419,9 @@ fun AppearanceSettings(
             },
             onClick = { showPlayerButtonsStyleDialog = true },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.player_slider_style)),
             icon = painterResource(R.drawable.sliders),
             title = { Text(stringResource(R.string.player_slider_style)) },
@@ -1418,7 +1438,9 @@ fun AppearanceSettings(
             },
             onClick = { showSliderOptionDialog = true },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.wavy_play_pause)),
             icon = painterResource(R.drawable.play),
             title = { Text(stringResource(R.string.wavy_play_pause)) },
@@ -1439,20 +1461,22 @@ fun AppearanceSettings(
             },
             onClick = { onWavyPlayPauseChange(!wavyPlayPause) },
           ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.enable_swipe_thumbnail)),
-            icon = painterResource(R.drawable.swipe),
-            title = { Text(stringResource(R.string.enable_swipe_thumbnail)) },
-            description = { Text(stringResource(R.string.enable_swipe_thumbnail_desc)) },
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == "Show codec on player"),
+            icon = painterResource(R.drawable.info),
+            title = { Text("Show codec on player") },
+            description = { Text("Display audio codec information below the timeline") },
             trailingContent = {
               AriaSwitch(
-                checked = swipeThumbnail,
-                onCheckedChange = onSwipeThumbnailChange,
+                checked = showCodecOnPlayer,
+                onCheckedChange = onShowCodecOnPlayerChange,
                 thumbContent = {
                   Icon(
                     painter =
                       painterResource(
-                        id = if (swipeThumbnail) R.drawable.check else R.drawable.close,
+                        id = if (showCodecOnPlayer) R.drawable.check else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -1460,9 +1484,20 @@ fun AppearanceSettings(
                 },
               )
             },
-            onClick = { onSwipeThumbnailChange(!swipeThumbnail) },
           ),
-          Material3SettingsItem(
+          )
+        },
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Material3SettingsGroup(
+      scrollState = scrollState,
+      title = "Artwork & animation",
+      items =
+        buildList {
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.aria_canvas)),
             icon = painterResource(R.drawable.ic_canvas),
             title = { Text(stringResource(R.string.aria_canvas)) },
@@ -1485,7 +1520,9 @@ fun AppearanceSettings(
             },
             onClick = { onCanvasThumbnailAnimationChange(!canvasThumbnailAnimation) },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             icon = painterResource(R.drawable.graphic_eq),
             title = { Text("Disc artwork") },
             description = { Text("Show the cover as a spinning record while a song plays") },
@@ -1496,21 +1533,22 @@ fun AppearanceSettings(
             },
             onClick = {},
           ),
-          // Show comment button hidden
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.show_comment_button)),
-            icon = painterResource(R.drawable.chat_msg),
-            title = { Text(stringResource(R.string.show_comment_button)) },
-            description = { Text(stringResource(R.string.show_comment_button_description)) },
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.show_album_canvas)),
+            icon = painterResource(R.drawable.slow_motion_video),
+            title = { Text(stringResource(R.string.show_album_canvas)) },
+            description = { Text(stringResource(R.string.show_album_canvas_desc)) },
             trailingContent = {
               AriaSwitch(
-                checked = showCommentButton,
-                onCheckedChange = onShowCommentButtonChange,
+                checked = albumCanvasEnabled,
+                onCheckedChange = onAlbumCanvasEnabledChange,
                 thumbContent = {
                   Icon(
                     painter =
                       painterResource(
-                        id = if (showCommentButton) R.drawable.check else R.drawable.close,
+                        id = if (albumCanvasEnabled) R.drawable.check else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -1518,22 +1556,76 @@ fun AppearanceSettings(
                 },
               )
             },
-            onClick = { onShowCommentButtonChange(!showCommentButton) },
+            onClick = { onAlbumCanvasEnabledChange(!albumCanvasEnabled) },
           ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == "Show codec on player"),
-            icon = painterResource(R.drawable.info),
-            title = { Text("Show codec on player") },
-            description = { Text("Display audio codec information below the timeline") },
+          )
+        },
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Material3SettingsGroup(
+      scrollState = scrollState,
+      title = "Lyrics",
+      items =
+        buildList {
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.lyrics_text_position)),
+            icon = painterResource(R.drawable.lyrics),
+            title = { Text(stringResource(R.string.lyrics_text_position)) },
+            description = {
+              Text(
+                when (lyricsPosition) {
+                  LyricsPosition.LEFT -> stringResource(R.string.left)
+                  LyricsPosition.CENTER -> stringResource(R.string.center)
+                  LyricsPosition.RIGHT -> stringResource(R.string.right)
+                },
+              )
+            },
+            onClick = { showLyricsPositionDialog = true },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.lyrics_animation_style)),
+            icon = painterResource(R.drawable.lyrics),
+            title = { Text(stringResource(R.string.lyrics_animation_style)) },
+            description = {
+              Text(
+                when (lyricsAnimationStyle) {
+                  LyricsAnimationStyle.NONE -> stringResource(R.string.none)
+                  LyricsAnimationStyle.FADE -> stringResource(R.string.fade)
+                  LyricsAnimationStyle.GLOW -> stringResource(R.string.glow)
+                  LyricsAnimationStyle.SLIDE -> stringResource(R.string.slide)
+                  LyricsAnimationStyle.KARAOKE -> stringResource(R.string.karaoke)
+                  LyricsAnimationStyle.aria_1 -> stringResource(R.string.aria_1)
+                  LyricsAnimationStyle.APPLE -> stringResource(R.string.apple_music_style)
+                  LyricsAnimationStyle.APPLE_V2 -> stringResource(R.string.apple_music_style_letter)
+                  LyricsAnimationStyle.LYRICS_V2 -> stringResource(R.string.lyrics_v2_fluid)
+                  LyricsAnimationStyle.METRO_LYRICS ->
+                    stringResource(R.string.lyrics_animation_metro)
+                },
+              )
+            },
+            onClick = { showLyricsAnimationStyleDialog = true },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.standard_lyrics_blur)),
+            icon = painterResource(R.drawable.lyrics),
+            title = { Text(stringResource(R.string.standard_lyrics_blur)) },
+            description = { Text(stringResource(R.string.apple_music_lyrics_blur_desc)) },
             trailingContent = {
               AriaSwitch(
-                checked = showCodecOnPlayer,
-                onCheckedChange = onShowCodecOnPlayerChange,
+                checked = lyricsStandardBlur,
+                onCheckedChange = onLyricsStandardBlurChange,
                 thumbContent = {
                   Icon(
                     painter =
                       painterResource(
-                        id = if (showCodecOnPlayer) R.drawable.check else R.drawable.close,
+                        id = if (lyricsStandardBlur) R.drawable.check else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -1541,9 +1633,189 @@ fun AppearanceSettings(
                 },
               )
             },
+            onClick = { onLyricsStandardBlurChange(!lyricsStandardBlur) },
           ),
-          if (swipeThumbnail)
-            Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.lyrics_text_size)),
+            icon = painterResource(R.drawable.lyrics),
+            title = { Text(stringResource(R.string.lyrics_text_size)) },
+            description = { Text("${lyricsTextSize.roundToInt()} sp") },
+            onClick = { showLyricsTextSizeDialog = true },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.lyrics_line_spacing)),
+            icon = painterResource(R.drawable.lyrics),
+            title = { Text(stringResource(R.string.lyrics_line_spacing)) },
+            description = { Text("${String.format("%.1f", lyricsLineSpacing)}x") },
+            onClick = { showLyricsLineSpacingDialog = true },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.lyrics_click_change)),
+            icon = painterResource(R.drawable.lyrics),
+            title = { Text(stringResource(R.string.lyrics_click_change)) },
+            description = { Text(stringResource(R.string.lyrics_click_change_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = lyricsClick,
+                onCheckedChange = onLyricsClickChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(id = if (lyricsClick) R.drawable.check else R.drawable.close),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onLyricsClickChange(!lyricsClick) },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.lyrics_auto_scroll)),
+            icon = painterResource(R.drawable.lyrics),
+            title = { Text(stringResource(R.string.lyrics_auto_scroll)) },
+            description = { Text(stringResource(R.string.lyrics_auto_scroll_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = lyricsScroll,
+                onCheckedChange = onLyricsScrollChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(
+                        id = if (lyricsScroll) R.drawable.check else R.drawable.close,
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onLyricsScrollChange(!lyricsScroll) },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.lyrics_swipe_to_change_song)),
+            icon = painterResource(R.drawable.swipe),
+            title = { Text(stringResource(R.string.lyrics_swipe_to_change_song)) },
+            description = { Text(stringResource(R.string.lyrics_swipe_to_change_song_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = swipeLyrics,
+                onCheckedChange = onSwipeLyricsChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(id = if (swipeLyrics) R.drawable.check else R.drawable.close),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onSwipeLyricsChange(!swipeLyrics) },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.lyrics_thumbnail_play_pause)),
+            icon = painterResource(R.drawable.play),
+            title = { Text(stringResource(R.string.lyrics_thumbnail_play_pause)) },
+            description = { Text(stringResource(R.string.lyrics_thumbnail_play_pause_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = enableLyricsThumbnailPlayPause,
+                onCheckedChange = onEnableLyricsThumbnailPlayPauseChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(
+                        id =
+                          if (enableLyricsThumbnailPlayPause) R.drawable.check
+                          else R.drawable.close,
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onEnableLyricsThumbnailPlayPauseChange(!enableLyricsThumbnailPlayPause) },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted =
+              (highlightKey == stringResource(R.string.hide_status_bar_on_fullscreen)),
+            icon = painterResource(R.drawable.fullscreen),
+            title = { Text(stringResource(R.string.hide_status_bar_on_fullscreen)) },
+            description = { Text(stringResource(R.string.hide_status_bar_on_fullscreen_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = hideStatusBarOnFullscreen,
+                onCheckedChange = onHideStatusBarOnFullscreenChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(
+                        id = if (hideStatusBarOnFullscreen) R.drawable.check else R.drawable.close,
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onHideStatusBarOnFullscreenChange(!hideStatusBarOnFullscreen) },
+          ),
+          )
+        },
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Material3SettingsGroup(
+      scrollState = scrollState,
+      title = "Gestures & feedback",
+      items =
+        buildList {
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.enable_swipe_thumbnail)),
+            icon = painterResource(R.drawable.swipe),
+            title = { Text(stringResource(R.string.enable_swipe_thumbnail)) },
+            description = { Text(stringResource(R.string.enable_swipe_thumbnail_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = swipeThumbnail,
+                onCheckedChange = onSwipeThumbnailChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(
+                        id = if (swipeThumbnail) R.drawable.check else R.drawable.close,
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onSwipeThumbnailChange(!swipeThumbnail) },
+          ),
+          )
+          if (swipeThumbnail) {
+            add(
+Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.swipe_sensitivity)),
               icon = painterResource(R.drawable.tune),
               title = { Text(stringResource(R.string.swipe_sensitivity)) },
@@ -1556,9 +1828,242 @@ fun AppearanceSettings(
                 )
               },
               onClick = { showSensitivityDialog = true },
+            ),
             )
-          else null,
-        ),
+          }
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.swipe_song_to_add)),
+            icon = painterResource(R.drawable.swipe),
+            title = { Text(stringResource(R.string.swipe_song_to_add)) },
+            description = { Text(stringResource(R.string.swipe_song_to_add_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = swipeToSong,
+                onCheckedChange = onSwipeToSongChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(id = if (swipeToSong) R.drawable.check else R.drawable.close),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onSwipeToSongChange(!swipeToSong) },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.swipe_song_to_remove)),
+            icon = painterResource(R.drawable.swipe),
+            title = { Text(stringResource(R.string.swipe_song_to_remove)) },
+            description = { Text(stringResource(R.string.swipe_song_to_remove_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = swipeToRemoveSong,
+                onCheckedChange = onSwipeToRemoveSongChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(
+                        id = if (swipeToRemoveSong) R.drawable.check else R.drawable.close,
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onSwipeToRemoveSongChange(!swipeToRemoveSong) },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.haptics)),
+            icon = painterResource(R.drawable.vibration),
+            title = { Text(stringResource(R.string.haptics)) },
+            description = { Text(stringResource(R.string.haptics_desc)) },
+            onClick = { navController.navigate("settings/appearance/haptics") },
+          ),
+          )
+        },
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Material3SettingsGroup(
+      scrollState = scrollState,
+      title = "Home & library",
+      items =
+        buildList {
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.default_open_tab)),
+            icon = painterResource(R.drawable.nav_bar),
+            title = { Text(stringResource(R.string.default_open_tab)) },
+            description = {
+              Text(
+                when (defaultOpenTab) {
+                  NavigationTab.HOME -> stringResource(R.string.home)
+                  NavigationTab.SEARCH -> stringResource(R.string.search)
+                  NavigationTab.LIBRARY -> stringResource(R.string.filter_library)
+                },
+              )
+            },
+            onClick = { showDefaultOpenTabDialog = true },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.default_lib_chips)),
+            icon = painterResource(R.drawable.tab),
+            title = { Text(stringResource(R.string.default_lib_chips)) },
+            description = {
+              Text(
+                when (defaultChip) {
+                  LibraryFilter.SONGS -> stringResource(R.string.songs)
+                  LibraryFilter.ARTISTS -> stringResource(R.string.artists)
+                  LibraryFilter.ALBUMS -> stringResource(R.string.albums)
+                  LibraryFilter.PLAYLISTS -> stringResource(R.string.playlists)
+                  LibraryFilter.LIBRARY -> stringResource(R.string.filter_library)
+                  LibraryFilter.LOCAL -> stringResource(R.string.filter_local)
+                  LibraryFilter.SPOTIFY -> "Spotify"
+                  LibraryFilter.PODCASTS -> stringResource(R.string.filter_podcasts)
+                },
+              )
+            },
+            onClick = { showDefaultChipDialog = true },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.grid_cell_size)),
+            icon = painterResource(R.drawable.grid_view),
+            title = { Text(stringResource(R.string.grid_cell_size)) },
+            description = {
+              Text(
+                when (gridItemSize) {
+                  GridItemSize.BIG -> stringResource(R.string.big)
+                  GridItemSize.SMALL -> stringResource(R.string.small)
+                },
+              )
+            },
+            onClick = { showGridSizeDialog = true },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.listen_together_in_top_bar)),
+            icon = painterResource(R.drawable.group_outlined),
+            title = { Text(stringResource(R.string.listen_together_in_top_bar)) },
+            description = { Text(stringResource(R.string.listen_together_in_top_bar_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = listenTogetherInTopBar,
+                onCheckedChange = onListenTogetherInTopBarChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(
+                        id = if (listenTogetherInTopBar) R.drawable.check else R.drawable.close,
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onListenTogetherInTopBarChange(!listenTogetherInTopBar) },
+          ),
+          )
+        },
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Material3SettingsGroup(
+      scrollState = scrollState,
+      title = "Library playlists",
+      items =
+        buildList {
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.show_liked_playlist)),
+            icon = painterResource(R.drawable.favorite),
+            title = { Text(stringResource(R.string.show_liked_playlist)) },
+            description = { Text(stringResource(R.string.show_liked_playlist_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = showLikedPlaylist,
+                onCheckedChange = onShowLikedPlaylistChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(
+                        id = if (showLikedPlaylist) R.drawable.check else R.drawable.close,
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onShowLikedPlaylistChange(!showLikedPlaylist) },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.show_downloaded_playlist)),
+            icon = painterResource(R.drawable.offline),
+            title = { Text(stringResource(R.string.show_downloaded_playlist)) },
+            description = { Text(stringResource(R.string.show_downloaded_playlist_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = showDownloadedPlaylist,
+                onCheckedChange = onShowDownloadedPlaylistChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(
+                        id = if (showDownloadedPlaylist) R.drawable.check else R.drawable.close,
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onShowDownloadedPlaylistChange(!showDownloadedPlaylist) },
+          ),
+          )
+          add(
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.show_top_playlist)),
+            icon = painterResource(R.drawable.trending_up),
+            title = { Text(stringResource(R.string.show_top_playlist)) },
+            description = { Text(stringResource(R.string.show_top_playlist_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = showTopPlaylist,
+                onCheckedChange = onShowTopPlaylistChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(
+                        id = if (showTopPlaylist) R.drawable.check else R.drawable.close,
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onShowTopPlaylistChange(!showTopPlaylist) },
+          ),
+          )
+        },
     )
 
     if (showSensitivityDialog) {
@@ -1630,417 +2135,8 @@ fun AppearanceSettings(
       )
     }
 
-    Spacer(modifier = Modifier.height(16.dp))
 
-    Material3SettingsGroup(
-      scrollState = scrollState,
-      title = stringResource(R.string.lyrics),
-      items =
-        listOfNotNull(
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.lyrics_text_position)),
-            icon = painterResource(R.drawable.lyrics),
-            title = { Text(stringResource(R.string.lyrics_text_position)) },
-            description = {
-              Text(
-                when (lyricsPosition) {
-                  LyricsPosition.LEFT -> stringResource(R.string.left)
-                  LyricsPosition.CENTER -> stringResource(R.string.center)
-                  LyricsPosition.RIGHT -> stringResource(R.string.right)
-                },
-              )
-            },
-            onClick = { showLyricsPositionDialog = true },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.lyrics_animation_style)),
-            icon = painterResource(R.drawable.lyrics),
-            title = { Text(stringResource(R.string.lyrics_animation_style)) },
-            description = {
-              Text(
-                when (lyricsAnimationStyle) {
-                  LyricsAnimationStyle.NONE -> stringResource(R.string.none)
-                  LyricsAnimationStyle.FADE -> stringResource(R.string.fade)
-                  LyricsAnimationStyle.GLOW -> stringResource(R.string.glow)
-                  LyricsAnimationStyle.SLIDE -> stringResource(R.string.slide)
-                  LyricsAnimationStyle.KARAOKE -> stringResource(R.string.karaoke)
-                  LyricsAnimationStyle.aria_1 -> stringResource(R.string.aria_1)
-                  LyricsAnimationStyle.APPLE -> stringResource(R.string.apple_music_style)
-                  LyricsAnimationStyle.APPLE_V2 -> stringResource(R.string.apple_music_style_letter)
-                  LyricsAnimationStyle.LYRICS_V2 -> stringResource(R.string.lyrics_v2_fluid)
-                  LyricsAnimationStyle.METRO_LYRICS ->
-                    stringResource(R.string.lyrics_animation_metro)
-                },
-              )
-            },
-            onClick = { showLyricsAnimationStyleDialog = true },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.standard_lyrics_blur)),
-            icon = painterResource(R.drawable.lyrics),
-            title = { Text(stringResource(R.string.standard_lyrics_blur)) },
-            description = { Text(stringResource(R.string.apple_music_lyrics_blur_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = lyricsStandardBlur,
-                onCheckedChange = onLyricsStandardBlurChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (lyricsStandardBlur) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onLyricsStandardBlurChange(!lyricsStandardBlur) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.lyrics_text_size)),
-            icon = painterResource(R.drawable.lyrics),
-            title = { Text(stringResource(R.string.lyrics_text_size)) },
-            description = { Text("${lyricsTextSize.roundToInt()} sp") },
-            onClick = { showLyricsTextSizeDialog = true },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.lyrics_line_spacing)),
-            icon = painterResource(R.drawable.lyrics),
-            title = { Text(stringResource(R.string.lyrics_line_spacing)) },
-            description = { Text("${String.format("%.1f", lyricsLineSpacing)}x") },
-            onClick = { showLyricsLineSpacingDialog = true },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.lyrics_click_change)),
-            icon = painterResource(R.drawable.lyrics),
-            title = { Text(stringResource(R.string.lyrics_click_change)) },
-            description = { Text(stringResource(R.string.lyrics_click_change_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = lyricsClick,
-                onCheckedChange = onLyricsClickChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(id = if (lyricsClick) R.drawable.check else R.drawable.close),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onLyricsClickChange(!lyricsClick) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.lyrics_auto_scroll)),
-            icon = painterResource(R.drawable.lyrics),
-            title = { Text(stringResource(R.string.lyrics_auto_scroll)) },
-            description = { Text(stringResource(R.string.lyrics_auto_scroll_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = lyricsScroll,
-                onCheckedChange = onLyricsScrollChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (lyricsScroll) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onLyricsScrollChange(!lyricsScroll) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.lyrics_swipe_to_change_song)),
-            icon = painterResource(R.drawable.swipe),
-            title = { Text(stringResource(R.string.lyrics_swipe_to_change_song)) },
-            description = { Text(stringResource(R.string.lyrics_swipe_to_change_song_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = swipeLyrics,
-                onCheckedChange = onSwipeLyricsChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(id = if (swipeLyrics) R.drawable.check else R.drawable.close),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onSwipeLyricsChange(!swipeLyrics) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.lyrics_thumbnail_play_pause)),
-            icon = painterResource(R.drawable.play),
-            title = { Text(stringResource(R.string.lyrics_thumbnail_play_pause)) },
-            description = { Text(stringResource(R.string.lyrics_thumbnail_play_pause_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = enableLyricsThumbnailPlayPause,
-                onCheckedChange = onEnableLyricsThumbnailPlayPauseChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id =
-                          if (enableLyricsThumbnailPlayPause) R.drawable.check
-                          else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onEnableLyricsThumbnailPlayPauseChange(!enableLyricsThumbnailPlayPause) },
-          ),
-          Material3SettingsItem(
-            isHighlighted =
-              (highlightKey == stringResource(R.string.hide_status_bar_on_fullscreen)),
-            icon = painterResource(R.drawable.fullscreen),
-            title = { Text(stringResource(R.string.hide_status_bar_on_fullscreen)) },
-            description = { Text(stringResource(R.string.hide_status_bar_on_fullscreen_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = hideStatusBarOnFullscreen,
-                onCheckedChange = onHideStatusBarOnFullscreenChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (hideStatusBarOnFullscreen) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onHideStatusBarOnFullscreenChange(!hideStatusBarOnFullscreen) },
-          ),
-        ),
-    )
 
-    Spacer(modifier = Modifier.height(16.dp))
-
-    Material3SettingsGroup(
-      scrollState = scrollState,
-      title = stringResource(R.string.misc),
-      items =
-        listOfNotNull(
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.default_open_tab)),
-            icon = painterResource(R.drawable.nav_bar),
-            title = { Text(stringResource(R.string.default_open_tab)) },
-            description = {
-              Text(
-                when (defaultOpenTab) {
-                  NavigationTab.HOME -> stringResource(R.string.home)
-                  NavigationTab.SEARCH -> stringResource(R.string.search)
-                  NavigationTab.LIBRARY -> stringResource(R.string.filter_library)
-                },
-              )
-            },
-            onClick = { showDefaultOpenTabDialog = true },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.default_lib_chips)),
-            icon = painterResource(R.drawable.tab),
-            title = { Text(stringResource(R.string.default_lib_chips)) },
-            description = {
-              Text(
-                when (defaultChip) {
-                  LibraryFilter.SONGS -> stringResource(R.string.songs)
-                  LibraryFilter.ARTISTS -> stringResource(R.string.artists)
-                  LibraryFilter.ALBUMS -> stringResource(R.string.albums)
-                  LibraryFilter.PLAYLISTS -> stringResource(R.string.playlists)
-                  LibraryFilter.LIBRARY -> stringResource(R.string.filter_library)
-                  LibraryFilter.LOCAL -> stringResource(R.string.filter_local)
-                  LibraryFilter.SPOTIFY -> "Spotify"
-                  LibraryFilter.PODCASTS -> stringResource(R.string.filter_podcasts)
-                },
-              )
-            },
-            onClick = { showDefaultChipDialog = true },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.swipe_song_to_add)),
-            icon = painterResource(R.drawable.swipe),
-            title = { Text(stringResource(R.string.swipe_song_to_add)) },
-            description = { Text(stringResource(R.string.swipe_song_to_add_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = swipeToSong,
-                onCheckedChange = onSwipeToSongChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(id = if (swipeToSong) R.drawable.check else R.drawable.close),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onSwipeToSongChange(!swipeToSong) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.haptics)),
-            icon = painterResource(R.drawable.vibration),
-            title = { Text(stringResource(R.string.haptics)) },
-            description = { Text(stringResource(R.string.haptics_desc)) },
-            onClick = { navController.navigate("settings/appearance/haptics") },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.swipe_song_to_remove)),
-            icon = painterResource(R.drawable.swipe),
-            title = { Text(stringResource(R.string.swipe_song_to_remove)) },
-            description = { Text(stringResource(R.string.swipe_song_to_remove_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = swipeToRemoveSong,
-                onCheckedChange = onSwipeToRemoveSongChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (swipeToRemoveSong) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onSwipeToRemoveSongChange(!swipeToRemoveSong) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.listen_together_in_top_bar)),
-            icon = painterResource(R.drawable.group_outlined),
-            title = { Text(stringResource(R.string.listen_together_in_top_bar)) },
-            description = { Text(stringResource(R.string.listen_together_in_top_bar_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = listenTogetherInTopBar,
-                onCheckedChange = onListenTogetherInTopBarChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (listenTogetherInTopBar) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onListenTogetherInTopBarChange(!listenTogetherInTopBar) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.grid_cell_size)),
-            icon = painterResource(R.drawable.grid_view),
-            title = { Text(stringResource(R.string.grid_cell_size)) },
-            description = {
-              Text(
-                when (gridItemSize) {
-                  GridItemSize.BIG -> stringResource(R.string.big)
-                  GridItemSize.SMALL -> stringResource(R.string.small)
-                },
-              )
-            },
-            onClick = { showGridSizeDialog = true },
-          ),
-          
-        ),
-    )
-
-    Spacer(modifier = Modifier.height(16.dp))
-
-    Material3SettingsGroup(
-      scrollState = scrollState,
-      title = stringResource(R.string.auto_playlists),
-      items =
-        listOf(
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.show_liked_playlist)),
-            icon = painterResource(R.drawable.favorite),
-            title = { Text(stringResource(R.string.show_liked_playlist)) },
-            description = { Text(stringResource(R.string.show_liked_playlist_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = showLikedPlaylist,
-                onCheckedChange = onShowLikedPlaylistChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (showLikedPlaylist) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onShowLikedPlaylistChange(!showLikedPlaylist) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.show_downloaded_playlist)),
-            icon = painterResource(R.drawable.offline),
-            title = { Text(stringResource(R.string.show_downloaded_playlist)) },
-            description = { Text(stringResource(R.string.show_downloaded_playlist_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = showDownloadedPlaylist,
-                onCheckedChange = onShowDownloadedPlaylistChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (showDownloadedPlaylist) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onShowDownloadedPlaylistChange(!showDownloadedPlaylist) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.show_top_playlist)),
-            icon = painterResource(R.drawable.trending_up),
-            title = { Text(stringResource(R.string.show_top_playlist)) },
-            description = { Text(stringResource(R.string.show_top_playlist_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = showTopPlaylist,
-                onCheckedChange = onShowTopPlaylistChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (showTopPlaylist) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onShowTopPlaylistChange(!showTopPlaylist) },
-          ),
-        ),
-    )
     Spacer(modifier = Modifier.height(16.dp))
 
     Spacer(

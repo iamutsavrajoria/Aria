@@ -146,7 +146,7 @@ fun UpdateSettings(
             },
             onClick =
               if (newer) {
-                { context.safeOpenUri("https://github.com/iamutsavrajoria/Aria/releases/latest") }
+                { context.safeOpenUri("https://ariamusicstudio.netlify.app/") }
               } else null,
           ),
           Material3SettingsItem(

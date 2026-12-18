@@ -1949,6 +1949,9 @@ class MainActivity : ComponentActivity() {
               },
             )
           }
+          com.aria.music.ui.component.ExportStatusHost()
+          com.aria.music.ui.component.RestoreBackupPrompt(database, navController)
+
           if (showWelcomeDialog) {
             val finishWelcome = {
               showWelcomeDialog = false

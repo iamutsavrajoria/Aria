@@ -120,6 +120,7 @@ class AudioExportService : Service() {
     targetDirectoryUri: String,
   ) {
     val safeTitle = sanitizeTitle(songTitle.ifBlank { songId })
+    events.tryEmit(ExportEvent.Started(songTitle.ifBlank { songId }))
 
     val tempFiles = mutableListOf<File>()
 
@@ -159,9 +160,16 @@ class AudioExportService : Service() {
       currentCoroutineContext().ensureActive()
       writeOutputFile(safeTitle, targetDirectoryUri, tempMp3File)
       addExportedSongId(songId)
+      events.tryEmit(ExportEvent.Finished(songTitle.ifBlank { songId }, true, null))
     } catch (e: Exception) {
-      if (e is CancellationException) throw e
+      if (e is CancellationException) {
+        events.tryEmit(ExportEvent.Finished(songTitle.ifBlank { songId }, false, "Cancelled"))
+        throw e
+      }
       Timber.e(e, "Export failed for songId=$songId")
+      events.tryEmit(
+        ExportEvent.Finished(songTitle.ifBlank { songId }, false, e.message ?: "Unknown error"),
+      )
     } finally {
       tempFiles.forEach(File::delete)
       withContext(NonCancellable) {
@@ -468,7 +476,15 @@ class AudioExportService : Service() {
     }
   }
 
+  sealed interface ExportEvent {
+    data class Started(val title: String) : ExportEvent
+
+    data class Finished(val title: String, val success: Boolean, val detail: String?) : ExportEvent
+  }
+
   companion object {
+    val events = kotlinx.coroutines.flow.MutableSharedFlow<ExportEvent>(extraBufferCapacity = 16)
+
     private const val CHANNEL_ID = "music_export"
     private const val NOTIFICATION_ID = 889
     private const val ACTION_CANCEL_ALL = "com.aria.music.CANCEL_EXPORTS"

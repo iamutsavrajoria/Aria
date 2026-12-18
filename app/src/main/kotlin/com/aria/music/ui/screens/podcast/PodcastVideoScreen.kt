@@ -93,6 +93,23 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import okhttp3.OkHttpClient
 
+/** Tallest H.264 frame height any hardware decoder on this device reports (capped at 2160). */
+private fun deviceMaxVideoHeight(): Int =
+  runCatching {
+      android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS)
+        .codecInfos
+        .filter { !it.isEncoder }
+        .flatMap { info ->
+          info.supportedTypes
+            .filter { it.equals("video/avc", ignoreCase = true) }
+            .map { info.getCapabilitiesForType(it).videoCapabilities.supportedHeights.upper }
+        }
+        .maxOrNull()
+        ?.coerceAtMost(2160)
+        ?: 1080
+    }
+    .getOrDefault(1080)
+
 private fun buildMediaSource(
   context: Context,
   option: VideoTrackOption,
@@ -348,11 +365,11 @@ fun PodcastVideoScreen(navController: NavController) {
     tracks = resolved
     isLoadingTracks = false
 
-    // Default to 720p or 1080p, or highest available
+    // Highest resolution this device can decode, not the uploader's default.
+    val maxHeight = deviceMaxVideoHeight()
     val defaultTrack =
-      resolved.firstOrNull { it.height == 720 }
-        ?: resolved.firstOrNull { it.height == 1080 }
-        ?: resolved.firstOrNull()
+      resolved.filter { it.height <= maxHeight }.maxByOrNull { it.height }
+        ?: resolved.minByOrNull { it.height }
 
     selectedTrack = defaultTrack
 

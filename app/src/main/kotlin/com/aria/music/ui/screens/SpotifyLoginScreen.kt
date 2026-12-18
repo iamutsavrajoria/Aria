@@ -61,6 +61,22 @@ fun SpotifyLoginScreen(
     }
   }
 
+  // Poll as a safety net: Spotify finishes login with an in-page redirect that may not trigger a
+  // WebViewClient callback, which left this window open after a successful login.
+  androidx.compose.runtime.LaunchedEffect(Unit) {
+    while (!captured) {
+      kotlinx.coroutines.delay(700)
+      val str = CookieManager.getInstance().getCookie("https://open.spotify.com").orEmpty()
+      val spDc = Regex("(?:^|;\\s*)sp_dc=([^;]+)").find(str)?.groupValues?.get(1).orEmpty()
+      if (spDc.isNotBlank() && !captured) {
+        captured = true
+        val spKey = Regex("(?:^|;\\s*)sp_key=([^;]+)").find(str)?.groupValues?.get(1).orEmpty()
+        onCookiesCaptured(spDc, spKey)
+        navController.popBackStack()
+      }
+    }
+  }
+
   AndroidView(
     modifier = Modifier.windowInsetsPadding(LocalPlayerAwareWindowInsets.current).fillMaxSize(),
     factory = { context ->
@@ -114,7 +130,7 @@ fun SpotifyLoginScreen(
               if (spDc.isBlank()) return false
               captured = true
               onCookiesCaptured(spDc, cookies["sp_key"].orEmpty())
-              navController.navigateUp()
+              navController.popBackStack()
               return true
             }
 

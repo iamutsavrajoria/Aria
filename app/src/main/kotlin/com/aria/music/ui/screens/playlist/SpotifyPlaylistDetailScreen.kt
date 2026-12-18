@@ -309,6 +309,18 @@ fun SpotifyPlaylistDetailScreen(
           val durationText =
             if (track.durationMs > 0) makeTimeString(track.durationMs.toLong()) else null
 
+          com.aria.music.ui.component.SwipeToActionBox(
+            onPlayNext = {
+              viewModel.resolveForMenu(track) { song ->
+                if (song != null) playerConnection?.playNext(listOf(song.toMediaItem()))
+              }
+            },
+            onAddToQueue = {
+              viewModel.resolveForMenu(track) { song ->
+                if (song != null) playerConnection?.addToQueue(listOf(song.toMediaItem()))
+              }
+            },
+          ) {
           ListItem(
             title = track.name,
             subtitle = {
@@ -435,6 +447,7 @@ fun SpotifyPlaylistDetailScreen(
                 }
               },
           )
+          }
         }
       }
     }

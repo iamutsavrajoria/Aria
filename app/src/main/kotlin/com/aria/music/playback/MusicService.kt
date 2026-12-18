@@ -773,6 +773,23 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     }
   }
 
+  /** Clears the song and image caches about every 6 days. Downloads are not touched. */
+  private fun autoClearCaches() {
+    runCatching {
+      val prefs = getSharedPreferences("aria_cache", MODE_PRIVATE)
+      val last = prefs.getLong("last_clear", 0L)
+      val now = System.currentTimeMillis()
+      if (last == 0L) {
+        prefs.edit().putLong("last_clear", now).apply()
+        return
+      }
+      if (now - last < 6L * 24 * 60 * 60 * 1000) return
+      playerCache.keys.toList().forEach { key -> playerCache.removeResource(key) }
+      coil3.SingletonImageLoader.get(applicationContext).diskCache?.clear()
+      prefs.edit().putLong("last_clear", now).apply()
+    }
+  }
+
   override fun onCreate() {
     super.onCreate()
     isRunning = true
@@ -793,6 +810,8 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     )
 
     playerInitialized.value = false
+
+    scope.launch(Dispatchers.IO) { autoClearCaches() }
 
     scrobbleManager = ScrobbleManager(scope)
 

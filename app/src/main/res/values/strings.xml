@@ -609,9 +609,9 @@
     <string name="liquid_glass_lens_amount_desc">Manage Lens Refraction Amount settings</string>
     <string name="liquid_glass_chromatic_aberration_desc">Manage Chromatic Aberration settings</string>
     <string name="liquid_glass_depth_effect_desc">Manage Depth Effect settings</string>
-    <string name="liquid_glass_player_desc">Manage Glass Player settings</string>
-    <string name="liquid_glass_mini_player_desc">Manage Glass Mini Player settings</string>
-    <string name="liquid_glass_nav_bar_desc">Manage Glass Navigation Bar settings</string>
+    <string name="liquid_glass_player_desc">Use the glass effect on the full player</string>
+    <string name="liquid_glass_mini_player_desc">Use the glass effect on the mini player</string>
+    <string name="liquid_glass_nav_bar_desc">Use the glass effect on the bottom navigation bar</string>
     <string name="liquid_glass_settings_desc">Manage Liquid Glass settings</string>
     <string name="liquid_glass_desc">Manage Liquid Glass settings</string>
 
@@ -660,7 +660,7 @@
     <string name="ai_translation_mode_desc">Configure AI settings for Translation Mode</string>
     <string name="album_text_desc">Manage Album settings</string>
     <string name="albums_desc">Manage Albums settings</string>
-    <string name="app_language_desc">Manage App language settings</string>
+    <string name="app_language_desc">Choose the language Aria uses</string>
     <string name="app_update_uptodate_desc">Manage app_update_uptodate settings</string>
     <string name="app_updates_title_desc">Manage app_updates_title settings</string>
     <string name="appearance_desc">Manage Appearance settings</string>
@@ -669,7 +669,7 @@
     <string name="apple_music_style_letter_desc">Manage Apple Music V2 (Letter by Letter) settings</string>
     <string name="artist_page_settings_desc">Manage Artist page settings</string>
     <string name="artists_desc">Manage Artists settings</string>
-    <string name="audio_normalization_desc">Manage Audio normalization settings</string>
+    <string name="audio_normalization_desc">Even out loudness between songs</string>
     <string name="audio_offload_desc">Enable or disable offload</string>
     <string name="audio_offload_disabled_by_crossfade_desc">Manage Disabled because Crossfade is active settings</string>
     <string name="audio_quality_desc">Manage Music Quality settings</string>
@@ -758,10 +758,10 @@
     <string name="lyrics_desc">Adjust lyrics options</string>
     <string name="lyrics_animation_metro_desc">Adjust metrolyrics options</string>
     <string name="lyrics_animation_style_desc">Manage Word-by-word animation style settings</string>
-    <string name="lyrics_auto_scroll_desc">Adjust auto scroll lyrics options</string>
-    <string name="lyrics_click_change_desc">Adjust change lyrics on click options</string>
+    <string name="lyrics_auto_scroll_desc">Keep the current line in view while a song plays</string>
+    <string name="lyrics_click_change_desc">Tap a lyric line to jump to that part of the song</string>
     <string name="lyrics_line_spacing_desc">Adjust lyrics line spacing options</string>
-    <string name="lyrics_romanization_desc">Adjust lyrics romanization options</string>
+    <string name="lyrics_romanization_desc">Show lyrics in Latin letters for other scripts</string>
     <string name="lyrics_romanization_cyrillic_desc">Manage Cyrillic settings</string>
     <string name="lyrics_romanize_as_main_desc">Show or hide romanized lyrics as main</string>
     <string name="lyrics_romanize_belarusian_desc">Adjust romanize belarusian lyrics options</string>
@@ -785,7 +785,7 @@
     <string name="mini_player_desc">Manage Mini-player settings</string>
     <string name="miniplayer_background_style_desc">Manage Mini-player background style settings</string>
     <string name="misc_desc">Manage Misc settings</string>
-    <string name="more_content_desc">Manage More content settings</string>
+    <string name="more_content_desc">Show extra sections, like more songs and moods</string>
     <string name="network_ip_version_desc">Manage Network IP Version settings</string>
     <string name="none_desc">Manage None settings</string>
     <string name="not_set_desc">Manage Not set settings</string>
@@ -809,9 +809,9 @@
     <string name="palette_sky_blue_desc">Manage Sky Blue settings</string>
     <string name="palette_teal_desc">Manage Teal settings</string>
     <string name="palette_yellow_desc">Manage Yellow settings</string>
-    <string name="pause_listen_history_desc">Manage Pause listen history settings</string>
+    <string name="pause_listen_history_desc">Stop recording what you play while this is on</string>
     <string name="pause_music_when_media_is_muted_desc">Manage Pause music when media is muted settings</string>
-    <string name="pause_search_history_desc">Manage Pause search history settings</string>
+    <string name="pause_search_history_desc">Stop saving your searches while this is on</string>
     <string name="persistent_shuffle_title_desc">Manage Persistent shuffle settings</string>
     <string name="player_desc">Manage Player settings</string>
     <string name="player_and_audio_desc">Manage Player and audio settings</string>
@@ -832,7 +832,7 @@
     <string name="reset_desc">Manage Reset settings</string>
     <string name="restart_desc">Manage Restart settings</string>
     <string name="restart_required_desc">Manage Restart required settings</string>
-    <string name="resume_on_bluetooth_connect_desc">Manage Resume on Bluetooth connect settings</string>
+    <string name="resume_on_bluetooth_connect_desc">Start playing when a Bluetooth device connects</string>
     <string name="right_desc">Manage Right settings</string>
     <string name="save_desc">Manage Save settings</string>
     <string name="search_history_desc">Manage Search history settings</string>
@@ -856,10 +856,10 @@
     <string name="songs_desc">Manage Songs settings</string>
     <string name="squiggly_desc">Manage Squiggly settings</string>
     <string name="standard_lyrics_blur_desc">Adjust standard lyrics blur options</string>
-    <string name="stop_music_on_task_clear_desc">Manage Stop music on task clear settings</string>
+    <string name="stop_music_on_task_clear_desc">Stop playback when you swipe Aria away from recent apps</string>
     <string name="storage_desc">Manage Storage settings</string>
-    <string name="swipe_song_to_add_desc">Manage Swipe song to the left to add it to the queue or to the right to play it next settings</string>
-    <string name="swipe_song_to_remove_desc">Manage Swipe song to remove it from the playlist settings</string>
+    <string name="swipe_song_to_add_desc">Swipe a song left to add it to the queue, or right to play it next</string>
+    <string name="swipe_song_to_remove_desc">Swipe a song to remove it from the playlist</string>
     <string name="system_default_desc">Manage System default settings</string>
     <string name="system_update_desc">Manage system_update settings</string>
     <string name="tertiary_color_style_desc">Customize the tertiary color for the app</string>
@@ -874,7 +874,7 @@
     <string name="version_desc">Manage version settings</string>
     <string name="view_commit_history_desc">Manage Browse recent changes on main branch settings</string>
     <string name="wavy_desc">Manage Wavy settings</string>
-    <string name="yt_sync_desc">Manage Auto sync with account settings</string>
+    <string name="yt_sync_desc">Keep your library in sync with your account automatically</string>
     <string name="discord_integration_desc">Manage Discord Integration settings</string>
     <string name="lastfm_integration_desc">Manage Last.fm Integration settings</string>
     <string name="listenbrainz_scrobbling_desc">Manage ListenBrainz scrobbling settings</string>

@@ -197,7 +197,7 @@ fun UpdateAvailableDialog(
           Button(
             onClick = {
               onDismiss()
-              context.safeOpenUri("https://github.com/iamutsavrajoria/Aria/releases/latest")
+              context.safeOpenUri("https://ariamusicstudio.netlify.app/")
             },
             shape = actionShape,
           ) {

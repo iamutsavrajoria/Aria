@@ -1662,8 +1662,24 @@ fun SwipeToSongBox(
   mediaItem: MediaItem,
   content: @Composable BoxScope.() -> Unit,
 ) {
-  val ctx = LocalContext.current
   val player = LocalPlayerConnection.current
+  SwipeToActionBox(
+    modifier = modifier,
+    onPlayNext = { player?.playNext(listOf(mediaItem)) },
+    onAddToQueue = { player?.addToQueue(listOf(mediaItem)) },
+    content = content,
+  )
+}
+
+/** Swipe right = play next, swipe left = add to queue; the actions are supplied by the caller. */
+@Composable
+fun SwipeToActionBox(
+  modifier: Modifier = Modifier,
+  onPlayNext: () -> Unit,
+  onAddToQueue: () -> Unit,
+  content: @Composable BoxScope.() -> Unit,
+) {
+  val ctx = LocalContext.current
   val scope = rememberCoroutineScope()
   val offset = remember { mutableFloatStateOf(0f) }
   val threshold = 300f
@@ -1682,12 +1698,12 @@ fun SwipeToSongBox(
           onDragStopped = {
             when {
               offset.floatValue >= threshold -> {
-                player?.playNext(listOf(mediaItem))
+                onPlayNext()
                 Toast.makeText(ctx, R.string.play_next, Toast.LENGTH_SHORT).show()
                 reset(offset, scope)
               }
               offset.floatValue <= -threshold -> {
-                player?.addToQueue(listOf(mediaItem))
+                onAddToQueue()
                 Toast.makeText(ctx, R.string.add_to_queue, Toast.LENGTH_SHORT).show()
                 reset(offset, scope)
               }

@@ -318,8 +318,8 @@ fun BottomSheetPlayer(
   val (musicFlowEnabled) = rememberPreference(MusicFlowEnabledKey, defaultValue = true)
   val showCodecOnPlayer by
     rememberPreference(com.aria.music.constants.ShowCodecOnPlayerKey, false)
-  val hidePlayerSlider by
-    rememberPreference(com.aria.music.constants.HidePlayerSliderKey, false)
+  val showVolumeSlider by
+    rememberPreference(com.aria.music.constants.ShowVolumeSliderKey, false)
   val (hidePlayerThumbnail, onHidePlayerThumbnailChange) =
     rememberPreference(HidePlayerThumbnailKey, false)
   val showSeekButtons by rememberPreference(com.aria.music.constants.ShowSeekButtonsKey, false)
@@ -520,7 +520,7 @@ fun BottomSheetPlayer(
   val playerVolume by playerConnection.service.playerVolume.collectAsState()
 
   val (audioQuality) = rememberEnumPreference(AudioQualityKey, defaultValue = AudioQuality.OPUS)
-  val sliderStyle by rememberEnumPreference(SliderStyleKey, SliderStyle.WAVY)
+  val sliderStyle by rememberEnumPreference(SliderStyleKey, SliderStyle.SLIM)
   val squigglySlider by rememberPreference(SquigglySliderKey, defaultValue = false)
   val wavyPlayPause by rememberPreference(WavyPlayPauseKey, defaultValue = true)
 
@@ -3172,7 +3172,7 @@ fun BottomSheetPlayer(
               }
             }
 
-            if (!hidePlayerSlider) {
+            if (showVolumeSlider) {
               Spacer(modifier = Modifier.height(8.dp))
 
               Row(

@@ -100,6 +100,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
 
   override fun onCreate() {
     super.onCreate()
+    com.aria.music.utils.DeviceTier.init(this)
 
     if (isCrashProcess()) {
       CrashHandler.install(this)

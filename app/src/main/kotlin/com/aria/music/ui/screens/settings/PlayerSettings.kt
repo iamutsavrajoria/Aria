@@ -155,8 +155,13 @@ fun PlayerSettings(
   val (dataSaverEnabled, onDataSaverEnabledChange) =
     rememberPreference(key = com.aria.music.constants.DataSaverEnabledKey, defaultValue = false)
 
+  val (sponsorBlockEnabled, onSponsorBlockEnabledChange) =
+    rememberPreference(
+      key = com.aria.music.constants.SponsorBlockEnabledKey,
+      defaultValue = false,
+    )
   val (enableExportAsMp3, onEnableExportAsMp3Change) =
-    rememberPreference(key = EnableExportAsMp3Key, defaultValue = false)
+    rememberPreference(key = EnableExportAsMp3Key, defaultValue = true)
 
   val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -429,24 +434,11 @@ fun PlayerSettings(
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = stringResource(R.string.player),
+      title = "Streaming quality",
       items =
         buildList {
           add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.show_seek_buttons)),
-              icon = painterResource(R.drawable.fast_forward),
-              title = { Text(stringResource(R.string.show_seek_buttons)) },
-              description = { Text(stringResource(R.string.show_seek_buttons_desc)) },
-              trailingContent = {
-                AriaSwitch(checked = showSeekButtons, onCheckedChange = onShowSeekButtonsChange)
-              },
-              onClick = { onShowSeekButtonsChange(!showSeekButtons) },
-            ),
-          )
-
-          add(
-            Material3SettingsItem(
+Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.audio_quality_wifi)),
               icon = painterResource(R.drawable.wifi_proxy),
               title = { Text(stringResource(R.string.audio_quality_wifi)) },
@@ -456,9 +448,8 @@ fun PlayerSettings(
               onClick = { showAudioQualityWifiDialog = true },
             ),
           )
-
           add(
-            Material3SettingsItem(
+Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.audio_quality_cellular)),
               icon = painterResource(R.drawable.network_node),
               title = { Text(stringResource(R.string.audio_quality_cellular)) },
@@ -470,9 +461,18 @@ fun PlayerSettings(
               onClick = { showAudioQualityCellularDialog = true },
             ),
           )
+        },
+    )
 
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Material3SettingsGroup(
+      scrollState = scrollState,
+      title = "Downloads",
+      items =
+        buildList {
           add(
-            Material3SettingsItem(
+Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.download_quality_title)),
               icon = painterResource(R.drawable.download),
               title = { Text(stringResource(R.string.download_quality_title)) },
@@ -488,9 +488,8 @@ fun PlayerSettings(
               onClick = { showDownloadQualityDialog = true },
             ),
           )
-
           add(
-            Material3SettingsItem(
+Material3SettingsItem(
               isHighlighted = (highlightKey == "Download with metadata"),
               icon = painterResource(R.drawable.download),
               title = { Text("Download with metadata") },
@@ -519,9 +518,8 @@ fun PlayerSettings(
               onClick = { onDownloadWithMetadataChange(!downloadWithMetadata) },
             ),
           )
-
           add(
-            Material3SettingsItem(
+Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.download_on_wifi_only)),
               icon = painterResource(R.drawable.download),
               title = { Text(stringResource(R.string.download_on_wifi_only)) },
@@ -545,27 +543,55 @@ fun PlayerSettings(
               onClick = { onDownloadOnWifiOnlyChange(!downloadOnWifiOnly) },
             ),
           )
-
           add(
-            Material3SettingsItem(
-              isHighlighted = false,
-              icon = painterResource(R.drawable.tune),
-              title = { Text("Playback Engine") },
-              description = {
-                Text(
-                  when (playbackEngine) {
-                    com.aria.music.constants.PlaybackEngine.POTOKEN -> "eXtended InnerTube"
-                    com.aria.music.constants.PlaybackEngine.BRAVEPIPE -> "BravePipe (NewPipe)"
-                    com.aria.music.constants.PlaybackEngine.AUTO -> "Auto (Try Both)"
-                  },
-                )
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.auto_download_on_like)),
+            icon = painterResource(R.drawable.download),
+            title = { Text(stringResource(R.string.auto_download_on_like)) },
+            description = { Text(stringResource(R.string.auto_download_on_like_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = autoDownloadOnLike,
+                onCheckedChange = onAutoDownloadOnLikeChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(
+                        id = if (autoDownloadOnLike) R.drawable.check else R.drawable.close,
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onAutoDownloadOnLikeChange(!autoDownloadOnLike) },
+          ),
+          )
+        },
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Material3SettingsGroup(
+      scrollState = scrollState,
+      title = "Playback",
+      items =
+        buildList {
+          add(
+Material3SettingsItem(
+              isHighlighted = (highlightKey == stringResource(R.string.show_seek_buttons)),
+              icon = painterResource(R.drawable.fast_forward),
+              title = { Text(stringResource(R.string.show_seek_buttons)) },
+              description = { Text(stringResource(R.string.show_seek_buttons_desc)) },
+              trailingContent = {
+                AriaSwitch(checked = showSeekButtons, onCheckedChange = onShowSeekButtonsChange)
               },
-              onClick = { showPlaybackEngineDialog = true },
+              onClick = { onShowSeekButtonsChange(!showSeekButtons) },
             ),
           )
-
           add(
-            Material3SettingsItem(
+Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.crossfade)),
               icon = painterResource(R.drawable.linear_scale),
               title = { Text(stringResource(R.string.crossfade)) },
@@ -606,7 +632,7 @@ fun PlayerSettings(
           )
           if (crossfadeEnabled) {
             add(
-              Material3SettingsItem(
+Material3SettingsItem(
                 isHighlighted = (highlightKey == stringResource(R.string.crossfade_duration)),
                 icon = painterResource(R.drawable.timer),
                 title = { Text(stringResource(R.string.crossfade_duration)) },
@@ -629,8 +655,10 @@ fun PlayerSettings(
                 },
               ),
             )
+          }
+          if (crossfadeEnabled) {
             add(
-              Material3SettingsItem(
+Material3SettingsItem(
                 isHighlighted = (highlightKey == stringResource(R.string.crossfade_gapless)),
                 icon = painterResource(R.drawable.album),
                 title = { Text(stringResource(R.string.crossfade_gapless)) },
@@ -655,94 +683,8 @@ fun PlayerSettings(
               ),
             )
           }
-
           add(
-            Material3SettingsItem(
-              isHighlighted = highlightKey == stringResource(R.string.automix),
-              icon = painterResource(R.drawable.graphic_eq),
-              title = { Text(stringResource(R.string.automix)) },
-              description = { Text(stringResource(R.string.automix_desc)) },
-              trailingContent = {
-                AriaSwitch(
-                  checked = automixCrossfade,
-                  onCheckedChange = {
-                    onAutomixCrossfadeChange(it)
-                    if (it) {
-                      onCrossfadeEnabledChange(true)
-                    } else {
-                      onCrossfadeEnabledChange(false)
-                    }
-                  },
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id = if (automixCrossfade) R.drawable.check else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              onClick = {
-                val newValue = !automixCrossfade
-                onAutomixCrossfadeChange(newValue)
-                if (newValue) {
-                  onCrossfadeEnabledChange(true)
-                } else {
-                  onCrossfadeEnabledChange(false)
-                }
-              },
-            ),
-          )
-          if (automixCrossfade) {
-          }
-
-          add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == "Bit-Perfect USB-DAC"),
-              icon = painterResource(R.drawable.volume_up),
-              title = { Text("Bit-Perfect USB-DAC Output") },
-              description = { Text("Direct UAC1/UAC2 driver bypassing Android OS mixer") },
-              trailingContent = {
-                AriaSwitch(
-                  checked = enableBitPerfectUsbDac,
-                  onCheckedChange = onEnableBitPerfectUsbDacChange,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id = if (enableBitPerfectUsbDac) R.drawable.check else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              onClick = { onEnableBitPerfectUsbDacChange(!enableBitPerfectUsbDac) },
-            ),
-          )
-
-          add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.history_duration)),
-              icon = painterResource(R.drawable.history),
-              title = { Text(stringResource(R.string.history_duration)) },
-              description = {
-                AriaSlider(
-                  value = historyDuration,
-                  onValueChange = { onHistoryDurationChange(it.roundToInt().toFloat()) },
-                  valueRange = 1f..100f,
-                  steps = 9,
-                )
-              },
-              trailingContent = { Text(text = historyDuration.roundToInt().toString()) },
-            ),
-          )
-          add(
-            Material3SettingsItem(
+Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.skip_silence)),
               icon = painterResource(R.drawable.fast_forward),
               title = { Text(stringResource(R.string.skip_silence)) },
@@ -767,56 +709,32 @@ fun PlayerSettings(
             ),
           )
           add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.audio_normalization)),
-              icon = painterResource(R.drawable.volume_up),
-              title = { Text(stringResource(R.string.audio_normalization)) },
-              description = { Text(stringResource(R.string.audio_normalization_desc)) },
-              trailingContent = {
-                AriaSwitch(
-                  checked = audioNormalization,
-                  onCheckedChange = onAudioNormalizationChange,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id = if (audioNormalization) R.drawable.check else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              onClick = { onAudioNormalizationChange(!audioNormalization) },
-            ),
+Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.content_sponsor_block)),
+            icon = painterResource(R.drawable.skip_next),
+            title = { Text(stringResource(R.string.content_sponsor_block)) },
+            description = { Text(stringResource(R.string.content_sponsor_block_desc)) },
+            trailingContent = {
+              AriaSwitch(
+                checked = sponsorBlockEnabled,
+                onCheckedChange = onSponsorBlockEnabledChange,
+                thumbContent = {
+                  Icon(
+                    painter =
+                      painterResource(
+                        id = if (sponsorBlockEnabled) R.drawable.check else R.drawable.close,
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                  )
+                },
+              )
+            },
+            onClick = { onSponsorBlockEnabledChange(!sponsorBlockEnabled) },
+          ),
           )
           add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.varispeed)),
-              icon = painterResource(R.drawable.speed),
-              title = { Text(stringResource(R.string.varispeed)) },
-              description = { Text(stringResource(R.string.varispeed_description)) },
-              trailingContent = {
-                AriaSwitch(
-                  checked = varispeed,
-                  onCheckedChange = onVarispeedChange,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(id = if (varispeed) R.drawable.check else R.drawable.close),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              onClick = { onVarispeedChange(!varispeed) },
-            ),
-          )
-
-          add(
-            Material3SettingsItem(
+Material3SettingsItem(
               isHighlighted = (highlightKey == "Preload Next Song"),
               icon = painterResource(R.drawable.skip_next),
               title = { Text("Preload Next Song") },
@@ -840,27 +758,9 @@ fun PlayerSettings(
               onClick = { onPreloadNextSongEnabledChange(!preloadNextSongEnabled) },
             ),
           )
-
           if (preloadNextSongEnabled) {
             add(
-              Material3SettingsItem(
-                isHighlighted = (highlightKey == "Preload Limit"),
-                icon = painterResource(R.drawable.library_music),
-                title = { Text("Preload Limit") },
-                description = {
-                  AriaSlider(
-                    value = preloadNextSongLimit.toFloat(),
-                    onValueChange = { onPreloadNextSongLimitChange(it.roundToInt()) },
-                    valueRange = 1f..10f,
-                    steps = 9,
-                  )
-                },
-                trailingContent = { Text(text = preloadNextSongLimit.toString()) },
-              ),
-            )
-
-            add(
-              Material3SettingsItem(
+Material3SettingsItem(
                 isHighlighted = (highlightKey == "Preload Lyrics"),
                 icon = painterResource(R.drawable.queue_music),
                 title = { Text("Preload Lyrics") },
@@ -885,10 +785,9 @@ fun PlayerSettings(
               ),
             )
           }
-
           if (BuildConfig.CAST_AVAILABLE) {
             add(
-              Material3SettingsItem(
+Material3SettingsItem(
                 isHighlighted = (highlightKey == stringResource(R.string.google_cast)),
                 icon = painterResource(R.drawable.cast),
                 title = { Text(stringResource(R.string.google_cast)) },
@@ -913,8 +812,43 @@ fun PlayerSettings(
               ),
             )
           }
+        },
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Material3SettingsGroup(
+      scrollState = scrollState,
+      title = "Sound",
+      items =
+        buildList {
           add(
-            Material3SettingsItem(
+Material3SettingsItem(
+              isHighlighted = (highlightKey == stringResource(R.string.audio_normalization)),
+              icon = painterResource(R.drawable.volume_up),
+              title = { Text(stringResource(R.string.audio_normalization)) },
+              description = { Text(stringResource(R.string.audio_normalization_desc)) },
+              trailingContent = {
+                AriaSwitch(
+                  checked = audioNormalization,
+                  onCheckedChange = onAudioNormalizationChange,
+                  thumbContent = {
+                    Icon(
+                      painter =
+                        painterResource(
+                          id = if (audioNormalization) R.drawable.check else R.drawable.close,
+                        ),
+                      contentDescription = null,
+                      modifier = Modifier.size(SwitchDefaults.IconSize),
+                    )
+                  },
+                )
+              },
+              onClick = { onAudioNormalizationChange(!audioNormalization) },
+            ),
+          )
+          add(
+Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.aria_equalizer)),
               icon = painterResource(R.drawable.aria_equalizer),
               title = { Text(stringResource(R.string.aria_equalizer)) },
@@ -929,10 +863,11 @@ fun PlayerSettings(
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = stringResource(R.string.queue),
+      title = "Queue & history",
       items =
-        listOf(
-          Material3SettingsItem(
+        buildList {
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.persistent_queue)),
             icon = painterResource(R.drawable.queue_music),
             title = { Text(stringResource(R.string.persistent_queue)) },
@@ -955,7 +890,9 @@ fun PlayerSettings(
             },
             onClick = { onPersistentQueueChange(!persistentQueue) },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.auto_load_more)),
             icon = painterResource(R.drawable.playlist_add),
             title = { Text(stringResource(R.string.auto_load_more)) },
@@ -978,30 +915,9 @@ fun PlayerSettings(
             },
             onClick = { onAutoLoadMoreChange(!autoLoadMore) },
           ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.auto_download_on_like)),
-            icon = painterResource(R.drawable.download),
-            title = { Text(stringResource(R.string.auto_download_on_like)) },
-            description = { Text(stringResource(R.string.auto_download_on_like_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = autoDownloadOnLike,
-                onCheckedChange = onAutoDownloadOnLikeChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (autoDownloadOnLike) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onAutoDownloadOnLikeChange(!autoDownloadOnLike) },
-          ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.enable_similar_content)),
             icon = painterResource(R.drawable.similar),
             title = { Text(stringResource(R.string.enable_similar_content)) },
@@ -1024,7 +940,9 @@ fun PlayerSettings(
             },
             onClick = { similarContentEnabledChange(!similarContentEnabled) },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.persistent_shuffle_title)),
             icon = painterResource(R.drawable.shuffle),
             title = { Text(stringResource(R.string.persistent_shuffle_title)) },
@@ -1048,7 +966,9 @@ fun PlayerSettings(
             },
             onClick = { onPersistentShuffleAcrossQueuesChange(!persistentShuffleAcrossQueues) },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.remember_shuffle_and_repeat)),
             icon = painterResource(R.drawable.shuffle),
             title = { Text(stringResource(R.string.remember_shuffle_and_repeat)) },
@@ -1071,7 +991,9 @@ fun PlayerSettings(
             },
             onClick = { onRememberShuffleAndRepeatChange(!rememberShuffleAndRepeat) },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.shuffle_playlist_first)),
             icon = painterResource(R.drawable.shuffle),
             title = { Text(stringResource(R.string.shuffle_playlist_first)) },
@@ -1094,7 +1016,9 @@ fun PlayerSettings(
             },
             onClick = { onShufflePlaylistFirstChange(!shufflePlaylistFirst) },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted =
               (highlightKey == stringResource(R.string.prevent_duplicate_tracks_in_queue)),
             icon = painterResource(R.drawable.queue_music),
@@ -1119,7 +1043,9 @@ fun PlayerSettings(
             },
             onClick = { onPreventDuplicateTracksInQueueChange(!preventDuplicateTracksInQueue) },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.auto_skip_next_on_error)),
             icon = painterResource(R.drawable.skip_next),
             title = { Text(stringResource(R.string.auto_skip_next_on_error)) },
@@ -1142,17 +1068,35 @@ fun PlayerSettings(
             },
             onClick = { onAutoSkipNextOnErrorChange(!autoSkipNextOnError) },
           ),
-        ),
+          )
+          add(
+Material3SettingsItem(
+              isHighlighted = (highlightKey == stringResource(R.string.history_duration)),
+              icon = painterResource(R.drawable.history),
+              title = { Text(stringResource(R.string.history_duration)) },
+              description = {
+                AriaSlider(
+                  value = historyDuration,
+                  onValueChange = { onHistoryDurationChange(it.roundToInt().toFloat()) },
+                  valueRange = 1f..100f,
+                  steps = 9,
+                )
+              },
+              trailingContent = { Text(text = historyDuration.roundToInt().toString()) },
+            ),
+          )
+        },
     )
 
     Spacer(modifier = Modifier.height(16.dp))
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = stringResource(R.string.misc),
+      title = "Device & sharing",
       items =
-        listOf(
-          Material3SettingsItem(
+        buildList {
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.stop_music_on_task_clear)),
             icon = painterResource(R.drawable.clear_all),
             title = { Text(stringResource(R.string.stop_music_on_task_clear)) },
@@ -1175,7 +1119,9 @@ fun PlayerSettings(
             },
             onClick = { onStopMusicOnTaskClearChange(!stopMusicOnTaskClear) },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             icon = painterResource(R.drawable.cast_tv),
             title = { Text("Aria Connect (LAN Sync)") },
             description = {
@@ -1201,8 +1147,9 @@ fun PlayerSettings(
             },
             onClick = { onLanSyncEnabledChange(!lanSyncEnabled) },
           ),
-          
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.resume_on_bluetooth_connect)),
             icon = painterResource(R.drawable.bluetooth),
             title = { Text(stringResource(R.string.resume_on_bluetooth_connect)) },
@@ -1225,8 +1172,9 @@ fun PlayerSettings(
             },
             onClick = { onResumeOnBluetoothConnectChange(!resumeOnBluetoothConnect) },
           ),
-          
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted =
               (highlightKey == stringResource(R.string.keep_screen_on_when_player_is_expanded)),
             icon = painterResource(R.drawable.screenshot),
@@ -1252,7 +1200,9 @@ fun PlayerSettings(
             },
             onClick = { onKeepScreenOnChange(!keepScreenOn) },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.export_desc)),
             icon = painterResource(R.drawable.file_export),
             title = { Text(stringResource(R.string.export_desc)) },
@@ -1275,8 +1225,11 @@ fun PlayerSettings(
             },
             onClick = { onEnableExportAsMp3Change(!enableExportAsMp3) },
           ),
-        ),
+          )
+        },
     )
+
+
     Spacer(modifier = Modifier.height(16.dp))
 
     Spacer(

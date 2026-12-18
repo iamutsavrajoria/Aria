@@ -268,12 +268,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/player",
     ),
     SearchableSetting(
-      stringResource(R.string.varispeed),
-      stringResource(R.string.varispeed_description),
-      "Player and audio",
-      "settings/player",
-    ),
-    SearchableSetting(
       stringResource(R.string.audio_offload),
       stringResource(R.string.audio_offload_desc),
       "Player and audio",
@@ -436,12 +430,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/appearance",
     ),
     SearchableSetting(
-      stringResource(R.string.config_proxy),
-      stringResource(R.string.config_proxy_desc),
-      "Content",
-      "settings/content",
-    ),
-    SearchableSetting(
       stringResource(R.string.content),
       stringResource(R.string.content_desc),
       "Content",
@@ -596,12 +584,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       stringResource(R.string.enable_high_refresh_rate_desc),
       "Appearance",
       "settings/appearance",
-    ),
-    SearchableSetting(
-      stringResource(R.string.enable_proxy),
-      stringResource(R.string.enable_proxy_desc),
-      "Content",
-      "settings/content",
     ),
     SearchableSetting(
       stringResource(R.string.enable_similar_content),
@@ -928,12 +910,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/account",
     ),
     SearchableSetting(
-      stringResource(R.string.network_ip_version),
-      stringResource(R.string.network_ip_version_desc),
-      "Content",
-      "settings/content",
-    ),
-    SearchableSetting(
       stringResource(R.string.none),
       stringResource(R.string.none_desc),
       "Appearance",
@@ -993,7 +969,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "Player and audio",
       "settings/player",
     ),
-    SearchableSetting("Playback Engine", null, "Player and audio", "settings/player"),
     SearchableSetting(
       stringResource(R.string.player_background_blur),
       stringResource(R.string.player_background_blur_desc),
@@ -1041,36 +1016,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       stringResource(R.string.privacy_desc),
       "Privacy",
       "settings/privacy",
-    ),
-    SearchableSetting(
-      stringResource(R.string.proxy),
-      stringResource(R.string.proxy_desc),
-      "Content",
-      "settings/content",
-    ),
-    SearchableSetting(
-      stringResource(R.string.proxy_password),
-      stringResource(R.string.proxy_password_desc),
-      "Content",
-      "settings/content",
-    ),
-    SearchableSetting(
-      stringResource(R.string.proxy_type),
-      stringResource(R.string.proxy_type_desc),
-      "Content",
-      "settings/content",
-    ),
-    SearchableSetting(
-      stringResource(R.string.proxy_url),
-      stringResource(R.string.proxy_url_desc),
-      "Content",
-      "settings/content",
-    ),
-    SearchableSetting(
-      stringResource(R.string.proxy_username),
-      stringResource(R.string.proxy_username_desc),
-      "Content",
-      "settings/content",
     ),
     SearchableSetting(
       stringResource(R.string.queue),
@@ -1165,8 +1110,8 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     SearchableSetting(
       stringResource(R.string.show_album_canvas),
       stringResource(R.string.show_album_canvas_desc),
-      "Content",
-      "settings/content",
+      "Appearance",
+      "settings/appearance",
     ),
     SearchableSetting(
       stringResource(R.string.show_bottom_playlist),
@@ -1177,12 +1122,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     SearchableSetting(
       stringResource(R.string.show_cached_playlist),
       stringResource(R.string.show_cached_playlist_desc),
-      "Appearance",
-      "settings/appearance",
-    ),
-    SearchableSetting(
-      stringResource(R.string.show_comment_button),
-      stringResource(R.string.show_comment_button_desc),
       "Appearance",
       "settings/appearance",
     ),
@@ -1427,14 +1366,13 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/account",
     ),
     SearchableSetting("Preload Next Song", null, "Player and audio", "settings/player"),
-    SearchableSetting("Preload Limit", null, "Player and audio", "settings/player"),
     SearchableSetting("Preload Lyrics", null, "Player and audio", "settings/player"),
     SearchableSetting("Suggestions Region", null, "Content", "settings/content"),
     SearchableSetting(
       stringResource(R.string.content_sponsor_block),
       stringResource(R.string.content_sponsor_block_desc),
-      "Content",
-      "settings/content",
+      "Player and audio",
+      "settings/player",
     ),
     SearchableSetting("Speed Dial", null, "Content", "settings/content"),
     SearchableSetting(
@@ -1443,7 +1381,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "Content",
       "settings/content",
     ),
-    SearchableSetting("Hide volume slider", null, "Appearance", "settings/appearance"),
+    SearchableSetting("Show volume slider", null, "Appearance", "settings/appearance"),
     SearchableSetting("Show codec on player", null, "Appearance", "settings/appearance"),
     SearchableSetting("Import", null, "Backup & Restore", "settings/backup_restore"),
     SearchableSetting(
@@ -1459,18 +1397,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/ai",
     ),
     SearchableSetting("Supported Links", null, "Settings", "settings"),
-    SearchableSetting(
-      stringResource(R.string.automix),
-      stringResource(R.string.automix_desc),
-      "Player and audio",
-      "settings/player",
-    ),
-    SearchableSetting(
-      stringResource(R.string.automix_debug),
-      stringResource(R.string.automix_debug_desc),
-      "Player and audio",
-      "settings/player",
-    ),
     SearchableSetting(
       stringResource(R.string.enable_haptics),
       stringResource(R.string.enable_haptics_desc),
@@ -1593,12 +1519,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/player",
     ),
     SearchableSetting(
-      stringResource(R.string.show_comment_button_description),
-      null,
-      "Appearance",
-      "settings/appearance",
-    ),
-    SearchableSetting(
       stringResource(R.string.similar_content_desc),
       null,
       "Player and audio",
@@ -1627,60 +1547,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     SearchableSetting(
       stringResource(R.string.liquid_glass_global_enabled),
       stringResource(R.string.liquid_glass_global_enabled_desc),
-      "Liquid Glass",
-      "settings/appearance/liquidglass",
-    ),
-    SearchableSetting(
-      stringResource(R.string.liquid_glass_vibrancy),
-      stringResource(R.string.liquid_glass_vibrancy_desc),
-      "Liquid Glass",
-      "settings/appearance/liquidglass",
-    ),
-    SearchableSetting(
-      stringResource(R.string.liquid_glass_blur_radius),
-      stringResource(R.string.liquid_glass_blur_radius_desc),
-      "Liquid Glass",
-      "settings/appearance/liquidglass",
-    ),
-    SearchableSetting(
-      stringResource(R.string.liquid_glass_lens_height),
-      stringResource(R.string.liquid_glass_lens_height_desc),
-      "Liquid Glass",
-      "settings/appearance/liquidglass",
-    ),
-    SearchableSetting(
-      stringResource(R.string.liquid_glass_lens_amount),
-      stringResource(R.string.liquid_glass_lens_amount_desc),
-      "Liquid Glass",
-      "settings/appearance/liquidglass",
-    ),
-    SearchableSetting(
-      stringResource(R.string.liquid_glass_chromatic_aberration),
-      stringResource(R.string.liquid_glass_chromatic_aberration_desc),
-      "Liquid Glass",
-      "settings/appearance/liquidglass",
-    ),
-    SearchableSetting(
-      stringResource(R.string.liquid_glass_depth_effect),
-      stringResource(R.string.liquid_glass_depth_effect_desc),
-      "Liquid Glass",
-      "settings/appearance/liquidglass",
-    ),
-    SearchableSetting(
-      stringResource(R.string.liquid_glass_surface_opacity),
-      stringResource(R.string.liquid_glass_surface_opacity_desc),
-      "Liquid Glass",
-      "settings/appearance/liquidglass",
-    ),
-    SearchableSetting(
-      stringResource(R.string.liquid_glass_surface_tint),
-      stringResource(R.string.liquid_glass_surface_tint_desc),
-      "Liquid Glass",
-      "settings/appearance/liquidglass",
-    ),
-    SearchableSetting(
-      stringResource(R.string.liquid_glass_text_color),
-      stringResource(R.string.liquid_glass_text_color_desc),
       "Liquid Glass",
       "settings/appearance/liquidglass",
     ),
@@ -1884,26 +1750,8 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/player",
         ),
         SearchableSetting(
-          "Playback Engine",
-          "Choose the playback engine",
-          "Player and audio",
-          "settings/player",
-        ),
-        SearchableSetting(
-          "Bit-Perfect USB-DAC Output",
-          "Direct UAC1/UAC2 driver bypassing Android OS mixer",
-          "Player and audio",
-          "settings/player",
-        ),
-        SearchableSetting(
           "Preload Next Song",
           "Cache the next song for gapless playback",
-          "Player and audio",
-          "settings/player",
-        ),
-        SearchableSetting(
-          "Preload Limit",
-          "Limit for preloaded songs",
           "Player and audio",
           "settings/player",
         ),
@@ -1962,18 +1810,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/content",
         ),
         SearchableSetting(
-          "Force Opus Audio (itag 251)",
-          "Force high quality Opus audio",
-          "Content",
-          "settings/content",
-        ),
-        SearchableSetting(
-          "Enable HTTP/3 (Cronet)",
-          "Enable experimental HTTP/3 support",
-          "Content",
-          "settings/content",
-        ),
-        SearchableSetting(
           "Suggestions Region",
           "Select region for suggestions",
           "Content",
@@ -2004,8 +1840,8 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/appearance",
         ),
         SearchableSetting(
-          "Hide volume slider",
-          "Hide volume slider in player",
+          "Show volume slider",
+          "Show a volume slider on the player",
           "Appearance",
           "settings/appearance",
         ),

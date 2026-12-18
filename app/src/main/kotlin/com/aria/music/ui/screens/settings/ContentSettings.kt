@@ -538,7 +538,7 @@ fun ContentSettings(
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = "Privacy",
+      title = "Blocked content",
       items =
         listOf(
           Material3SettingsItem(
@@ -562,60 +562,11 @@ fun ContentSettings(
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = stringResource(R.string.general),
+      title = "Language & region",
       items =
-        listOf(
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == "Force Opus Audio"),
-            icon = painterResource(R.drawable.music_note),
-            title = { Text("Force Opus Audio (itag 251)") },
-            description = {
-              Text(
-                "Force WebM/Opus streaming. Halves data usage and buffers 2x faster, but may lower raw bitrate.",
-              )
-            },
-            trailingContent = {
-              AriaSwitch(
-                checked = forceOpus,
-                onCheckedChange = onForceOpusChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(id = if (forceOpus) R.drawable.check else R.drawable.close),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onForceOpusChange(!forceOpus) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == "Enable HTTP/3 (Cronet)"),
-            icon = painterResource(R.drawable.speed),
-            title = { Text("Enable HTTP/3 (Cronet)") },
-            description = {
-              Text("Use QUIC over UDP for zero-latency streaming (Restart required)")
-            },
-            trailingContent = {
-              AriaSwitch(
-                checked = enableCronet,
-                onCheckedChange = onEnableCronetChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (enableCronet) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onEnableCronetChange(!enableCronet) },
-          ),
-          Material3SettingsItem(
+        buildList {
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.content_language)),
             icon = painterResource(R.drawable.language),
             title = { Text(stringResource(R.string.content_language)) },
@@ -628,7 +579,9 @@ fun ContentSettings(
             },
             onClick = { showContentLanguageDialog = true },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.content_country)),
             icon = painterResource(R.drawable.location_on),
             title = { Text(stringResource(R.string.content_country)) },
@@ -641,7 +594,9 @@ fun ContentSettings(
             },
             onClick = { showContentCountryDialog = true },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == "Suggestions Region"),
             icon = painterResource(R.drawable.globe_location_pin),
             title = { Text("Suggestions Region") },
@@ -650,7 +605,19 @@ fun ContentSettings(
             },
             onClick = { showSuggestionSheet = true },
           ),
-          Material3SettingsItem(
+          )
+        },
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Material3SettingsGroup(
+      scrollState = scrollState,
+      title = "Content filters",
+      items =
+        buildList {
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.hide_explicit)),
             icon = painterResource(R.drawable.explicit),
             title = { Text(stringResource(R.string.hide_explicit)) },
@@ -673,7 +640,9 @@ fun ContentSettings(
             },
             onClick = { onHideExplicitChange(!hideExplicit) },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.hide_video_songs)),
             icon = painterResource(R.drawable.slow_motion_video),
             title = { Text(stringResource(R.string.hide_video_songs)) },
@@ -696,7 +665,9 @@ fun ContentSettings(
             },
             onClick = { onHideVideoSongsChange(!hideVideoSongs) },
           ),
-          Material3SettingsItem(
+          )
+          add(
+Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.hide_youtube_shorts)),
             icon = painterResource(R.drawable.hide_image),
             title = { Text(stringResource(R.string.hide_youtube_shorts)) },
@@ -719,64 +690,13 @@ fun ContentSettings(
             },
             onClick = { onHideYoutubeShortsChange(!hideYoutubeShorts) },
           ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.content_sponsor_block)),
-            icon = painterResource(R.drawable.skip_next),
-            title = { Text(stringResource(R.string.content_sponsor_block)) },
-            description = { Text(stringResource(R.string.content_sponsor_block_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = sponsorBlockEnabled,
-                onCheckedChange = onSponsorBlockEnabledChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (sponsorBlockEnabled) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onSponsorBlockEnabledChange(!sponsorBlockEnabled) },
-          ),
-        ),
+          )
+        },
     )
 
     Spacer(modifier = Modifier.height(16.dp))
 
-    Material3SettingsGroup(
-      scrollState = scrollState,
-      title = stringResource(R.string.album_text),
-      items =
-        listOf(
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.show_album_canvas)),
-            icon = painterResource(R.drawable.slow_motion_video),
-            title = { Text(stringResource(R.string.show_album_canvas)) },
-            description = { Text(stringResource(R.string.show_album_canvas_desc)) },
-            trailingContent = {
-              AriaSwitch(
-                checked = albumCanvasEnabled,
-                onCheckedChange = onAlbumCanvasEnabledChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (albumCanvasEnabled) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onAlbumCanvasEnabledChange(!albumCanvasEnabled) },
-          ),
-        ),
-    )
+
 
     Spacer(modifier = Modifier.height(16.dp))
 
@@ -818,65 +738,12 @@ fun ContentSettings(
         ),
     )
 
-    Spacer(modifier = Modifier.height(16.dp))
-
-    Material3SettingsGroup(
-      scrollState = scrollState,
-      title = stringResource(R.string.proxy),
-      items =
-        buildList {
-          add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.network_ip_version)),
-              icon = painterResource(R.drawable.network_node),
-              title = { Text(stringResource(R.string.network_ip_version)) },
-              description = {
-                Text(
-                  when (ipVersion) {
-                    IpVersion.AUTO -> stringResource(R.string.ip_version_auto)
-                    IpVersion.IPV4 -> stringResource(R.string.ip_version_ipv4)
-                    IpVersion.IPV6 -> stringResource(R.string.ip_version_ipv6)
-                  },
-                )
-              },
-              onClick = { showIpVersionDialog = true },
-            ),
-          )
-          add(
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.enable_proxy)),
-              icon = painterResource(R.drawable.wifi_proxy),
-              title = { Text(stringResource(R.string.enable_proxy)) },
-              description = { Text(stringResource(R.string.enable_proxy_desc)) },
-              trailingContent = {
-                AriaSwitch(
-                  checked = proxyEnabled,
-                  onCheckedChange = onProxyEnabledChange,
-                  thumbContent = {
-                    Icon(
-                      painter =
-                        painterResource(
-                          id = if (proxyEnabled) R.drawable.check else R.drawable.close,
-                        ),
-                      contentDescription = null,
-                      modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                  },
-                )
-              },
-              onClick = { onProxyEnabledChange(!proxyEnabled) },
-            ),
-          )
-          if (proxyEnabled) {
-          }
-        },
-    )
 
     Spacer(modifier = Modifier.height(16.dp))
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = stringResource(R.string.lyrics),
+      title = "Lyrics romanization",
       items =
         listOf(
           Material3SettingsItem(
@@ -969,7 +836,7 @@ fun ContentSettings(
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = stringResource(R.string.misc),
+      title = "Home recommendations",
       items =
         listOf(
           Material3SettingsItem(
