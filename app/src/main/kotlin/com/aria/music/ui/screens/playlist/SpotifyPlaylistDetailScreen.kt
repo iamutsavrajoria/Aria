@@ -97,6 +97,7 @@ import coil3.request.ImageRequest
 import com.aria.music.LocalPlayerAwareWindowInsets
 import com.aria.music.LocalPlayerConnection
 import com.aria.music.R
+import com.aria.music.extensions.toMediaItem
 import com.aria.music.constants.AppBarHeight
 import com.aria.music.constants.ListThumbnailSize
 import com.aria.music.constants.ThumbnailCornerRadius
