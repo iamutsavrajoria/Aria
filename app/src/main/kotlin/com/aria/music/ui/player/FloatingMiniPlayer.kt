@@ -350,7 +350,7 @@ fun FloatingMiniPlayer(
         ) {
           Icon(
             painter = painterResource(R.drawable.skip_next),
-            contentDescription = null,
+            contentDescription = "Next",
             tint = effectiveContentColor,
           )
         }

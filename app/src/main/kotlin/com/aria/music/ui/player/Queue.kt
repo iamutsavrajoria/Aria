@@ -905,7 +905,7 @@ fun Queue(
           ) {
             Icon(
               painter = painterResource(R.drawable.shuffle),
-              contentDescription = null,
+              contentDescription = "Shuffle",
               modifier = Modifier.size(22.dp),
             )
             Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
@@ -1078,7 +1078,7 @@ fun Queue(
             ) {
               Icon(
                 painter = painterResource(R.drawable.close),
-                contentDescription = null,
+                contentDescription = "Close",
               )
             }
             Text(
@@ -1111,7 +1111,7 @@ fun Queue(
             ) {
               Icon(
                 painter = painterResource(R.drawable.more_vert),
-                contentDescription = null,
+                contentDescription = "More options",
                 tint = LocalContentColor.current,
               )
             }
@@ -1236,7 +1236,7 @@ fun Queue(
                           ) {
                             Icon(
                               painter = painterResource(R.drawable.more_vert),
-                              contentDescription = null,
+                              contentDescription = "More options",
                             )
                           }
                         }
@@ -1355,7 +1355,7 @@ fun Queue(
                       ) {
                         Icon(
                           painter = painterResource(R.drawable.queue_music),
-                          contentDescription = null,
+                          contentDescription = "Queue",
                         )
                       }
                     }

@@ -1827,7 +1827,7 @@ fun BottomSheetPlayer(
             ) {
               Icon(
                 painter = painterResource(R.drawable.cast_connected),
-                contentDescription = null,
+                contentDescription = "Cast",
                 tint = TextBackgroundColor.copy(alpha = 0.7f),
                 modifier = Modifier.size(14.dp),
               )
@@ -2033,7 +2033,7 @@ fun BottomSheetPlayer(
                     else -> {
                       Icon(
                         painter = painterResource(R.drawable.download),
-                        contentDescription = null,
+                        contentDescription = "Download",
                         modifier = Modifier.size(24.dp),
                       )
                     }
@@ -2071,7 +2071,7 @@ fun BottomSheetPlayer(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.more_horiz),
-                    contentDescription = null,
+                    contentDescription = "More options",
                     modifier = Modifier.size(24.dp),
                   )
                 }
@@ -2220,7 +2220,7 @@ fun BottomSheetPlayer(
               ) {
                 Icon(
                   painter = painterResource(R.drawable.more_horiz),
-                  contentDescription = null,
+                  contentDescription = "More options",
                   tint = glassContent(textButtonColor),
                   modifier = Modifier.align(Alignment.Center).size(24.dp),
                 )
@@ -2592,7 +2592,7 @@ fun BottomSheetPlayer(
                     ) {
                       Icon(
                         painter = painterResource(R.drawable.sleep_timer),
-                        contentDescription = null,
+                        contentDescription = "Sleep timer",
                         tint = TextBackgroundColor.copy(alpha = 0.8f),
                         modifier = Modifier.size(12.dp),
                       )
@@ -2726,7 +2726,7 @@ fun BottomSheetPlayer(
                     ) {
                       Icon(
                         painter = painterResource(R.drawable.graphic_eq),
-                        contentDescription = null,
+                        contentDescription = "Equalizer",
                         tint = TextBackgroundColor.copy(alpha = beatAlpha),
                         modifier = Modifier.size(12.dp),
                       )
@@ -2931,7 +2931,7 @@ fun BottomSheetPlayer(
               ) {
                 Icon(
                   painter = painterResource(R.drawable.skip_previous),
-                  contentDescription = null,
+                  contentDescription = "Previous",
                   modifier = Modifier.size(if (showSeekButtons) 28.dp else 36.dp),
                 )
               }
@@ -3088,7 +3088,7 @@ fun BottomSheetPlayer(
               ) {
                 Icon(
                   painter = painterResource(R.drawable.skip_next),
-                  contentDescription = null,
+                  contentDescription = "Next",
                   modifier = Modifier.size(if (showSeekButtons) 28.dp else 36.dp),
                 )
               }
@@ -3219,7 +3219,7 @@ fun BottomSheetPlayer(
 
                 Icon(
                   painter = painterResource(R.drawable.volume_mute),
-                  contentDescription = null,
+                  contentDescription = "Mute",
                   tint = textButtonColor,
                   modifier =
                     Modifier.size(20.dp)
@@ -3261,7 +3261,7 @@ fun BottomSheetPlayer(
 
                 Icon(
                   painter = painterResource(R.drawable.volume_up),
-                  contentDescription = null,
+                  contentDescription = "Volume up",
                   tint = textButtonColor,
                   modifier =
                     Modifier.size(20.dp)
@@ -3703,7 +3703,7 @@ fun MoreActionsButton(
   ) {
     Image(
       painter = painterResource(R.drawable.more_vert),
-      contentDescription = null,
+      contentDescription = "More options",
       colorFilter = ColorFilter.tint(iconButtonColor),
     )
   }
@@ -3739,7 +3739,7 @@ private fun PlayerMoreMenuButton(
   ) {
     Image(
       painter = painterResource(R.drawable.more_horiz),
-      contentDescription = null,
+      contentDescription = "More options",
       colorFilter = ColorFilter.tint(iconButtonColor),
     )
   }
