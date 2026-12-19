@@ -22,7 +22,8 @@ class NetworkConnectivityObserver(context: Context) {
       }
 
       override fun onLost(network: Network) {
-        _networkStatus.trySend(false)
+        // Another network (e.g. mobile data after Wi-Fi drops) may still be usable.
+        _networkStatus.trySend(isCurrentlyConnected())
       }
     }
 
@@ -56,10 +57,9 @@ class NetworkConnectivityObserver(context: Context) {
       val hasInternet =
         networkCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
 
-      val isValidated =
-        networkCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-
-      hasInternet && isValidated
+      // Not requiring VALIDATED: phones without Google connectivity checks never get that flag
+      // and were treated as permanently offline. Real failures are handled by playback retries.
+      hasInternet
     } catch (e: Exception) {
       false
     }

@@ -711,6 +711,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
 
   private var currentMediaIdRetryCount = mutableMapOf<String, Int>()
   private val MAX_RETRY_PER_SONG = 3
+  private val STREAM_RESOLVE_TIMEOUT_MS = 30_000L
   private val RETRY_DELAY_MS = 1000L
 
   private val recentlyFailedSongs = mutableSetOf<String>()
@@ -2110,7 +2111,10 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         .d("Waiting ${delayMs}ms before retry attempt ${retryCount + 1}/$MAX_RETRY_COUNT")
       delay(delayMs)
 
-      if (isNetworkConnected.value && waitingForNetworkConnection.value) {
+      if (
+        (isNetworkConnected.value || connectivityObserver.isCurrentlyConnected()) &&
+          waitingForNetworkConnection.value
+      ) {
         retryCount++
         triggerRetry()
       }
@@ -4728,12 +4732,13 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       var isAddonStream = false
       val playbackData =
         runBlocking(Dispatchers.IO) {
+          kotlinx.coroutines.withTimeoutOrNull(STREAM_RESOLVE_TIMEOUT_MS) resolveBlock@{
             if (mediaId.startsWith("navidrome_")) {
               val rawId = mediaId.removePrefix("navidrome_")
               val streamUrl = navidromeRepository.getStreamUrl(rawId)
               if (streamUrl != null) {
                 isAddonStream = true
-                return@runBlocking Result.success(
+                return@resolveBlock Result.success(
                   PlaybackData(
                     audioConfig = null,
                     videoDetails = null,
@@ -4772,7 +4777,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
               val streamUrl = jellyfinRepository.getStreamUrl(rawId)
               if (streamUrl != null) {
                 isAddonStream = true
-                return@runBlocking Result.success(
+                return@resolveBlock Result.success(
                   PlaybackData(
                     audioConfig = null,
                     videoDetails = null,
@@ -4943,6 +4948,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
                 connectivityManager = connectivityManager,
               )
             }
+          } ?: Result.failure<PlaybackData>(java.net.SocketTimeoutException("Stream resolution timed out"))
           }
           .getOrElse { throwable ->
             when (throwable) {
