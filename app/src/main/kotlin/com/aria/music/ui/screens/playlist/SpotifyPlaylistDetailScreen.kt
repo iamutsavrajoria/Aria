@@ -399,11 +399,51 @@ fun SpotifyPlaylistDetailScreen(
                   viewModel.resolveForMenu(track) { song ->
                     if (song != null) {
                       menuState.show {
-                        YouTubeSongMenu(
-                          song = song,
-                          navController = navController,
-                          onDismiss = menuState::dismiss,
-                        )
+                        androidx.compose.foundation.layout.Column {
+                          YouTubeSongMenu(
+                            song = song,
+                            navController = navController,
+                            onDismiss = menuState::dismiss,
+                          )
+                          androidx.compose.material3.TextButton(
+                            onClick = {
+                              menuState.dismiss()
+                              viewModel.findAlternatives(track) { options ->
+                                menuState.show {
+                                  androidx.compose.foundation.layout.Column(
+                                    modifier =
+                                      androidx.compose.ui.Modifier.padding(16.dp)
+                                  ) {
+                                    androidx.compose.material3.Text(
+                                      "Choose the correct version",
+                                      style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                                    )
+                                    options.forEach { option ->
+                                      androidx.compose.material3.TextButton(
+                                        onClick = {
+                                          viewModel.chooseMatch(track, option)
+                                          menuState.dismiss()
+                                          Toast.makeText(context, "Match saved", Toast.LENGTH_SHORT)
+                                            .show()
+                                        }
+                                      ) {
+                                        androidx.compose.material3.Text(
+                                          option.title + " - " + option.artists.joinToString { a -> a.name },
+                                          maxLines = 1,
+                                        )
+                                      }
+                                    }
+                                    if (options.isEmpty()) {
+                                      androidx.compose.material3.Text("No other versions found")
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ) {
+                            androidx.compose.material3.Text("Wrong version? Choose another")
+                          }
+                        }
                       }
                     } else {
                       Toast.makeText(

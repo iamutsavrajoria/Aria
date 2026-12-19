@@ -140,6 +140,31 @@ constructor(
     }
   }
 
+  /** YouTube Music candidates for a Spotify track, so the user can correct a wrong match. */
+  fun findAlternatives(track: SpotifyTrack, onResult: (List<SongItem>) -> Unit) {
+    viewModelScope.launch {
+      val query = "${track.name} ${track.artists.firstOrNull()?.name.orEmpty()}".trim()
+      val items =
+        withContext(Dispatchers.IO) {
+          com.music.innertube.YouTube.search(
+              query,
+              com.music.innertube.YouTube.SearchFilter.FILTER_SONG,
+              setLogin = false,
+            )
+            .getOrNull()
+            ?.items
+            ?.filterIsInstance<SongItem>()
+            .orEmpty()
+            .take(8)
+        }
+      onResult(items)
+    }
+  }
+
+  fun chooseMatch(track: SpotifyTrack, song: SongItem) {
+    spotifyPlaybackResolver.setManualMatch(track.id, song)
+  }
+
   fun playTrack(
     track: SpotifyTrack,
     tracks: List<SpotifyTrack> = _uiState.value.tracks,
