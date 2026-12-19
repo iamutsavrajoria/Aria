@@ -64,6 +64,8 @@ open class SpotifyPlaybackResolver @Inject constructor() {
         }
         resolved
       }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+      throw e
     } catch (e: Exception) {
       Timber.tag("SpotifyResolver").w(e, "Error resolving track: ${track.name}")
       null

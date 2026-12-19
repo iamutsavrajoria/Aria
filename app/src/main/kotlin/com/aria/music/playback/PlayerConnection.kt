@@ -150,8 +150,12 @@ class PlayerConnection(
     database.format(mediaMetadata?.id)
   }
 
+  // Bumped whenever the timeline or current item changes so duration is recomputed even when the
+  // metadata and playback state are unchanged (the real duration often arrives late).
+  private val durationTick = MutableStateFlow(0)
+
   val duration: kotlinx.coroutines.flow.StateFlow<Long> =
-    combine(mediaMetadata, playbackState) { meta, _ ->
+    combine(mediaMetadata, playbackState, durationTick) { meta, _, _ ->
         val playerDur =
           try {
             player.duration
@@ -563,6 +567,7 @@ class PlayerConnection(
     timeline: Timeline,
     reason: Int,
   ) {
+    durationTick.value++
     mediaMetadata.value = player.currentMediaItem?.metadata ?: player.currentMetadata
     queueWindows.value = player.getQueueWindows()
     queueTitle.value = service.queueTitle
