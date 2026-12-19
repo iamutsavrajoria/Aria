@@ -786,7 +786,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       if (now - last < 6L * 24 * 60 * 60 * 1000) return
       playerCache.keys.toList().forEach { key -> playerCache.removeResource(key) }
       coil3.SingletonImageLoader.get(applicationContext).diskCache?.clear()
-      prefs.edit().putLong("last_clear", now).apply()
+      prefs.edit().putLong("last_clear", now).putLong("cleared_at", now).apply()
     }
   }
 

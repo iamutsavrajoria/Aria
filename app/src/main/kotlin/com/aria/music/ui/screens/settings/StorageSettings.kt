@@ -342,6 +342,28 @@ fun StorageSettings(
             description = { Text(text = formatFileSize(downloadCacheSize)) },
           ),
           Material3SettingsItem(
+            icon = painterResource(R.drawable.storage),
+            title = { Text("Automatic cache clear") },
+            description = {
+              val lastClear =
+                remember {
+                  context
+                    .getSharedPreferences("aria_cache", android.content.Context.MODE_PRIVATE)
+                    .getLong("cleared_at", 0L)
+                }
+              Text(
+                "Song and image cache are cleared about every 6 days. Last cleared: " +
+                  if (lastClear == 0L) "not yet"
+                  else
+                    java.text.DateFormat.getDateTimeInstance(
+                        java.text.DateFormat.MEDIUM,
+                        java.text.DateFormat.SHORT,
+                      )
+                      .format(java.util.Date(lastClear)),
+              )
+            },
+          ),
+          Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.clear_all_downloads)),
             icon = painterResource(R.drawable.clear_all),
             title = { Text(stringResource(R.string.clear_all_downloads)) },

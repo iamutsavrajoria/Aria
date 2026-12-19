@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -143,9 +144,10 @@ fun FloatingMiniPlayer(
   // iOS 26 style press response: the whole glass pill grows slightly while touched.
   val pressInteractionSource = remember { MutableInteractionSource() }
   val isPressed by pressInteractionSource.collectIsPressedAsState()
+  var isDragging by remember { mutableStateOf(false) }
   val pressScale by
     animateFloatAsState(
-      targetValue = if (isPressed) 1.04f else 1f,
+      targetValue = if (isPressed && !isDragging) 1.04f else 1f,
       animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
       label = "accessoryPressScale",
     )
@@ -162,9 +164,13 @@ fun FloatingMiniPlayer(
       Modifier.pointerInput(isLanRemote) {
           var total = 0f
           detectVerticalDragGestures(
-            onDragStart = { total = 0f },
+            onDragStart = {
+              total = 0f
+              isDragging = true
+            },
             onDragCancel = {
               total = 0f
+              isDragging = false
               dismissScope.launch { dismissY.animateTo(0f, spring(stiffness = Spring.StiffnessMedium)) }
             },
             onVerticalDrag = { _, dragAmount ->
@@ -176,6 +182,7 @@ fun FloatingMiniPlayer(
             onDragEnd = {
               val release = total
               total = 0f
+              isDragging = false
               if (release > 36.dp.toPx() && !isLanRemote) {
                 dismissScope.launch {
                   dismissY.animateTo(
@@ -213,10 +220,12 @@ fun FloatingMiniPlayer(
             Modifier.pointerInput(Unit) {
               detectHorizontalDragGestures(
                 onDragStart = {
+                  isDragging = true
                   dragStartTime = System.currentTimeMillis()
                   totalDragDistance = 0f
                 },
                 onDragCancel = {
+                  isDragging = false
                   coroutineScope.launch { offsetXAnimatable.animateTo(0f, animationSpec) }
                 },
                 onHorizontalDrag = { _, dragAmount ->
@@ -235,12 +244,13 @@ fun FloatingMiniPlayer(
 
                   if (allowLeft || allowRight || canReturnToCenter) {
                     totalDragDistance += abs(adjustedDragAmount)
-                    coroutineScope.launch {
+                    coroutineScope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
                       offsetXAnimatable.snapTo(offsetXAnimatable.value + adjustedDragAmount)
                     }
                   }
                 },
                 onDragEnd = {
+                  isDragging = false
                   val dragDuration = System.currentTimeMillis() - dragStartTime
                   val velocity = if (dragDuration > 0) totalDragDistance / dragDuration else 0f
                   val currentOffset = offsetXAnimatable.value
