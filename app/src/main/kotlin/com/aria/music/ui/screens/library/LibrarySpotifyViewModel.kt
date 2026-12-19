@@ -13,6 +13,7 @@ import com.aria.music.utils.dataStore
 import com.aria.music.utils.reportException
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 data class SpotifyLibraryUiState(
@@ -69,7 +71,22 @@ constructor(
 
   suspend fun refreshAndAwait(): Boolean = fetchLibrary()
 
-  private suspend fun fetchLibrary(): Boolean =
+  private val fetchMutex = kotlinx.coroutines.sync.Mutex()
+
+  private data class LibraryLists(
+    val playlists: List<com.aria.music.spotify.models.SpotifyPlaylist>,
+    val root: List<com.aria.music.spotify.models.SpotifyLibraryItem>?,
+    val albums: List<com.aria.music.spotify.models.SpotifyAlbum>,
+    val artists: List<com.aria.music.spotify.models.SpotifyArtist>,
+  )
+
+  /** One fetch at a time: the init collector and the resume refresh used to run it twice. */
+  private suspend fun fetchLibrary(): Boolean {
+    if (fetchMutex.isLocked) return _uiState.value.isAuthenticated
+    return fetchMutex.withLock { fetchLibraryInternal() }
+  }
+
+  private suspend fun fetchLibraryInternal(): Boolean =
     withContext(Dispatchers.IO) {
       _uiState.update { it.copy(isLoading = true, error = null) }
       try {
@@ -116,14 +133,28 @@ constructor(
           }
           return out
         }
-        val playlists = loadAll(true) { Spotify.myPlaylists(limit = 50, offset = it) }.distinctBy { it.id }
-        // Mirror the user's folders: top level playlists plus folder tiles. If the folder view
-        // can't be read, fall back to the flat list so nothing is ever hidden.
-        val root =
-          runCatching {
-              loadAll(true) { Spotify.myLibraryNode(folderUri = null, limit = 50, offset = it) }
+        // The four lists are independent: fetch them at the same time.
+        val (playlists, root, albums, artists) =
+          kotlinx.coroutines.coroutineScope {
+            val playlistsJob = async {
+              loadAll(true) { Spotify.myPlaylists(limit = 50, offset = it) }.distinctBy { it.id }
             }
-            .getOrNull()
+            // Mirror the user's folders: top level playlists plus folder tiles. If the folder view
+            // can't be read, fall back to the flat list so nothing is ever hidden.
+            val rootJob = async {
+              runCatching {
+                  loadAll(true) { Spotify.myLibraryNode(folderUri = null, limit = 50, offset = it) }
+                }
+                .getOrNull()
+            }
+            val albumsJob = async {
+              loadAll(false) { Spotify.myAlbums(limit = 50, offset = it) }.distinctBy { it.id }
+            }
+            val artistsJob = async {
+              loadAll(false) { Spotify.myArtists(limit = 50, offset = it) }.distinctBy { it.id }
+            }
+            LibraryLists(playlistsJob.await(), rootJob.await(), albumsJob.await(), artistsJob.await())
+          }
         val folders =
           root?.filterIsInstance<com.aria.music.spotify.models.SpotifyLibraryItem.Folder>()
             ?.map { it.folder }
@@ -137,8 +168,6 @@ constructor(
           } else {
             playlists
           }
-        val albums = loadAll(false) { Spotify.myAlbums(limit = 50, offset = it) }.distinctBy { it.id }
-        val artists = loadAll(false) { Spotify.myArtists(limit = 50, offset = it) }.distinctBy { it.id }
 
         _uiState.update {
           it.copy(

@@ -188,9 +188,10 @@ fun SpotifyPlaylistDetailScreen(
   val effectiveTitle = uiState.title.ifBlank { playlistTitle }
   val effectiveCover = uiState.coverUrl ?: playlistCover
 
+  val currentTitle = mediaMetadata?.title
   val isPlaylistCurrent =
-    uiState.tracks.any {
-      it.name.equals(mediaMetadata?.title, ignoreCase = true)
+    androidx.compose.runtime.remember(uiState.tracks, currentTitle) {
+      uiState.tracks.any { it.name.equals(currentTitle, ignoreCase = true) }
     }
   val isPlaylistPlaying = isPlaying && isPlaylistCurrent
 
