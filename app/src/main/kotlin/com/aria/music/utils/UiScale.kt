@@ -19,8 +19,24 @@ object UiScale {
   private const val BASE_DPI = 420
   private const val MIN_WIDTH_DP = 360f
 
-  fun get(context: Context): Int =
-    context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY, DEFAULT)
+  private const val AUTO_KEY = "auto_scale"
+
+  /**
+   * The user's choice if they made one. Otherwise an automatic default decided once, from the
+   * phone's real (un-overridden) screen: narrow/low-density screens that can't fit 420 dpi
+   * without clipping start in Compact, everything else in Default.
+   */
+  fun get(context: Context): Int {
+    val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    if (prefs.contains(KEY)) return prefs.getInt(KEY, DEFAULT)
+    if (prefs.contains(AUTO_KEY)) return prefs.getInt(AUTO_KEY, DEFAULT)
+    val config = context.resources.configuration
+    val smallestPx = config.smallestScreenWidthDp * config.densityDpi / 160f
+    val widthCap = (smallestPx * 160f / MIN_WIDTH_DP).toInt()
+    val auto = if (widthCap < BASE_DPI) COMPACT else DEFAULT
+    prefs.edit().putInt(AUTO_KEY, auto).apply()
+    return auto
+  }
 
   fun set(context: Context, value: Int) {
     context.applicationContext
