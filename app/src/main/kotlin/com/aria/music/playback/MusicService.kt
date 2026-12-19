@@ -2624,7 +2624,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
               }
             }
           }
-        } catch (_: Exception) {}
+        } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       }
     }
   }
@@ -2724,7 +2724,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
                   }
               }
             }
-        } catch (_: Exception) {}
+        } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       }
     }
   }
@@ -4558,7 +4558,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         if (DiscordPresenceManager.lastRpcStartTime != null) {
           try {
             DiscordPresenceManager.stop()
-          } catch (_: Exception) {}
+          } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
           lastPresenceToken = null
         }
         return@launch
@@ -4569,7 +4569,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         if (DiscordPresenceManager.lastRpcStartTime != null) {
           try {
             DiscordPresenceManager.stop()
-          } catch (_: Exception) {}
+          } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
           lastPresenceToken = null
         }
         return@launch
@@ -5290,7 +5290,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
 
     try {
       unregisterReceiver(screenStateReceiver)
-    } catch (e: Exception) {}
+    } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
 
     audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
     usbDacManager.unregister()
@@ -5482,7 +5482,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           isMuted = isMuted.value,
           queueItems = queueItems,
         )
-      } catch (e: Exception) {}
+      } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
     }
   }
 

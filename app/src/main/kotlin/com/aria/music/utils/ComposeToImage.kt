@@ -72,7 +72,7 @@ object ComposeToImage {
             ImageRequest.Builder(context).data(coverArtUrl).size(1024).allowHardware(false).build()
           val result = imageLoader.execute(request)
           coverArtBitmap = result.image?.toBitmap()
-        } catch (_: Exception) {}
+        } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       }
 
       val backgroundRect = RectF(0f, 0f, imageWidth.toFloat(), imageHeight.toFloat())

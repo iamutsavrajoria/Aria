@@ -255,9 +255,9 @@ object DownloadNotificationManager {
             Notification.Builder::class.java.getMethod(name, Boolean::class.javaPrimitiveType)
           method.invoke(builder, promoted)
           break
-        } catch (e: Exception) {}
+        } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       }
-    } catch (e: Exception) {}
+    } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
   }
 
   private fun buildDownloadStartingLegacy(version: String, fileSize: String): Notification {

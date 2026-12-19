@@ -408,25 +408,25 @@ class LanSyncManager private constructor(private val appContext: Context) {
     serverJob = null
     try {
       serverSocket?.close()
-    } catch (_: Exception) {}
+    } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
     serverSocket = null
 
     val nsd = nsdManager
     registrationListener?.let {
       try {
         nsd?.unregisterService(it)
-      } catch (_: Exception) {}
+      } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
     }
     discoveryListener?.let {
       try {
         nsd?.stopServiceDiscovery(it)
-      } catch (_: Exception) {}
+      } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
     }
     registrationListener = null
     discoveryListener = null
     try {
       multicastLock?.takeIf { it.isHeld }?.release()
-    } catch (_: Exception) {}
+    } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
     multicastLock = null
     peerMap.clear()
     _peers.value = emptyList()
@@ -575,7 +575,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
         httpClient.newCall(req).execute().use { resp ->
           if (resp.isSuccessful) return resp.body.string()
         }
-      } catch (_: Exception) {}
+      } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
     }
     return null
   }
@@ -793,7 +793,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
             executePostWithFallback(peer, "/v1/episodes/sync", payload.toString()) ?: continue
           val arr = JSONObject(body).optJSONArray("episodes") ?: continue
           mergeRemoteEpisodes(parseEpisodes(arr))
-        } catch (_: Exception) {}
+        } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       }
     }
   }
@@ -1326,7 +1326,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
             "/v1/pair/unpair",
             JSONObject().put("deviceId", deviceId).toString(),
           )
-        } catch (_: Exception) {}
+        } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       }
     }
   }

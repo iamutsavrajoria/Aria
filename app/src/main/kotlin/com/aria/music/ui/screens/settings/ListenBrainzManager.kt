@@ -32,7 +32,7 @@ object ListenBrainzManager {
           if (result is String && result.isNotBlank()) {
             return result
           }
-        } catch (e: Exception) {}
+        } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       }
 
       val fieldNames = listOf("name", "artistName")
@@ -44,7 +44,7 @@ object ListenBrainzManager {
           if (result is String && result.isNotBlank()) {
             return result
           }
-        } catch (e: Exception) {}
+        } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       }
 
       val str = artist.toString()

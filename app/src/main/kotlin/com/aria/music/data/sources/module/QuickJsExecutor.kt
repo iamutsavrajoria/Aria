@@ -425,7 +425,7 @@ object QuickJsExecutor {
         builder.header(key, value)
         if (key.equals("user-agent", ignoreCase = true)) hasUserAgent = true
       }
-    } catch (_: Exception) {}
+    } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
 
     if (!hasUserAgent) {
       builder.header(

@@ -972,7 +972,7 @@ class MainActivity : ComponentActivity() {
                       startActivity(panelIntent)
                       launchedSystemPanel = true
                     }
-                  } catch (_: Exception) {}
+                  } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
                 }
                 if (!launchedSystemPanel) {
                   showAudioDeviceBottomSheet = true

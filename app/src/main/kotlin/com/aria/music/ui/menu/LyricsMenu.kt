@@ -181,7 +181,7 @@ fun LyricsMenu(
                   putExtra(SearchManager.QUERY, "${artistField.text} ${titleField.text} lyrics")
                 },
               )
-            } catch (_: Exception) {}
+            } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
           },
         ) {
           Text(stringResource(R.string.search_online))

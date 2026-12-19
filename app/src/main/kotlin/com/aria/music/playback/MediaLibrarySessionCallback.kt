@@ -2257,7 +2257,7 @@ constructor(
               // (same stale-trackedMediaItem class of bugs as the addon queue).
               try {
                 database.query { insert(item.toMediaMetadata()) }
-              } catch (_: Exception) {}
+              } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
               listOf(item.toMediaItem(parentId))
             }
             is PlaylistItem -> listOf(item.toBrowsableMediaItem())
@@ -2284,7 +2284,7 @@ constructor(
       songs.forEach { item ->
         try {
           database.query { insert(item.toMediaMetadata()) }
-        } catch (_: Exception) {}
+        } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       }
       listOf(shuffleMediaItem(MusicService.HOME)) +
         songs.map { it.toMediaItem("${MusicService.HOME_SECTION}/$SUGGESTED_SECTION_ID") }
@@ -2461,7 +2461,7 @@ constructor(
       // Stored so actions on the song (like, play next) find its row.
       try {
         database.query { insert(item.toMediaMetadata()) }
-      } catch (_: Exception) {}
+      } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       item.toMediaItem("${MusicService.YOUTUBE_PLAYLIST}/$playlistId")
     } catch (e: Exception) {
       reportException(e)
@@ -2482,7 +2482,7 @@ constructor(
           ?: return null
       try {
         database.query { insert(item.toMediaMetadata()) }
-      } catch (_: Exception) {}
+      } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       item.toMediaItem(parentId)
     } catch (e: Exception) {
       reportException(e)

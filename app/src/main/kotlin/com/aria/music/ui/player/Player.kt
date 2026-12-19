@@ -3631,7 +3631,7 @@ fun InlineLyricsView(
               ),
             )
           }
-        } catch (e: Exception) {}
+        } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       }
     }
   }

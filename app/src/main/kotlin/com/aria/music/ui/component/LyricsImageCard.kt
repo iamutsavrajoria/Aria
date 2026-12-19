@@ -201,7 +201,7 @@ fun LyricsImageCard(
             gradientBrush =
               Brush.linearGradient(colors = listOf(color1, color2), tileMode = TileMode.Clamp)
           }
-        } catch (_: Exception) {}
+        } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
       }
     }
   }

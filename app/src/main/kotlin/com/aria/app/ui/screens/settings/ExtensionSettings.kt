@@ -141,7 +141,7 @@ fun ExtensionSettingsScreen(
             onClick = {
               try {
                 uriHandler.openUri("https://320kbps.echomusic.fun/")
-              } catch (_: Exception) {}
+              } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
             },
           ),
         ),

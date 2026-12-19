@@ -60,7 +60,6 @@ import com.aria.music.ui.component.NewActionGrid
 import java.time.LocalDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
 @SuppressLint("MutableCollectionMutableState")
@@ -515,7 +514,7 @@ fun SelectionMediaMetadataMenu(
     isVisible = showChoosePlaylistDialog,
     onGetSong = {
       songSelection.map {
-        runBlocking { withContext(Dispatchers.IO) { database.insert(it) } }
+        withContext(Dispatchers.IO) { database.insert(it) }
         it.id
       }
     },

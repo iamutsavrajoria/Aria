@@ -41,7 +41,7 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
             ForegroundInfo(DownloadNotificationManager.NOTIFICATION_ID, startingNotification)
           }
         setForeground(foregroundInfo)
-      } catch (e: Exception) {}
+      } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
 
       try {
         val url = URL(apkUrl)

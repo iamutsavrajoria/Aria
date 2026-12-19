@@ -1251,7 +1251,7 @@ fun Lyrics(
                 paletteColors.clear()
                 paletteColors.addAll(colors.take(5))
               }
-            } catch (_: Exception) {}
+            } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
           }
         }
       }

@@ -147,7 +147,7 @@ fun DraggableScrollbar(
               coroutineScope.launch {
                 try {
                   scrollState.animateScrollToItem(index = targetIndex, scrollOffset = 0)
-                } catch (e: Exception) {}
+                } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
               }
             }
           }

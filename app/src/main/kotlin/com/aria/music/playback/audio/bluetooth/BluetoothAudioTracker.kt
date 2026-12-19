@@ -180,14 +180,14 @@ class BluetoothAudioTracker(private val context: Context) {
     if (isReceiverRegistered) {
       try {
         context.unregisterReceiver(receiver)
-      } catch (_: Throwable) {}
+      } catch (swallowed: Throwable) { timber.log.Timber.d(swallowed, "Ignored exception") }
       isReceiverRegistered = false
     }
     val proxy = a2dpProfile
     if (proxy != null) {
       try {
         BluetoothAdapter.getDefaultAdapter()?.closeProfileProxy(BluetoothProfile.A2DP, proxy)
-      } catch (_: Throwable) {}
+      } catch (swallowed: Throwable) { timber.log.Timber.d(swallowed, "Ignored exception") }
       a2dpProfile = null
     }
     _telemetry.value = BluetoothTelemetry()

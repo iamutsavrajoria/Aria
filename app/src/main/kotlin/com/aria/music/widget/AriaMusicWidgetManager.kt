@@ -787,7 +787,7 @@ constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
           )
         }
-      } catch (_: Exception) {}
+      } catch (swallowed: Exception) { timber.log.Timber.d(swallowed, "Ignored exception") }
     }
     val intent =
       Intent(context, MainActivity::class.java).apply {
