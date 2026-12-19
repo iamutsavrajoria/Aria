@@ -27,6 +27,8 @@ class PoTokenGenerator {
   fun initialize() {
     if (!webViewSupported || webViewBadImpl) return
     kotlinx.coroutines.GlobalScope.launch(Dispatchers.Main) {
+      // Creating a WebView is expensive; wait until the first screen is up so it doesn't delay launch.
+      kotlinx.coroutines.delay(4000)
       try {
         webPoTokenGenLock.withLock {
           if (webPoTokenGenerator == null) {
