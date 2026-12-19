@@ -102,9 +102,9 @@ fun rememberHapticHelper(): HapticHelper {
   val (intensityName) =
     rememberPreference(HapticIntensityKey, defaultValue = HapticIntensity.MEDIUM.name)
   val (clickEnabled) = rememberPreference(EnableClickHapticsKey, defaultValue = true)
-  val (longPressEnabled) = rememberPreference(EnableLongPressHapticsKey, defaultValue = true)
-  val (scrollEdgeEnabled) = rememberPreference(EnableScrollEdgeHapticsKey, defaultValue = true)
-  val (sliderEnabled) = rememberPreference(EnableSliderHapticsKey, defaultValue = true)
+  val (longPressEnabled) = rememberPreference(EnableLongPressHapticsKey, defaultValue = false)
+  val (scrollEdgeEnabled) = rememberPreference(EnableScrollEdgeHapticsKey, defaultValue = false)
+  val (sliderEnabled) = rememberPreference(EnableSliderHapticsKey, defaultValue = false)
 
   val intensity = remember(intensityName) { HapticIntensity.fromName(intensityName) }
 

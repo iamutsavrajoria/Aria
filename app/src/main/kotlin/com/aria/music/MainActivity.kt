@@ -1262,8 +1262,9 @@ class MainActivity : ComponentActivity() {
                 hapticFeedbackType: androidx.compose.ui.hapticfeedback.HapticFeedbackType,
               ) {
                 when (hapticFeedbackType) {
-                  androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress ->
-                    hapticHelper.performHaptic(HapticType.LONG_PRESS)
+                  androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress -> {
+                    // Touch / long-press feedback removed; only button clicks vibrate
+                  }
                   androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove -> {
                     // Do not invoke hapticHelper for TextHandleMove
                   }

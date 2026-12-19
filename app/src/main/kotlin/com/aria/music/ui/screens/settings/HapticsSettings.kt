@@ -66,11 +66,11 @@ fun HapticsSettings(
   val (enableClickHaptics, onEnableClickHapticsChange) =
     rememberPreference(EnableClickHapticsKey, defaultValue = true)
   val (enableLongPressHaptics, onEnableLongPressHapticsChange) =
-    rememberPreference(EnableLongPressHapticsKey, defaultValue = true)
+    rememberPreference(EnableLongPressHapticsKey, defaultValue = false)
   val (enableScrollEdgeHaptics, onEnableScrollEdgeHapticsChange) =
-    rememberPreference(EnableScrollEdgeHapticsKey, defaultValue = true)
+    rememberPreference(EnableScrollEdgeHapticsKey, defaultValue = false)
   val (enableSliderHaptics, onEnableSliderHapticsChange) =
-    rememberPreference(EnableSliderHapticsKey, defaultValue = true)
+    rememberPreference(EnableSliderHapticsKey, defaultValue = false)
 
   val hapticIntensity =
     remember(hapticIntensityName) { HapticIntensity.fromName(hapticIntensityName) }
