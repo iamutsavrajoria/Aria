@@ -258,10 +258,10 @@ import timber.log.Timber
 
 val EmphasizedEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
 
-@Suppress("DEPRECATION", "ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
-@AndroidEntryPoint
 private const val FORCED_DENSITY_DPI = 420
 
+@Suppress("DEPRECATION", "ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
   companion object {
     private const val EXTRA_VOICE_REQUEST_HANDLED = "com.aria.voice_request_handled"
