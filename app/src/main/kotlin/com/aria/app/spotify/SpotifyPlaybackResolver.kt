@@ -54,9 +54,13 @@ open class SpotifyPlaybackResolver @Inject constructor() {
           }
         }
 
-        val resolved = findBestMatch(track, hideExplicit)
+        val stored = SpotifyMatchStore.manual(track.id) ?: SpotifyMatchStore.auto(track.id)
+        val fromStore =
+          stored?.let { YouTube.queue(listOf(it)).getOrNull()?.firstOrNull { s -> s.id == it } }
+        val resolved = fromStore ?: findBestMatch(track, hideExplicit)
         if (resolved != null && track.id.isNotBlank()) {
           synchronized(trackCache) { trackCache[track.id] = resolved }
+          if (fromStore == null) SpotifyMatchStore.saveAuto(track.id, resolved.id)
         }
         resolved
       }
@@ -64,6 +68,17 @@ open class SpotifyPlaybackResolver @Inject constructor() {
       Timber.tag("SpotifyResolver").w(e, "Error resolving track: ${track.name}")
       null
     }
+
+  /** User-chosen match; replaces any automatic one and is never overwritten by it. */
+  fun setManualMatch(spotifyId: String, song: SongItem) {
+    SpotifyMatchStore.saveManual(spotifyId, song.id)
+    synchronized(trackCache) { trackCache[spotifyId] = song }
+  }
+
+  fun clearMatch(spotifyId: String) {
+    SpotifyMatchStore.clear(spotifyId)
+    synchronized(trackCache) { trackCache.remove(spotifyId) }
+  }
 
   open fun getCached(trackId: String): SongItem? = synchronized(trackCache) { trackCache[trackId] }
 
