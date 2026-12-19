@@ -1121,6 +1121,21 @@ fun AppearanceSettings(
         buildList {
           add(
             Material3SettingsItem(
+              icon = painterResource(R.drawable.palette),
+              title = { Text("Interface size") },
+              description = {
+                var scaleLabel by remember { mutableStateOf(com.aria.music.utils.UiScale.label(com.aria.music.utils.UiScale.get(context))) }
+                Text("$scaleLabel. Tap to change: Compact, Default, Comfortable")
+              },
+              onClick = {
+                val next = com.aria.music.utils.UiScale.next(com.aria.music.utils.UiScale.get(context))
+                com.aria.music.utils.UiScale.set(context, next)
+                (context as? android.app.Activity)?.recreate()
+              },
+            )
+          )
+          add(
+            Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.legacy_icon)),
               icon = painterResource(R.drawable.grid_view),
               title = { Text("App Icon") },

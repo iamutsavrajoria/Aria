@@ -258,8 +258,6 @@ import timber.log.Timber
 
 val EmphasizedEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
 
-private const val FORCED_DENSITY_DPI = 420
-private const val MIN_SMALLEST_WIDTH_DP = 360
 
 @Suppress("DEPRECATION", "ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
 @AndroidEntryPoint
@@ -401,10 +399,7 @@ class MainActivity : ComponentActivity() {
   /** Forces a fixed interface density (420 dpi) regardless of the device's own setting. */
   override fun attachBaseContext(newBase: android.content.Context) {
     val config = android.content.res.Configuration(newBase.resources.configuration)
-    // 420 dpi, but never so high that the screen drops below 360dp wide (layouts clip under that).
-    val smallestPx = config.smallestScreenWidthDp * config.densityDpi / 160f
-    val maxDpiForWidth = (smallestPx * 160f / MIN_SMALLEST_WIDTH_DP).toInt()
-    config.densityDpi = minOf(FORCED_DENSITY_DPI, maxDpiForWidth)
+    config.densityDpi = com.aria.music.utils.UiScale.densityFor(config, com.aria.music.utils.UiScale.get(newBase))
     super.attachBaseContext(newBase.createConfigurationContext(config))
   }
 
@@ -1197,7 +1192,7 @@ class MainActivity : ComponentActivity() {
         val baseBg = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
 
         val (liquidGlassGlobalEnabled) =
-          rememberPreference(LiquidGlassGlobalEnabledKey, defaultValue = false)
+          rememberPreference(LiquidGlassGlobalEnabledKey, defaultValue = android.os.Build.VERSION.SDK_INT >= 34)
         val (liquidGlassVibrancy) = rememberPreference(LiquidGlassVibrancyKey, defaultValue = 1f)
         val (liquidGlassBlurRadius) =
           rememberPreference(LiquidGlassBlurRadiusKey, defaultValue = 8f)
