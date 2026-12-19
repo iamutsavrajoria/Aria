@@ -206,6 +206,15 @@ fun HomeScreen(
   }
   // Customise Home: which rows show and in what order. The Disc Carousel is row "disc".
   val spotifyLoggedIn by spotifyViewModel.isLoggedIn.collectAsState()
+  val homeLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+  androidx.compose.runtime.DisposableEffect(homeLifecycleOwner) {
+    val observer =
+      androidx.lifecycle.LifecycleEventObserver { _, event ->
+        if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) spotifyViewModel.recheckLogin()
+      }
+    homeLifecycleOwner.lifecycle.addObserver(observer)
+    onDispose { homeLifecycleOwner.lifecycle.removeObserver(observer) }
+  }
   val (connectHidden, setConnectHidden) =
     com.aria.music.utils.rememberPreference(com.aria.music.constants.SpotifyConnectHiddenKey, false)
   val layout = remember(homeLayoutRaw) { HomeLayout.parse(homeLayoutRaw) }

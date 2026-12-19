@@ -157,6 +157,11 @@ constructor(
 
   fun refresh() = load(force = true)
 
+  /** Called when Home comes back on screen: picks up a login finished on another screen. */
+  fun recheckLogin() {
+    if (_isLoggedIn.value != true) load(force = false)
+  }
+
   private fun load(force: Boolean) {
     viewModelScope.launch(Dispatchers.IO) {
       if (loadMutex.isLocked) return@launch

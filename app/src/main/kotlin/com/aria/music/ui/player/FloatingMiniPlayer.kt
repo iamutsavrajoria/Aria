@@ -170,7 +170,7 @@ fun FloatingMiniPlayer(
             onVerticalDrag = { _, dragAmount ->
               total += dragAmount
               if (!isLanRemote) {
-                dismissScope.launch { dismissY.snapTo(total.coerceAtLeast(0f) * 0.85f) }
+                dismissScope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { dismissY.snapTo(total.coerceAtLeast(0f) * 0.85f) }
               }
             },
             onDragEnd = {
@@ -180,7 +180,7 @@ fun FloatingMiniPlayer(
                 dismissScope.launch {
                   dismissY.animateTo(
                     size.height * 1.6f + 80.dp.toPx(),
-                    tween(durationMillis = 220, easing = FastOutLinearInEasing),
+                    tween(durationMillis = 300, easing = androidx.compose.animation.core.FastOutSlowInEasing),
                   )
                   playerConnection.service.clearAutomix()
                   playerConnection.player.stop()
