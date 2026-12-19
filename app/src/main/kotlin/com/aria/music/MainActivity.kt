@@ -260,6 +260,8 @@ val EmphasizedEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
 
 @Suppress("DEPRECATION", "ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
 @AndroidEntryPoint
+private const val FORCED_DENSITY_DPI = 420
+
 class MainActivity : ComponentActivity() {
   companion object {
     private const val EXTRA_VOICE_REQUEST_HANDLED = "com.aria.voice_request_handled"
@@ -395,6 +397,13 @@ class MainActivity : ComponentActivity() {
 
   @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
   @OptIn(ExperimentalMaterial3Api::class)
+  /** Forces a fixed interface density (420 dpi) regardless of the device's own setting. */
+  override fun attachBaseContext(newBase: android.content.Context) {
+    val config = android.content.res.Configuration(newBase.resources.configuration)
+    config.densityDpi = FORCED_DENSITY_DPI
+    super.attachBaseContext(newBase.createConfigurationContext(config))
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     installSplashScreen()
     super.onCreate(savedInstanceState)
