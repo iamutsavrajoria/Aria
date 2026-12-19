@@ -124,6 +124,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
     if (BuildConfig.DEBUG) {
       Timber.plant(Timber.DebugTree())
     }
+    Timber.plant(com.aria.music.utils.LogBuffer.Tree())
 
     applicationScope.launch(Dispatchers.IO) {
       cachedCoilCacheSize =

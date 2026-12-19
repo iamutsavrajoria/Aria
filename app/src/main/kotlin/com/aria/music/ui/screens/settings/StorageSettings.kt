@@ -364,6 +364,26 @@ fun StorageSettings(
             },
           ),
           Material3SettingsItem(
+            icon = painterResource(R.drawable.storage),
+            title = { Text("Copy debug log") },
+            description = {
+              Text("Copies recent app activity (no passwords or cookies) to share when something breaks")
+            },
+            onClick = {
+              val clipboard =
+                context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                  as android.content.ClipboardManager
+              clipboard.setPrimaryClip(
+                android.content.ClipData.newPlainText(
+                  "Aria debug log",
+                  com.aria.music.utils.LogBuffer.dump(),
+                )
+              )
+              android.widget.Toast.makeText(context, "Debug log copied", android.widget.Toast.LENGTH_SHORT)
+                .show()
+            },
+          ),
+          Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.clear_all_downloads)),
             icon = painterResource(R.drawable.clear_all),
             title = { Text(stringResource(R.string.clear_all_downloads)) },
